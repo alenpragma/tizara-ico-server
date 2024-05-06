@@ -4,7 +4,11 @@ import auth from '../../middlewares/auth';
 import { Controller } from './rcm.controller';
 const router = express();
 
-router.get('/', auth(ENUM_USER_ROLE.ADMIN), Controller.getAllFromDB);
+router.get(
+  '/',
+  // auth(ENUM_USER_ROLE.ADMIN),
+  Controller.getAllFromDB
+);
 
 router.post('/', auth(ENUM_USER_ROLE.ADMIN), Controller.createToDb);
 

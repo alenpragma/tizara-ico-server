@@ -104,6 +104,16 @@
             "date": 1714993764753,
             "name": "F:\\edulife\\tizara-server\\logs\\winston\\errors\\note-2024-06-05-17-error.log",
             "hash": "70826500bace92aad55a4adb6666bf87cb889c37aa2912ee3bfd0114164d53ea"
+        },
+        {
+            "date": 1714998582942,
+            "name": "F:\\edulife\\tizara-server\\logs\\winston\\errors\\note-2024-06-05-18-error.log",
+            "hash": "c179b2dd93c5a716528322f596e5c472603d92145357b14ea8216822bfaea095"
+        },
+        {
+            "date": 1715012366855,
+            "name": "F:\\edulife\\tizara-server\\logs\\winston\\errors\\note-2024-06-05-22-error.log",
+            "hash": "1f16706929b0d3cad0440cedc776dac00b29c5cc508cc1dfbe0c5625e2dd50f8"
         }
     ],
     "hashType": "sha256"
