@@ -1,0 +1,55 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = "postgres://postgres.vyyxformrdbtciduwzyq:wewreadsfdsasadf@aws-0-ap-south-1.pooler.supabase.com:5432/postgres"
+}
+
+model User {
+  id             String @id @default(uuid())
+  name           String
+  email          String @unique
+  phone          String
+  password       String
+  referralCode   String
+  myReferralCode String @unique
+
+  role          RoleType? @default(USER)
+  profileImage  String?
+  referralCount Int?      @default(0)
+
+  nativeWallet Int?     @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @default(now())
+
+  @@map("users")
+}
+
+model RcmSetting {
+  id                 String   @id @default(uuid())
+  targetedRefer      String
+  targetedReferBonus String
+  freeSignUpBonus    String
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @default(now())
+
+  @@map("rcmSetting")
+}
+
+enum RoleType {
+  USER
+  ADMIN
+}
+
+// npx prisma migrate dev --name changes
+
+// npx prisma generate
+
+// npx prisma studio
+
+//  prisma

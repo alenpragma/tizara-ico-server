@@ -1,0 +1,15 @@
+"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.RcmRoutes = void 0;
+const express_1 = __importDefault(require("express"));
+const user_1 = require("../../../enums/user");
+const auth_1 = __importDefault(require("../../middlewares/auth"));
+const rcm_controller_1 = require("./rcm.controller");
+const router = (0, express_1.default)();
+router.get('/', (0, auth_1.default)(user_1.ENUM_USER_ROLE.ADMIN), rcm_controller_1.Controller.getAllFromDB);
+router.post('/', (0, auth_1.default)(user_1.ENUM_USER_ROLE.ADMIN), rcm_controller_1.Controller.createToDb);
+router.patch('/:id', (0, auth_1.default)(user_1.ENUM_USER_ROLE.ADMIN), rcm_controller_1.Controller.updateOneInDB);
+exports.RcmRoutes = router;

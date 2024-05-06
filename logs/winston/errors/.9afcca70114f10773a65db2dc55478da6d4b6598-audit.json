@@ -1,0 +1,110 @@
+{
+    "keep": {
+        "days": true,
+        "amount": 14
+    },
+    "auditLog": "F:\\edulife\\tizara-server\\logs\\winston\\errors\\.9afcca70114f10773a65db2dc55478da6d4b6598-audit.json",
+    "files": [
+        {
+            "date": 1714717581832,
+            "name": "F:\\edulife\\tizara-server\\logs\\winston\\errors\\note-2024-03-05-12-error.log",
+            "hash": "faffa80645f1e0905352518d8d581fb9219e6e9010f35f0b4d71f1ea8a739332"
+        },
+        {
+            "date": 1714728549573,
+            "name": "F:\\edulife\\tizara-server\\logs\\winston\\errors\\note-2024-03-05-15-error.log",
+            "hash": "4440f728e42c152d722c47e8348d8ccde89852eaca59cf8839876fb45c3d9279"
+        },
+        {
+            "date": 1714730849313,
+            "name": "F:\\edulife\\tizara-server\\logs\\winston\\errors\\note-2024-03-05-16-error.log",
+            "hash": "57612d520981ae6201e378c2d7615090adb76a8437d396106ba191a8a56aa90e"
+        },
+        {
+            "date": 1714736241695,
+            "name": "F:\\edulife\\tizara-server\\logs\\winston\\errors\\note-2024-03-05-17-error.log",
+            "hash": "59f4a753f0e0e7c0c3f46d7b135b0699fab5b59292a46a58212f77a6cc9d74fe"
+        },
+        {
+            "date": 1714737634555,
+            "name": "F:\\edulife\\tizara-server\\logs\\winston\\errors\\note-2024-03-05-18-error.log",
+            "hash": "3f3f95922d869d2247e067cb77df502c4f70f1d6d53128557fc17b53ec05b6e1"
+        },
+        {
+            "date": 1714793269985,
+            "name": "F:\\edulife\\tizara-server\\logs\\winston\\errors\\note-2024-04-05-09-error.log",
+            "hash": "8036737566da7a89ec10c53271431b653011e0caecc114700f9696538dd39178"
+        },
+        {
+            "date": 1714795291167,
+            "name": "F:\\edulife\\tizara-server\\logs\\winston\\errors\\note-2024-04-05-10-error.log",
+            "hash": "4f957dd491777018d6d9065535949d8c05f61088704876ef066bbc9d59e85b00"
+        },
+        {
+            "date": 1714798807621,
+            "name": "F:\\edulife\\tizara-server\\logs\\winston\\errors\\note-2024-04-05-11-error.log",
+            "hash": "35e6459c4b9fa4c652dbf70bbf53603eeceb6ab59349002bf80a2b61e9685a8f"
+        },
+        {
+            "date": 1714802475149,
+            "name": "F:\\edulife\\tizara-server\\logs\\winston\\errors\\note-2024-04-05-12-error.log",
+            "hash": "66b3af9792d50c58e7da95f76e81aea341f60bbe568df3301d2cf558e779fb0f"
+        },
+        {
+            "date": 1714815499592,
+            "name": "F:\\edulife\\tizara-server\\logs\\winston\\errors\\note-2024-04-05-15-error.log",
+            "hash": "8360794ad920ecf67176780bc1b515b75b5acbac2d62e539a020651af5c4a157"
+        },
+        {
+            "date": 1714817791071,
+            "name": "F:\\edulife\\tizara-server\\logs\\winston\\errors\\note-2024-04-05-16-error.log",
+            "hash": "f02bf29e5e900a8f9a430e47fc0e15db328675c24325e6fe676da0a3ab47b83e"
+        },
+        {
+            "date": 1714822067344,
+            "name": "F:\\edulife\\tizara-server\\logs\\winston\\errors\\note-2024-04-05-17-error.log",
+            "hash": "de1c11b3b3dbcce89f9c13c26b8e229b328e717216a2c31d36891c36043f6f24"
+        },
+        {
+            "date": 1714824220799,
+            "name": "F:\\edulife\\tizara-server\\logs\\winston\\errors\\note-2024-04-05-18-error.log",
+            "hash": "c570a7c05b0186864f6b7120d1ff85e1957903accc76ebb580d44257184ba49c"
+        },
+        {
+            "date": 1714932991178,
+            "name": "F:\\edulife\\tizara-server\\logs\\winston\\errors\\note-2024-06-05-00-error.log",
+            "hash": "40726a077b30707640e2e12bbf795c6ec12c3ff816685d9890f17c77ccb204f6"
+        },
+        {
+            "date": 1714935749664,
+            "name": "F:\\edulife\\tizara-server\\logs\\winston\\errors\\note-2024-06-05-01-error.log",
+            "hash": "7c99b50101b083634fcea7323d4b7bf34483dc7694009e60a04306fc7f80706e"
+        },
+        {
+            "date": 1714974167507,
+            "name": "F:\\edulife\\tizara-server\\logs\\winston\\errors\\note-2024-06-05-11-error.log",
+            "hash": "90c343c9350ea29e612c5563c198744f2f21abaa42f845aa11178ccfd658f000"
+        },
+        {
+            "date": 1714975275714,
+            "name": "F:\\edulife\\tizara-server\\logs\\winston\\errors\\note-2024-06-05-12-error.log",
+            "hash": "7acbaa23eb9d9bb3dcd79b1de168db6180dca1b04be1a150bb9ed7ef2372e220"
+        },
+        {
+            "date": 1714986701818,
+            "name": "F:\\edulife\\tizara-server\\logs\\winston\\errors\\note-2024-06-05-15-error.log",
+            "hash": "822a87f6a38030cb0982881d681cb7831686fb2abf54d9f657a5f77be208066b"
+        },
+        {
+            "date": 1714989813075,
+            "name": "F:\\edulife\\tizara-server\\logs\\winston\\errors\\note-2024-06-05-16-error.log",
+            "hash": "dcbdd890b8920969b2ecacf0519be28221bcd094102042e73ccc1218c0f235a4"
+        },
+        {
+            "date": 1714993764753,
+            "name": "F:\\edulife\\tizara-server\\logs\\winston\\errors\\note-2024-06-05-17-error.log",
+            "hash": "70826500bace92aad55a4adb6666bf87cb889c37aa2912ee3bfd0114164d53ea"
+        }
+    ],
+    "hashType": "sha256"
+}

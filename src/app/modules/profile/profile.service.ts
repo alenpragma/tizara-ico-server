@@ -1,0 +1,77 @@
+import { User } from '@prisma/client';
+import httpStatus from 'http-status';
+import ApiError from '../../../errors/ApiError';
+import prisma from '../../../shared/prisma';
+
+type IUser = {
+  id: string;
+  name: string;
+  email: string;
+  role: string | null;
+  phone: string;
+  password?: string;
+  referralCode: string;
+  myReferralCode: string;
+  profileImage: string | null;
+  count?: string | number | undefined;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
+const getProfile = async (email: string): Promise<IUser | null> => {
+  const result = await prisma.user.findUnique({
+    where: { email },
+  });
+  if (!result) {
+    throw new ApiError(httpStatus.NOT_FOUND, 'User Not Found');
+  }
+
+  const count = await prisma.user.count({
+    where: {
+      referralCode: result?.myReferralCode,
+    },
+  });
+  const userProfileWithCount = {
+    ...result,
+    count: count,
+  };
+
+  return userProfileWithCount;
+};
+
+const updateDataById = async (
+  id: string,
+  payload: Partial<User>
+): Promise<IUser> => {
+  const result = await prisma.user.update({
+    where: {
+      id,
+    },
+    data: {
+      name: payload?.name,
+      phone: payload?.phone,
+      email: payload?.phone,
+      profileImage: payload?.profileImage,
+      updatedAt: new Date(),
+    },
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      role: true,
+      phone: true,
+      referralCode: true,
+      myReferralCode: true,
+      profileImage: true,
+      createdAt: true,
+      updatedAt: true,
+    },
+  });
+
+  return result;
+};
+
+export const Services = {
+  getProfile,
+  updateDataById,
+};
