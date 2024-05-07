@@ -12,9 +12,9 @@ const app: Application = express();
 
 app.use(
   cors({
-    origin: ['http://localhost:3000'],
+    origin: ['http://localhost:3000', 'https://tizara-ico-user.vercel.app'],
     credentials: true,
-  })
+  }),
 );
 
 app.use(cookieParser());

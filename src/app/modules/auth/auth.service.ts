@@ -18,7 +18,12 @@ import {
 import { ILoginUser, IRoomFilterRequest } from './auth.interface';
 import { generateUniqueCode } from './auth.utils';
 
-const create = async (data: User): Promise<User> => {
+type RT = {
+  user: User;
+  token: string;
+};
+
+const create = async (data: User): Promise<RT> => {
   const findUser = await prisma.user.findFirst({
     where: {
       email: data.email,
@@ -38,9 +43,12 @@ const create = async (data: User): Promise<User> => {
     },
   });
 
+  if (data.referralCode && !userReffer) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'Invalid Refer Code');
+  }
+
   // if (!findReferCodeUser) {
   //   throw new ApiError(httpStatus.BAD_REQUEST, 'Invalid Refer Code');
-  // }
   // }
 
   //   * Encrypt the password
@@ -61,6 +69,9 @@ const create = async (data: User): Promise<User> => {
   } while (existingCode);
 
   data.myReferralCode = newCode;
+  if (!data.referralCode) {
+    data.referralCode = 'admin$';
+  }
 
   const rcm = await prisma.rcmSetting.findFirst({
     select: {
@@ -98,7 +109,17 @@ const create = async (data: User): Promise<User> => {
     },
   });
 
-  return user;
+  // * Issue token to user
+  const payloadData = {
+    name: user.name,
+    email: user.email,
+    role: user.role,
+  };
+  const token = jwt.sign(payloadData, config.secret as Secret, {
+    expiresIn: '365d',
+  });
+
+  return { token, user };
 };
 // register end
 
@@ -138,7 +159,7 @@ const userLogin = async (data: ILoginUser) => {
 
 const getAllFromDB = async (
   filters: IRoomFilterRequest,
-  options: IPaginationOptions
+  options: IPaginationOptions,
 ): Promise<IGenericResponse<User[]>> => {
   const { limit, page, skip } = paginationHelpers.calculatePagination(options);
   const { searchTerm, ...filterData } = filters;
@@ -214,7 +235,7 @@ const getDataById = async (id: string): Promise<User | null> => {
 
 const updateDataById = async (
   id: string,
-  payload: Partial<User>
+  payload: Partial<User>,
 ): Promise<User> => {
   const result = await prisma.user.update({
     where: {

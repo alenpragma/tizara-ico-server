@@ -26,22 +26,12 @@ const getProfile = async (email: string): Promise<IUser | null> => {
     throw new ApiError(httpStatus.NOT_FOUND, 'User Not Found');
   }
 
-  const count = await prisma.user.count({
-    where: {
-      referralCode: result?.myReferralCode,
-    },
-  });
-  const userProfileWithCount = {
-    ...result,
-    count: count,
-  };
-
-  return userProfileWithCount;
+  return result;
 };
 
 const updateDataById = async (
   id: string,
-  payload: Partial<User>
+  payload: Partial<User>,
 ): Promise<IUser> => {
   const result = await prisma.user.update({
     where: {

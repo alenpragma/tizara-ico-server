@@ -13,7 +13,7 @@ CREATE TABLE "users" (
     "role" "RoleType" DEFAULT 'USER',
     "profileImage" TEXT,
     "referralCount" INTEGER DEFAULT 0,
-    "nativeWallet" TEXT NOT NULL,
+    "nativeWallet" INTEGER DEFAULT 0,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 

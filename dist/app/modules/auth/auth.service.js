@@ -49,9 +49,11 @@ const create = (data) => __awaiter(void 0, void 0, void 0, function* () {
             myReferralCode: data.referralCode,
         },
     });
+    if (data.referralCode && !userReffer) {
+        throw new ApiError_1.default(http_status_1.default.BAD_REQUEST, 'Invalid Refer Code');
+    }
     // if (!findReferCodeUser) {
     //   throw new ApiError(httpStatus.BAD_REQUEST, 'Invalid Refer Code');
-    // }
     // }
     //   * Encrypt the password
     const salt = bcryptjs_1.default.genSaltSync(10);
@@ -68,6 +70,9 @@ const create = (data) => __awaiter(void 0, void 0, void 0, function* () {
         });
     } while (existingCode);
     data.myReferralCode = newCode;
+    if (!data.referralCode) {
+        data.referralCode = 'admin$';
+    }
     const rcm = yield prisma_1.default.rcmSetting.findFirst({
         select: {
             freeSignUpBonus: true,
@@ -97,7 +102,16 @@ const create = (data) => __awaiter(void 0, void 0, void 0, function* () {
     const user = yield prisma_1.default.user.create({
         data: Object.assign(Object.assign({}, data), { nativeWallet: Number(rcm.freeSignUpBonus) }),
     });
-    return user;
+    // * Issue token to user
+    const payloadData = {
+        name: user.name,
+        email: user.email,
+        role: user.role,
+    };
+    const token = jsonwebtoken_1.default.sign(payloadData, config_1.default.secret, {
+        expiresIn: '365d',
+    });
+    return { token, user };
 });
 // register end
 const userLogin = (data) => __awaiter(void 0, void 0, void 0, function* () {

@@ -10,13 +10,17 @@ const create = catchAsync(async (req: Request, res: Response) => {
   const result = await Services.create(req.body);
 
   // eslint-disable-next-line no-unused-vars
-  const { password, ...userDataWithoutPassword } = result;
+  const { password, ...userDataWithoutPassword } = result.user;
 
+  const data = {
+    userDataWithoutPassword,
+    token: result.token,
+  };
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
     message: 'User Register Successfully',
-    data: userDataWithoutPassword,
+    data: data,
   });
 });
 

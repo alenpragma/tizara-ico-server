@@ -23,13 +23,7 @@ const getProfile = (email) => __awaiter(void 0, void 0, void 0, function* () {
     if (!result) {
         throw new ApiError_1.default(http_status_1.default.NOT_FOUND, 'User Not Found');
     }
-    const count = yield prisma_1.default.user.count({
-        where: {
-            referralCode: result === null || result === void 0 ? void 0 : result.myReferralCode,
-        },
-    });
-    const userProfileWithCount = Object.assign(Object.assign({}, result), { count: count });
-    return userProfileWithCount;
+    return result;
 });
 const updateDataById = (id, payload) => __awaiter(void 0, void 0, void 0, function* () {
     const result = yield prisma_1.default.user.update({
