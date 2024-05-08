@@ -9,6 +9,7 @@ const user_1 = require("../../../enums/user");
 const auth_1 = __importDefault(require("../../middlewares/auth"));
 const profile_controller_1 = require("./profile.controller");
 const router = (0, express_1.default)();
+router.get('/my-team', (0, auth_1.default)(user_1.ENUM_USER_ROLE.USER), profile_controller_1.ProfileController.getMyTeamFromDb);
 router.get('/', (0, auth_1.default)(user_1.ENUM_USER_ROLE.ADMIN, user_1.ENUM_USER_ROLE.USER), profile_controller_1.ProfileController.getProfile);
 router.patch('/:id', (0, auth_1.default)(user_1.ENUM_USER_ROLE.ADMIN, user_1.ENUM_USER_ROLE.USER), profile_controller_1.ProfileController.updateOneInDB);
 exports.profileRoutes = router;

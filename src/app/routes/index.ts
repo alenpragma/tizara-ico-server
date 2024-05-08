@@ -2,6 +2,7 @@ import express from 'express';
 import { authRoutes } from '../modules/auth/auth.routes';
 import { profileRoutes } from '../modules/profile/profile.routes';
 import { RcmRoutes } from '../modules/rcmSetting/rcm.routes';
+import { TransactionHistory } from '../modules/transaction/transaction.routes';
 
 const router = express.Router();
 
@@ -17,6 +18,10 @@ const moduleRoutes = [
   {
     path: '/rcm-settings',
     route: RcmRoutes,
+  },
+  {
+    path: '/transaction-history',
+    route: TransactionHistory,
   },
 ];
 

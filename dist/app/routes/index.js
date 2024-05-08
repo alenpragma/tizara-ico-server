@@ -7,6 +7,7 @@ const express_1 = __importDefault(require("express"));
 const auth_routes_1 = require("../modules/auth/auth.routes");
 const profile_routes_1 = require("../modules/profile/profile.routes");
 const rcm_routes_1 = require("../modules/rcmSetting/rcm.routes");
+const transaction_routes_1 = require("../modules/transaction/transaction.routes");
 const router = express_1.default.Router();
 const moduleRoutes = [
     {
@@ -20,6 +21,10 @@ const moduleRoutes = [
     {
         path: '/rcm-settings',
         route: rcm_routes_1.RcmRoutes,
+    },
+    {
+        path: '/transaction-history',
+        route: transaction_routes_1.TransactionHistory,
     },
 ];
 moduleRoutes.forEach(route => router.use(route.path, route.route));

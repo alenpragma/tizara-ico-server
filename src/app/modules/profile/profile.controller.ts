@@ -16,6 +16,18 @@ const getProfile = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const getMyTeamFromDb = catchAsync(async (req: Request, res: Response) => {
+  const user = req.user;
+  const result = await Services.getMyTeam(user?.email);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: 'My Team get Successfully',
+    data: result,
+  });
+});
+
 const updateOneInDB = catchAsync(async (req: Request, res: Response) => {
   const { id } = req.params;
   const result = await Services.updateDataById(id, req.body);
@@ -30,4 +42,5 @@ const updateOneInDB = catchAsync(async (req: Request, res: Response) => {
 export const ProfileController = {
   getProfile,
   updateOneInDB,
+  getMyTeamFromDb,
 };

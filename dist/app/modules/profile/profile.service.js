@@ -19,10 +19,28 @@ const prisma_1 = __importDefault(require("../../../shared/prisma"));
 const getProfile = (email) => __awaiter(void 0, void 0, void 0, function* () {
     const result = yield prisma_1.default.user.findUnique({
         where: { email },
+        include: {
+            wallet: true,
+        },
     });
     if (!result) {
         throw new ApiError_1.default(http_status_1.default.NOT_FOUND, 'User Not Found');
     }
+    return result;
+});
+const getMyTeam = (email) => __awaiter(void 0, void 0, void 0, function* () {
+    const userId = yield prisma_1.default.user.findUnique({
+        where: {
+            email: email,
+        },
+    });
+    console.log(email, userId);
+    const result = yield prisma_1.default.user.findMany({
+        where: {
+            referralCode: userId === null || userId === void 0 ? void 0 : userId.myReferralCode,
+        },
+    });
+    console.log(result);
     return result;
 });
 const updateDataById = (id, payload) => __awaiter(void 0, void 0, void 0, function* () {
@@ -55,4 +73,5 @@ const updateDataById = (id, payload) => __awaiter(void 0, void 0, void 0, functi
 exports.Services = {
     getProfile,
     updateDataById,
+    getMyTeam,
 };

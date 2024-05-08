@@ -27,6 +27,16 @@ const getProfile = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, voi
         data: result,
     });
 }));
+const getMyTeamFromDb = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const user = req.user;
+    const result = yield profile_service_1.Services.getMyTeam(user === null || user === void 0 ? void 0 : user.email);
+    (0, sendResponse_1.default)(res, {
+        statusCode: http_status_1.default.OK,
+        success: true,
+        message: 'My Team get Successfully',
+        data: result,
+    });
+}));
 const updateOneInDB = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const { id } = req.params;
     const result = yield profile_service_1.Services.updateDataById(id, req.body);
@@ -40,4 +50,5 @@ const updateOneInDB = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, 
 exports.ProfileController = {
     getProfile,
     updateOneInDB,
+    getMyTeamFromDb,
 };
