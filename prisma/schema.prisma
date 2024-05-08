@@ -11,34 +11,67 @@ datasource db {
 }
 
 model User {
-  id             String @id @default(uuid())
-  name           String
-  email          String @unique
-  phone          String
-  password       String
-  referralCode   String
+  id           String   @id @default(uuid())
+  name         String
+  email        String   @unique
+  phone        String
+  password     String
+  referralCode String
+  role         RoleType @default(USER)
+  profileImage String?
+
   myReferralCode String @unique
+  referralCount  Int    @default(0)
 
-  role          RoleType? @default(USER)
-  profileImage  String?
-  referralCount Int?      @default(0)
+  wallet   Wallet @relation(fields: [walletId], references: [id])
+  walletId String
 
-  nativeWallet Int?     @default(0)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @default(now())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  transactionHistory TransactionHistory[]
 
   @@map("users")
 }
 
+model Wallet {
+  id            String @id @default(uuid())
+  depositWallet Int
+  icotWallet    Int
+  nativeWallet  Int
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+  user      User[]
+
+  @@map("wallets")
+}
+
 model RcmSetting {
   id                 String   @id @default(uuid())
-  targetedRefer      String
-  targetedReferBonus String
-  freeSignUpBonus    String
+  targetedRefer      Int
+  targetedReferBonus Int
+  freeSignUpBonus    Int
   createdAt          DateTime @default(now())
   updatedAt          DateTime @default(now())
 
   @@map("rcmSetting")
+}
+
+model TransactionHistory {
+  id String @id @default(uuid())
+
+  bonusFrom String
+  amount    Int    @default(0)
+  charge    Int    @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  User   User   @relation(fields: [userId], references: [id])
+  userId String
+
+  @@map("transactionHistorys")
 }
 
 enum RoleType {

@@ -16,7 +16,7 @@ import {
   roomSearchableFields,
 } from './auth.constants';
 import { ILoginUser, IRoomFilterRequest } from './auth.interface';
-import { generateUniqueCode } from './auth.utils';
+import { createToken, generateUniqueCode } from './auth.utils';
 
 type RT = {
   user: User;
@@ -34,9 +34,7 @@ const create = async (data: User): Promise<RT> => {
     throw new ApiError(httpStatus.BAD_REQUEST, 'Email already taken');
   }
 
-  // eslint-disable-next-line no-unused-vars
-
-  // if (data.referralCode) {
+  //
   const userReffer = await prisma.user.findFirst({
     where: {
       myReferralCode: data.referralCode,
@@ -46,10 +44,6 @@ const create = async (data: User): Promise<RT> => {
   if (data.referralCode && !userReffer) {
     throw new ApiError(httpStatus.BAD_REQUEST, 'Invalid Refer Code');
   }
-
-  // if (!findReferCodeUser) {
-  //   throw new ApiError(httpStatus.BAD_REQUEST, 'Invalid Refer Code');
-  // }
 
   //   * Encrypt the password
   const salt = bcrypt.genSaltSync(10);
@@ -79,24 +73,36 @@ const create = async (data: User): Promise<RT> => {
     },
   });
   if (!rcm) {
-    throw new ApiError(httpStatus.BAD_REQUEST, 'Rcm data not found');
+    throw new ApiError(httpStatus.BAD_REQUEST, 'Something wrong');
   }
-
   // validation check end
 
+  const createWallet = await prisma.wallet.create({
+    data: {
+      nativeWallet: rcm?.freeSignUpBonus,
+      depositWallet: 0,
+      icotWallet: 0,
+    },
+  });
+
   // create start
-  // const signUpBonus = parseInt(rcm.freeSignUpBonus); // Parse string to integer
+
   if (userReffer) {
     await prisma.user.update({
       where: {
         id: userReffer!.id,
+        walletId: userReffer.walletId,
       },
       data: {
-        nativeWallet: {
-          increment: Number(rcm.freeSignUpBonus),
-        },
         referralCount: {
           increment: 1,
+        },
+        wallet: {
+          update: {
+            nativeWallet: {
+              increment: rcm.freeSignUpBonus,
+            },
+          },
         },
       },
     });
@@ -105,7 +111,32 @@ const create = async (data: User): Promise<RT> => {
   const user = await prisma.user.create({
     data: {
       ...data,
-      nativeWallet: Number(rcm.freeSignUpBonus),
+      walletId: createWallet.id,
+    },
+    include: {
+      wallet: true,
+    },
+  });
+
+  // regger bonuse history
+  if (userReffer) {
+    const aa = await prisma.transactionHistory.create({
+      data: {
+        amount: rcm.freeSignUpBonus,
+        bonusFrom: user.email,
+        charge: 0,
+        userId: userReffer.id,
+      },
+    });
+  }
+
+  // sign up free bonus
+  await prisma.transactionHistory.create({
+    data: {
+      amount: rcm.freeSignUpBonus,
+      bonusFrom: 'free signup',
+      charge: 0,
+      userId: user.id,
     },
   });
 
@@ -115,9 +146,7 @@ const create = async (data: User): Promise<RT> => {
     email: user.email,
     role: user.role,
   };
-  const token = jwt.sign(payloadData, config.secret as Secret, {
-    expiresIn: '365d',
-  });
+  const token = createToken(payloadData);
 
   return { token, user };
 };

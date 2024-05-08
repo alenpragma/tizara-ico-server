@@ -1,6 +1,11 @@
 "use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.generateUniqueCode = void 0;
+exports.createToken = exports.generateUniqueCode = void 0;
+const jsonwebtoken_1 = __importDefault(require("jsonwebtoken"));
+const config_1 = __importDefault(require("../../../config"));
 function generateUniqueCode() {
     const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
     let code = '';
@@ -10,3 +15,10 @@ function generateUniqueCode() {
     return code;
 }
 exports.generateUniqueCode = generateUniqueCode;
+const createToken = (payloadData) => {
+    const token = jsonwebtoken_1.default.sign(payloadData, config_1.default.secret, {
+        expiresIn: '365d',
+    });
+    return token;
+};
+exports.createToken = createToken;
