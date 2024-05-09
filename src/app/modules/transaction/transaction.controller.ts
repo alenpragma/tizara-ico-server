@@ -26,6 +26,17 @@ const getAllFromDB = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const getAllFromDBForAdmin = catchAsync(async (req: Request, res: Response) => {
+  const admin = req.user;
+  const result = await Services.getAllFromDBForAdmin();
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: 'All Transaction History get successfully',
+    data: result,
+  });
+});
+
 const updateOneInDB = catchAsync(async (req: Request, res: Response) => {
   const { id } = req.params;
   const result = await Services.updateRoomById(id, req.body);
@@ -41,4 +52,5 @@ export const Controller = {
   createToDb,
   getAllFromDB,
   updateOneInDB,
+  getAllFromDBForAdmin,
 };

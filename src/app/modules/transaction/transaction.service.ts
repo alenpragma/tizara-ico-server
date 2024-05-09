@@ -25,6 +25,21 @@ const getAllFromDB = async (email: string): Promise<TransactionHistory[]> => {
   return result;
 };
 
+const getAllFromDBForAdmin = async (): Promise<TransactionHistory[]> => {
+  const result = await prisma.transactionHistory.findMany({
+    include: {
+      User: {
+        select: {
+          email: true,
+          name: true,
+        },
+      },
+    },
+  });
+
+  return result;
+};
+
 const updateRoomById = async (
   id: string,
   payload: Partial<RcmSetting>,
@@ -41,5 +56,6 @@ const updateRoomById = async (
 export const Services = {
   createRooms,
   getAllFromDB,
+  getAllFromDBForAdmin,
   updateRoomById,
 };

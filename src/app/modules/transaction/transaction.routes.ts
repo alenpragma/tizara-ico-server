@@ -4,6 +4,12 @@ import auth from '../../middlewares/auth';
 import { Controller } from './transaction.controller';
 const router = express();
 
+router.get(
+  '/all-users',
+  auth(ENUM_USER_ROLE.ADMIN),
+  Controller.getAllFromDBForAdmin,
+);
+
 router.get('/', auth(ENUM_USER_ROLE.USER), Controller.getAllFromDB);
 
 router.post('/', auth(ENUM_USER_ROLE.USER), Controller.createToDb);
