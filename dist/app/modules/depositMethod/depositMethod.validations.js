@@ -1,0 +1,25 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.DepositMethodValidation = void 0;
+const zod_1 = require("zod");
+const createDepositMethodZodSchema = zod_1.z.object({
+    body: zod_1.z.object({
+        paymentMethod: zod_1.z.string({
+            required_error: 'Payment Method is required',
+        }),
+        network: zod_1.z.string({
+            required_error: 'Network is required',
+        }),
+        walletNo: zod_1.z.string({
+            required_error: 'Wallet No is required',
+        }),
+        minimum: zod_1.z.number().min(1, { message: 'minimum is required' }),
+        maximum: zod_1.z.number({
+            required_error: 'Maximum is required',
+        }),
+        status: zod_1.z.string({}).optional(),
+    }),
+});
+exports.DepositMethodValidation = {
+    createDepositMethodZodSchema,
+};

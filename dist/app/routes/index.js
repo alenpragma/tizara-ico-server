@@ -5,6 +5,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = __importDefault(require("express"));
 const auth_routes_1 = require("../modules/auth/auth.routes");
+const depositMethod_routes_1 = require("../modules/depositMethod/depositMethod.routes");
 const profile_routes_1 = require("../modules/profile/profile.routes");
 const rcm_routes_1 = require("../modules/rcmSetting/rcm.routes");
 const transaction_routes_1 = require("../modules/transaction/transaction.routes");
@@ -25,6 +26,10 @@ const moduleRoutes = [
     {
         path: '/transaction-history',
         route: transaction_routes_1.TransactionHistory,
+    },
+    {
+        path: '/deposit-method',
+        route: depositMethod_routes_1.DepositMethodRoutes,
     },
 ];
 moduleRoutes.forEach(route => router.use(route.path, route.route));

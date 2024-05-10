@@ -36,6 +36,16 @@ const getAllFromDB = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, v
         data: result,
     });
 }));
+const getAllFromDBForAdmin = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const admin = req.user;
+    const result = yield transaction_service_1.Services.getAllFromDBForAdmin();
+    (0, sendResponse_1.default)(res, {
+        statusCode: http_status_1.default.OK,
+        success: true,
+        message: 'All Transaction History get successfully',
+        data: result,
+    });
+}));
 const updateOneInDB = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const { id } = req.params;
     const result = yield transaction_service_1.Services.updateRoomById(id, req.body);
@@ -50,4 +60,5 @@ exports.Controller = {
     createToDb,
     getAllFromDB,
     updateOneInDB,
+    getAllFromDBForAdmin,
 };

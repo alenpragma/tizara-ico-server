@@ -4,6 +4,7 @@ import { DepositMethodRoutes } from '../modules/depositMethod/depositMethod.rout
 import { profileRoutes } from '../modules/profile/profile.routes';
 import { RcmRoutes } from '../modules/rcmSetting/rcm.routes';
 import { TransactionHistory } from '../modules/transaction/transaction.routes';
+import { UsersRoutes } from '../modules/users/users.routes';
 
 const router = express.Router();
 
@@ -28,6 +29,11 @@ const moduleRoutes = [
   {
     path: '/deposit-method',
     route: DepositMethodRoutes,
+  },
+
+  {
+    path: '/all-users',
+    route: UsersRoutes,
   },
 ];
 

@@ -12,7 +12,11 @@ const app: Application = express();
 
 app.use(
   cors({
-    origin: ['http://localhost:3000', 'https://tizara-ico-user.vercel.app'],
+    origin: [
+      'http://localhost:3000',
+      'https://tizara-ico-user.vercel.app',
+      'https://tizara-ico-admin.vercel.app',
+    ],
     credentials: true,
   }),
 );

@@ -28,7 +28,7 @@ const getAllFromDB = async (email: string): Promise<TransactionHistory[]> => {
 const getAllFromDBForAdmin = async (): Promise<TransactionHistory[]> => {
   const result = await prisma.transactionHistory.findMany({
     include: {
-      User: {
+      user: {
         select: {
           email: true,
           name: true,

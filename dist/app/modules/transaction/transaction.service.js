@@ -34,6 +34,19 @@ const getAllFromDB = (email) => __awaiter(void 0, void 0, void 0, function* () {
     });
     return result;
 });
+const getAllFromDBForAdmin = () => __awaiter(void 0, void 0, void 0, function* () {
+    const result = yield prisma_1.default.transactionHistory.findMany({
+        include: {
+            user: {
+                select: {
+                    email: true,
+                    name: true,
+                },
+            },
+        },
+    });
+    return result;
+});
 const updateRoomById = (id, payload) => __awaiter(void 0, void 0, void 0, function* () {
     const result = yield prisma_1.default.rcmSetting.update({
         where: {
@@ -46,5 +59,6 @@ const updateRoomById = (id, payload) => __awaiter(void 0, void 0, void 0, functi
 exports.Services = {
     createRooms,
     getAllFromDB,
+    getAllFromDBForAdmin,
     updateRoomById,
 };
