@@ -24,15 +24,13 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.RoomServices = void 0;
-const prisma_1 = __importDefault(require("../../../shared/prisma"));
 const paginationHelper_1 = require("../../../helpers/paginationHelper");
+const prisma_1 = __importDefault(require("../../../shared/prisma"));
 const room_constants_1 = require("./room.constants");
 const createRooms = (data) => __awaiter(void 0, void 0, void 0, function* () {
-    const result = yield prisma_1.default.room.create({
+    console.log(data);
+    const result = yield prisma_1.default.user.create({
         data,
-        include: {
-            building: true,
-        },
     });
     return result;
 });
@@ -71,10 +69,7 @@ const getAllFromDB = (filters, options) => __awaiter(void 0, void 0, void 0, fun
         });
     }
     const whereConditions = andConditions.length > 0 ? { AND: andConditions } : {};
-    const result = yield prisma_1.default.room.findMany({
-        include: {
-            building: true,
-        },
+    const result = yield prisma_1.default.user.findMany({
         where: whereConditions,
         skip,
         take: limit,
@@ -84,7 +79,7 @@ const getAllFromDB = (filters, options) => __awaiter(void 0, void 0, void 0, fun
                 createdAt: 'desc',
             },
     });
-    const total = yield prisma_1.default.room.count({
+    const total = yield prisma_1.default.user.count({
         where: whereConditions,
     });
     return {
@@ -97,13 +92,13 @@ const getAllFromDB = (filters, options) => __awaiter(void 0, void 0, void 0, fun
     };
 });
 const getRoomById = (id) => __awaiter(void 0, void 0, void 0, function* () {
-    const result = yield prisma_1.default.room.findUnique({
+    const result = yield prisma_1.default.user.findUnique({
         where: { id },
     });
     return result;
 });
 const updateRoomById = (id, payload) => __awaiter(void 0, void 0, void 0, function* () {
-    const result = yield prisma_1.default.room.update({
+    const result = yield prisma_1.default.user.update({
         where: {
             id,
         },
@@ -112,7 +107,7 @@ const updateRoomById = (id, payload) => __awaiter(void 0, void 0, void 0, functi
     return result;
 });
 const deleteRoomById = (id) => __awaiter(void 0, void 0, void 0, function* () {
-    const result = yield prisma_1.default.room.delete({
+    const result = yield prisma_1.default.user.delete({
         where: {
             id,
         },

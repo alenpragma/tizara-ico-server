@@ -1,4 +1,3 @@
-export type IRoomFilterRequest = {
-  searchTerm?: string | undefined;
-  buildingId?: string | undefined;
+export type IAcademicSemeterFilterRequest = {
+  searchTerm?: string;
 };

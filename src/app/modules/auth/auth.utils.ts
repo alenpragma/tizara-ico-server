@@ -11,7 +11,7 @@ export function generateUniqueCode() {
 }
 
 interface jwtpaylode {
-  name: string;
+  id: string;
   email: string;
   role: string;
 }

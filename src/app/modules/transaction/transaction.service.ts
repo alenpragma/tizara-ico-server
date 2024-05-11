@@ -1,4 +1,7 @@
-import { RcmSetting, TransactionHistory } from '@prisma/client';
+import { Prisma, RcmSetting, TransactionHistory } from '@prisma/client';
+import { paginationHelpers } from '../../../helpers/paginationHelper';
+import { IGenericResponse } from '../../../interfaces/common';
+import { IPaginationOptions } from '../../../interfaces/pagination';
 import prisma from '../../../shared/prisma';
 
 const createRooms = async (data: RcmSetting): Promise<RcmSetting> => {
@@ -25,21 +28,74 @@ const getAllFromDB = async (email: string): Promise<TransactionHistory[]> => {
   return result;
 };
 
-const getAllFromDBForAdmin = async (): Promise<TransactionHistory[]> => {
-  const result = await prisma.transactionHistory.findMany({
-    include: {
-      user: {
-        select: {
-          email: true,
-          name: true,
+const getAllFromDBForAdmin = async (
+  filters: {
+    searchTerm?: string;
+  },
+  options: IPaginationOptions,
+): Promise<IGenericResponse<TransactionHistory[]>> => {
+  const { page, limit, skip } = paginationHelpers.calculatePagination(options);
+  const { searchTerm, ...filterData } = filters;
+  console.log(options);
+  const andConditons = [];
+
+  if (searchTerm) {
+    andConditons.push({
+      OR: ['bonusFrom'].map(field => ({
+        [field]: {
+          contains: searchTerm,
+          mode: 'insensitive',
         },
-      },
-    },
+      })),
+    });
+  }
+
+  if (Object.keys(filterData).length > 0) {
+    andConditons.push({
+      AND: Object.keys(filterData).map(key => ({
+        [key]: {
+          equals: (filterData as any)[key],
+        },
+      })),
+    });
+  }
+
+  /**
+   * person = { name: 'fahim' }
+   * name = person[name]
+   *
+   */
+
+  const whereConditons: Prisma.TransactionHistoryWhereInput =
+    andConditons.length > 0 ? { AND: andConditons } : {};
+
+  const result = await prisma.transactionHistory.findMany({
+    where: whereConditons,
+    skip,
+    take: limit,
+    orderBy:
+      options.sortBy && options.sortOrder
+        ? {
+            [options.sortBy]: options.sortOrder,
+          }
+        : {
+            createdAt: 'desc',
+          },
   });
 
-  return result;
+  const total = await prisma.transactionHistory.count();
+
+  return {
+    meta: {
+      total,
+      page,
+      limit,
+    },
+    data: result,
+  };
 };
 
+// return result;
 const updateRoomById = async (
   id: string,
   payload: Partial<RcmSetting>,

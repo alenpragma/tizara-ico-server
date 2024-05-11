@@ -1,6 +1,7 @@
 import express from 'express';
 import { authRoutes } from '../modules/auth/auth.routes';
 import { DepositMethodRoutes } from '../modules/depositMethod/depositMethod.routes';
+import { DepositRequestRoutes } from '../modules/depositRequest/depositRequest.route';
 import { profileRoutes } from '../modules/profile/profile.routes';
 import { RcmRoutes } from '../modules/rcmSetting/rcm.routes';
 import { TransactionHistory } from '../modules/transaction/transaction.routes';
@@ -25,7 +26,6 @@ const moduleRoutes = [
     path: '/transaction-history',
     route: TransactionHistory,
   },
-
   {
     path: '/deposit-method',
     route: DepositMethodRoutes,
@@ -34,6 +34,10 @@ const moduleRoutes = [
   {
     path: '/all-users',
     route: UsersRoutes,
+  },
+  {
+    path: '/deposit-request',
+    route: DepositRequestRoutes,
   },
 ];
 

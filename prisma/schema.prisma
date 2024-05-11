@@ -30,6 +30,7 @@ model User {
   updatedAt DateTime @default(now())
 
   transactionHistory TransactionHistory[]
+  deposit            DepositRequest[]
 
   @@map("users")
 }
@@ -84,10 +85,34 @@ model DepositMethod {
   maximum       Int
   status        DepositMethodStatus @default(ACTIVE)
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @default(now())
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @default(now())
+  Deposit   DepositRequest[]
 
   @@map("depositMethods")
+}
+
+model DepositRequest {
+  id String @id @default(uuid())
+
+  amount String
+  TrxId  String
+
+  userId          String
+  user            User          @relation(fields: [userId], references: [id])
+  depositMethodId String
+  depositMethod   DepositMethod @relation(fields: [depositMethodId], references: [id])
+
+  status    DepositRequestStatus @default(PENDING)
+  createdAt DateTime             @default(now())
+  updatedAt DateTime             @default(now())
+
+  @@map("depositRequests")
+}
+
+enum RoleType {
+  USER
+  ADMIN
 }
 
 enum DepositMethodStatus {
@@ -95,9 +120,10 @@ enum DepositMethodStatus {
   INACTIVE
 }
 
-enum RoleType {
-  USER
-  ADMIN
+enum DepositRequestStatus {
+  PENDING
+  APPROVED
+  REJECT
 }
 
 // npx prisma migrate dev --name changes

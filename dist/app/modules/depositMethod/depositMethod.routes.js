@@ -14,8 +14,6 @@ const router = (0, express_1.default)();
 router.get('/', 
 // auth(ENUM_USER_ROLE.ADMIN),
 depositMethod_controller_1.Controller.getAllFromDB);
-router.post('/', 
-// auth(ENUM_USER_ROLE.ADMIN),
-(0, validateRequest_1.default)(depositMethod_validations_1.DepositMethodValidation.createDepositMethodZodSchema), depositMethod_controller_1.Controller.createToDb);
-router.patch('/:id', (0, auth_1.default)(user_1.ENUM_USER_ROLE.ADMIN), depositMethod_controller_1.Controller.updateOneInDB);
+router.post('/', (0, auth_1.default)(user_1.ENUM_USER_ROLE.ADMIN), (0, validateRequest_1.default)(depositMethod_validations_1.DepositMethodValidation.createDepositMethodZodSchema), depositMethod_controller_1.Controller.createToDb);
+router.patch('/:id', (0, validateRequest_1.default)(depositMethod_validations_1.DepositMethodValidation.createDepositMethodZodSchema), depositMethod_controller_1.Controller.updateOneInDB);
 exports.DepositMethodRoutes = router;

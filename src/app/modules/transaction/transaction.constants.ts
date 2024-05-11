@@ -1,7 +1,13 @@
-export const roomFilterableFields: string[] = [
+export const AcademicSemesterSearchAbleFields = [
   'searchTerm',
-  'id',
-  'buildingId',
+  'amount',
+  'bonusFrom',
+];
+
+export const TransactionFilterAbleFields: string[] = [
+  'searchTerm',
+  'amount',
+  'bonusFrom',
 ];
 
 export const roomSearchableFields: string[] = ['roomNumber', 'floor'];

@@ -1,11 +1,9 @@
 import { Prisma, User } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 
-import jwt, { Secret } from 'jsonwebtoken';
 import { paginationHelpers } from '../../../helpers/paginationHelper';
 
 import httpStatus from 'http-status';
-import config from '../../../config';
 import ApiError from '../../../errors/ApiError';
 import { IGenericResponse } from '../../../interfaces/common';
 import { IPaginationOptions } from '../../../interfaces/pagination';
@@ -142,7 +140,7 @@ const create = async (data: User): Promise<RT> => {
 
   // * Issue token to user
   const payloadData = {
-    name: user.name,
+    id: user.id,
     email: user.email,
     role: user.role,
   };
@@ -171,14 +169,15 @@ const userLogin = async (data: ILoginUser) => {
     }
 
     // * Issue token to user
+    // * Issue token to user
     const payloadData = {
-      name: findUser.name,
+      id: findUser.id,
       email: findUser.email,
       role: findUser.role,
     };
-    const token = jwt.sign(payloadData, config.secret as Secret, {
-      expiresIn: '365d',
-    });
+    console.log(payloadData);
+
+    const token = createToken(payloadData);
 
     return {
       token,
