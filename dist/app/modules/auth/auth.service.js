@@ -25,10 +25,8 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.Services = void 0;
 const bcryptjs_1 = __importDefault(require("bcryptjs"));
-const jsonwebtoken_1 = __importDefault(require("jsonwebtoken"));
 const paginationHelper_1 = require("../../../helpers/paginationHelper");
 const http_status_1 = __importDefault(require("http-status"));
-const config_1 = __importDefault(require("../../../config"));
 const ApiError_1 = __importDefault(require("../../../errors/ApiError"));
 const prisma_1 = __importDefault(require("../../../shared/prisma"));
 const auth_constants_1 = require("./auth.constants");
@@ -134,7 +132,7 @@ const create = (data) => __awaiter(void 0, void 0, void 0, function* () {
     });
     // * Issue token to user
     const payloadData = {
-        name: user.name,
+        id: user.id,
         email: user.email,
         role: user.role,
     };
@@ -158,14 +156,14 @@ const userLogin = (data) => __awaiter(void 0, void 0, void 0, function* () {
             throw new ApiError_1.default(http_status_1.default.BAD_REQUEST, 'Invalid Credentials');
         }
         // * Issue token to user
+        // * Issue token to user
         const payloadData = {
-            name: findUser.name,
+            id: findUser.id,
             email: findUser.email,
             role: findUser.role,
         };
-        const token = jsonwebtoken_1.default.sign(payloadData, config_1.default.secret, {
-            expiresIn: '365d',
-        });
+        console.log(payloadData);
+        const token = (0, auth_utils_1.createToken)(payloadData);
         return {
             token,
         };

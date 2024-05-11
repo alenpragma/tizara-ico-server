@@ -1,6 +1,4 @@
 import { DepositRequest, Prisma } from '@prisma/client';
-import httpStatus from 'http-status';
-import ApiError from '../../../errors/ApiError';
 import { paginationHelpers } from '../../../helpers/paginationHelper';
 import { IGenericResponse } from '../../../interfaces/common';
 import { IPaginationOptions } from '../../../interfaces/pagination';
@@ -12,19 +10,8 @@ const create = async (
   data: DepositRequest,
   user: any,
 ): Promise<DepositRequest> => {
-  console.log(data, 'ddd');
-
-  const findUser = prisma.user.findUnique({
-    where: {
-      id: user.id,
-    },
-  });
-
-  if (!findUser) {
-    throw new ApiError(httpStatus.NOT_FOUND, 'Something wrong');
-  }
-
   data.userId = user.id;
+  console.log(data);
 
   const result = await prisma.depositRequest.create({
     data: data,
@@ -34,7 +21,50 @@ const create = async (
   return result;
 };
 
-const getAllDataFromDB = async (
+const getAllDataFromDB = async (id: string): Promise<DepositRequest[]> => {
+  const result = await prisma.depositRequest.findMany({
+    where: {
+      userId: id,
+    },
+    include: {
+      depositMethod: {
+        select: {
+          paymentMethod: true,
+          network: true,
+          walletNo: true,
+        },
+      },
+      user: {
+        select: {
+          email: true,
+          name: true,
+        },
+      },
+    },
+  });
+
+  console.log(result);
+
+  return result;
+};
+
+const updateOneInDB = async (
+  id: string,
+  payload: Partial<DepositRequest>,
+): Promise<DepositRequest> => {
+  const result = await prisma.depositRequest.update({
+    where: {
+      id,
+    },
+    data: {
+      status: payload.status,
+    },
+  });
+
+  return result;
+};
+
+const getAllDataFromDBAdmin = async (
   filters: IAcademicSemesterFilterRequest,
   options: IPaginationOptions,
 ): Promise<IGenericResponse<DepositRequest[]>> => {
@@ -101,31 +131,9 @@ const getAllDataFromDB = async (
   };
 };
 
-// const getSeById = async (id: string): Promise<DepositRequest | null> => {
-//   const result = await prisma.depositRequest.findUnique({
-//     where: { id },
-//   });
-//   console.log(result);
-
-//   return result;
-// };
-
-const updateOneInDB = async (
-  id: string,
-  payload: Partial<DepositRequest>,
-): Promise<DepositRequest> => {
-  const result = await prisma.depositRequest.update({
-    where: {
-      id,
-    },
-    data: payload,
-  });
-
-  return result;
-};
-
 export const Services = {
   create,
   getAllDataFromDB,
   updateOneInDB,
+  getAllDataFromDBAdmin,
 };

@@ -1,9 +1,5 @@
 import { z } from 'zod';
-import {
-  academicSemesterCodes,
-  academicSemesterMonths,
-  academicSemesterTitles,
-} from './depositRequest.constance';
+import { depositRequestStatus } from './depositRequest.constance';
 
 const create = z.object({
   body: z.object({
@@ -27,23 +23,11 @@ const create = z.object({
 
 const update = z.object({
   body: z.object({
-    title: z
-      .enum([...academicSemesterTitles] as [string, ...string[]])
-      .optional(),
-    code: z
-      .enum([...academicSemesterCodes] as [string, ...string[]])
-      .optional(),
-    year: z.number().optional(),
-    startMonth: z
-      .enum([...academicSemesterMonths] as [string, ...string[]])
-      .optional(),
-    endMonth: z
-      .enum([...academicSemesterMonths] as [string, ...string[]])
-      .optional(),
+    status: z.enum([...depositRequestStatus] as [string, ...string[]]),
   }),
 });
 
-export const AcademicSemesterValidation = {
+export const DepositRequestValidation = {
   create,
   update,
 };

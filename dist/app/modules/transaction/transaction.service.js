@@ -8,11 +8,23 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
         step((generator = generator.apply(thisArg, _arguments || [])).next());
     });
 };
+var __rest = (this && this.__rest) || function (s, e) {
+    var t = {};
+    for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p) && e.indexOf(p) < 0)
+        t[p] = s[p];
+    if (s != null && typeof Object.getOwnPropertySymbols === "function")
+        for (var i = 0, p = Object.getOwnPropertySymbols(s); i < p.length; i++) {
+            if (e.indexOf(p[i]) < 0 && Object.prototype.propertyIsEnumerable.call(s, p[i]))
+                t[p[i]] = s[p[i]];
+        }
+    return t;
+};
 var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.Services = void 0;
+const paginationHelper_1 = require("../../../helpers/paginationHelper");
 const prisma_1 = __importDefault(require("../../../shared/prisma"));
 const createRooms = (data) => __awaiter(void 0, void 0, void 0, function* () {
     const result = yield prisma_1.default.rcmSetting.create({
@@ -34,19 +46,59 @@ const getAllFromDB = (email) => __awaiter(void 0, void 0, void 0, function* () {
     });
     return result;
 });
-const getAllFromDBForAdmin = () => __awaiter(void 0, void 0, void 0, function* () {
-    const result = yield prisma_1.default.transactionHistory.findMany({
-        include: {
-            user: {
-                select: {
-                    email: true,
-                    name: true,
+const getAllFromDBForAdmin = (filters, options) => __awaiter(void 0, void 0, void 0, function* () {
+    const { page, limit, skip } = paginationHelper_1.paginationHelpers.calculatePagination(options);
+    const { searchTerm } = filters, filterData = __rest(filters, ["searchTerm"]);
+    console.log(options);
+    const andConditons = [];
+    if (searchTerm) {
+        andConditons.push({
+            OR: ['bonusFrom'].map(field => ({
+                [field]: {
+                    contains: searchTerm,
+                    mode: 'insensitive',
                 },
+            })),
+        });
+    }
+    if (Object.keys(filterData).length > 0) {
+        andConditons.push({
+            AND: Object.keys(filterData).map(key => ({
+                [key]: {
+                    equals: filterData[key],
+                },
+            })),
+        });
+    }
+    /**
+     * person = { name: 'fahim' }
+     * name = person[name]
+     *
+     */
+    const whereConditons = andConditons.length > 0 ? { AND: andConditons } : {};
+    const result = yield prisma_1.default.transactionHistory.findMany({
+        where: whereConditons,
+        skip,
+        take: limit,
+        orderBy: options.sortBy && options.sortOrder
+            ? {
+                [options.sortBy]: options.sortOrder,
+            }
+            : {
+                createdAt: 'desc',
             },
-        },
     });
-    return result;
+    const total = yield prisma_1.default.transactionHistory.count();
+    return {
+        meta: {
+            total,
+            page,
+            limit,
+        },
+        data: result,
+    };
 });
+// return result;
 const updateRoomById = (id, payload) => __awaiter(void 0, void 0, void 0, function* () {
     const result = yield prisma_1.default.rcmSetting.update({
         where: {

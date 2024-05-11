@@ -19,10 +19,6 @@ router.post(
   Controller.createToDb,
 );
 
-router.patch(
-  '/:id',
-  validateRequest(DepositMethodValidation.createDepositMethodZodSchema),
-  Controller.updateOneInDB,
-);
+router.patch('/:id', auth(ENUM_USER_ROLE.ADMIN), Controller.updateOneInDB);
 
 export const DepositMethodRoutes = router;

@@ -21,21 +21,23 @@ const create = catchAsync(async (req: Request, res: Response) => {
 });
 
 const getAllFromDB = catchAsync(async (req: Request, res: Response) => {
-  const filters = pick(req.query, AcademicSemisterFilterAbleFeild);
-  const options = pick(req.query, ['limit', 'page', 'sortOrder', 'sortBy']);
+  const user = req.user;
+  console.log(user, '11111');
 
-  const result = await Services.getAllDataFromDB(filters, options);
+  const result = await Services.getAllDataFromDB(user?.id);
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
-    message: 'All Academic Semester',
-    data: result.data,
+    message: 'All Deposit request',
+    data: result,
   });
 });
 
 const updateOneInDB = catchAsync(async (req: Request, res: Response) => {
   const { id } = req.params;
+  console.log(req.body);
+
   const result = await Services.updateOneInDB(id, req.body);
   sendResponse(res, {
     statusCode: httpStatus.OK,
@@ -50,7 +52,7 @@ const getAllFromDBForAdmin = catchAsync(async (req: Request, res: Response) => {
   const filters = pick(req.query, AcademicSemisterFilterAbleFeild);
   const options = pick(req.query, ['limit', 'page', 'sortOrder', 'sortBy']);
 
-  const result = await Services.getAllDataFromDB(filters, options);
+  const result = await Services.getAllDataFromDBAdmin(filters, options);
 
   sendResponse(res, {
     statusCode: httpStatus.OK,

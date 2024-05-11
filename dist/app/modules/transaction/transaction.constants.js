@@ -1,10 +1,15 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.roomRelationalFieldsMapper = exports.roomRelationalFields = exports.roomSearchableFields = exports.roomFilterableFields = void 0;
-exports.roomFilterableFields = [
+exports.roomRelationalFieldsMapper = exports.roomRelationalFields = exports.roomSearchableFields = exports.TransactionFilterAbleFields = exports.AcademicSemesterSearchAbleFields = void 0;
+exports.AcademicSemesterSearchAbleFields = [
     'searchTerm',
-    'id',
-    'buildingId',
+    'amount',
+    'bonusFrom',
+];
+exports.TransactionFilterAbleFields = [
+    'searchTerm',
+    'amount',
+    'bonusFrom',
 ];
 exports.roomSearchableFields = ['roomNumber', 'floor'];
 exports.roomRelationalFields = ['buildingId'];

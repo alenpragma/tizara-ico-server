@@ -96,7 +96,7 @@ model DepositRequest {
   id String @id @default(uuid())
 
   amount String
-  TrxId  String
+  trxId  String
 
   userId          String
   user            User          @relation(fields: [userId], references: [id])
@@ -122,7 +122,7 @@ enum DepositMethodStatus {
 
 enum DepositRequestStatus {
   PENDING
-  APPROVED
+  APPROVE
   REJECT
 }
 
