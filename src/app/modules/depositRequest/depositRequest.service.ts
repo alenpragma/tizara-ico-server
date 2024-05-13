@@ -1,4 +1,6 @@
 import { DepositRequest, Prisma } from '@prisma/client';
+import httpStatus from 'http-status';
+import ApiError from '../../../errors/ApiError';
 import { paginationHelpers } from '../../../helpers/paginationHelper';
 import { IGenericResponse } from '../../../interfaces/common';
 import { IPaginationOptions } from '../../../interfaces/pagination';
@@ -22,6 +24,8 @@ const create = async (
 };
 
 const getAllDataFromDB = async (id: string): Promise<DepositRequest[]> => {
+  console.log(id);
+
   const result = await prisma.depositRequest.findMany({
     where: {
       userId: id,
@@ -52,7 +56,16 @@ const updateOneInDB = async (
   id: string,
   payload: Partial<DepositRequest>,
 ): Promise<DepositRequest> => {
-  const result = await prisma.depositRequest.update({
+  console.log(id, payload);
+
+  if (payload.status === 'PENDING') {
+    throw new ApiError(
+      httpStatus.NOT_ACCEPTABLE,
+      'Already Pending Deposit Request',
+    );
+  }
+
+  const updateDepositRequest = await prisma.depositRequest.update({
     where: {
       id,
     },
@@ -61,7 +74,24 @@ const updateOneInDB = async (
     },
   });
 
-  return result;
+  if (updateDepositRequest && payload.status == 'APPROVE') {
+    const newAmount = parseFloat(updateDepositRequest.amount); // Convert string to number
+    const updatedUserWallet = await prisma.user.update({
+      where: {
+        id: updateDepositRequest.userId,
+      },
+      data: {
+        wallet: {
+          update: {
+            depositWallet: {
+              increment: newAmount,
+            },
+          },
+        },
+      },
+    });
+  }
+  return updateDepositRequest;
 };
 
 const getAllDataFromDBAdmin = async (

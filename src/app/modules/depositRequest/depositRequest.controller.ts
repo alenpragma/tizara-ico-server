@@ -15,17 +15,15 @@ const create = catchAsync(async (req: Request, res: Response) => {
   sendResponse<DepositRequest>(res, {
     statusCode: httpStatus.OK,
     success: true,
-    message: 'Deposit request success',
+    message: 'Deposit Request Success',
     data: result,
   });
 });
 
 const getAllFromDB = catchAsync(async (req: Request, res: Response) => {
   const user = req.user;
-  console.log(user, '11111');
 
   const result = await Services.getAllDataFromDB(user?.id);
-
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
@@ -42,7 +40,7 @@ const updateOneInDB = catchAsync(async (req: Request, res: Response) => {
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
-    message: 'Academic Semster updated successfully',
+    message: 'Deposit Request updated successfully',
     data: result,
   });
 });
@@ -57,7 +55,7 @@ const getAllFromDBForAdmin = catchAsync(async (req: Request, res: Response) => {
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
-    message: 'All Academic Semester',
+    message: 'All  Deposit Request',
     data: result.data,
   });
 });
