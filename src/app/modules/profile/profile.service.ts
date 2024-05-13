@@ -45,7 +45,7 @@ const getMyTeam = async (email: string): Promise<IUser[]> => {
       referralCode: userId?.myReferralCode,
     },
   });
-  console.log(result);
+   
 
   return result;
 };

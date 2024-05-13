@@ -106,6 +106,22 @@ const getAllDataFromDBAdmin = async (
 
   const result = await prisma.depositRequest.findMany({
     where: whereCondations,
+    include: {
+      depositMethod: {
+        select: {
+          paymentMethod: true,
+          network: true,
+          walletNo: true,
+        },
+      },
+      user: {
+        select: {
+          email: true,
+          name: true,
+        },
+      },
+    },
+
     skip,
     take: limit,
     orderBy:

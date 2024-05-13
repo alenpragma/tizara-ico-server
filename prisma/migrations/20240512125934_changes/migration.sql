@@ -1,6 +1,12 @@
 -- CreateEnum
 CREATE TYPE "RoleType" AS ENUM ('USER', 'ADMIN');
 
+-- CreateEnum
+CREATE TYPE "DepositMethodStatus" AS ENUM ('ACTIVE', 'INACTIVE');
+
+-- CreateEnum
+CREATE TYPE "DepositRequestStatus" AS ENUM ('PENDING', 'APPROVE', 'REJECT');
+
 -- CreateTable
 CREATE TABLE "users" (
     "id" TEXT NOT NULL,
@@ -57,6 +63,35 @@ CREATE TABLE "transactionHistorys" (
     CONSTRAINT "transactionHistorys_pkey" PRIMARY KEY ("id")
 );
 
+-- CreateTable
+CREATE TABLE "depositMethods" (
+    "id" TEXT NOT NULL,
+    "paymentMethod" TEXT NOT NULL,
+    "network" TEXT NOT NULL,
+    "walletNo" TEXT NOT NULL,
+    "minimum" INTEGER NOT NULL,
+    "maximum" INTEGER NOT NULL,
+    "status" "DepositMethodStatus" NOT NULL DEFAULT 'ACTIVE',
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "depositMethods_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "depositRequests" (
+    "id" TEXT NOT NULL,
+    "amount" TEXT NOT NULL,
+    "trxId" TEXT NOT NULL,
+    "userId" TEXT NOT NULL,
+    "depositMethodId" TEXT NOT NULL,
+    "status" "DepositRequestStatus" NOT NULL DEFAULT 'PENDING',
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "depositRequests_pkey" PRIMARY KEY ("id")
+);
+
 -- CreateIndex
 CREATE UNIQUE INDEX "users_email_key" ON "users"("email");
 
@@ -68,3 +103,9 @@ ALTER TABLE "users" ADD CONSTRAINT "users_walletId_fkey" FOREIGN KEY ("walletId"
 
 -- AddForeignKey
 ALTER TABLE "transactionHistorys" ADD CONSTRAINT "transactionHistorys_userId_fkey" FOREIGN KEY ("userId") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "depositRequests" ADD CONSTRAINT "depositRequests_userId_fkey" FOREIGN KEY ("userId") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "depositRequests" ADD CONSTRAINT "depositRequests_depositMethodId_fkey" FOREIGN KEY ("depositMethodId") REFERENCES "depositMethods"("id") ON DELETE RESTRICT ON UPDATE CASCADE;

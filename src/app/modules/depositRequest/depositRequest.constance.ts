@@ -12,4 +12,4 @@ export const AcademicSemisterFilterAbleFeild = [
   'endMonth',
 ];
 
-export const depositRequestStatus: string[] = ['PENDING', 'APPROVED', 'REJECT'];
+export const depositRequestStatus: string[] = ['PENDING', 'APPROVE', 'REJECT'];
