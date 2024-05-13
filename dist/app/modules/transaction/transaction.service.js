@@ -70,14 +70,17 @@ const getAllFromDBForAdmin = (filters, options) => __awaiter(void 0, void 0, voi
             })),
         });
     }
-    /**
-     * person = { name: 'fahim' }
-     * name = person[name]
-     *
-     */
     const whereConditons = andConditons.length > 0 ? { AND: andConditons } : {};
     const result = yield prisma_1.default.transactionHistory.findMany({
         where: whereConditons,
+        include: {
+            user: {
+                select: {
+                    name: true,
+                    email: true,
+                },
+            },
+        },
         skip,
         take: limit,
         orderBy: options.sortBy && options.sortOrder

@@ -59,18 +59,19 @@ const getAllFromDBForAdmin = async (
       })),
     });
   }
-
-  /**
-   * person = { name: 'fahim' }
-   * name = person[name]
-   *
-   */
-
   const whereConditons: Prisma.TransactionHistoryWhereInput =
     andConditons.length > 0 ? { AND: andConditons } : {};
 
   const result = await prisma.transactionHistory.findMany({
     where: whereConditons,
+    include: {
+      user: {
+        select: {
+          name: true,
+          email: true,
+        },
+      },
+    },
     skip,
     take: limit,
     orderBy:

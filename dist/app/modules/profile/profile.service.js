@@ -40,7 +40,6 @@ const getMyTeam = (email) => __awaiter(void 0, void 0, void 0, function* () {
             referralCode: userId === null || userId === void 0 ? void 0 : userId.myReferralCode,
         },
     });
-    console.log(result);
     return result;
 });
 const updateDataById = (id, payload) => __awaiter(void 0, void 0, void 0, function* () {
