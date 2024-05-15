@@ -64,7 +64,7 @@ const create = async (data: User): Promise<RT> => {
   if (!data.referralCode) {
     data.referralCode = 'admin$';
   }
-
+  // find rcm bonous
   const rcm = await prisma.rcmSetting.findFirst({
     select: {
       freeSignUpBonus: true,
@@ -75,48 +75,48 @@ const create = async (data: User): Promise<RT> => {
   }
   // validation check end
 
+  // create start
+
+  const user = await prisma.user.create({
+    data: {
+      ...data,
+    },
+  });
+
   const createWallet = await prisma.wallet.create({
     data: {
       nativeWallet: rcm?.freeSignUpBonus,
       depositWallet: 0,
       icotWallet: 0,
+      userId: user.id,
     },
   });
-
-  // create start
 
   if (userReffer) {
     await prisma.user.update({
       where: {
-        id: userReffer!.id,
-        walletId: userReffer.walletId,
+        id: userReffer.id,
       },
       data: {
         referralCount: {
           increment: 1,
         },
-        wallet: {
-          update: {
-            nativeWallet: {
-              increment: rcm.freeSignUpBonus,
-            },
-          },
+      },
+    });
+
+    const refferWallet = await prisma.wallet.update({
+      where: {
+        userId: userReffer.id,
+      },
+      data: {
+        nativeWallet: {
+          increment: rcm?.freeSignUpBonus,
         },
       },
     });
   }
 
-  const user = await prisma.user.create({
-    data: {
-      ...data,
-      walletId: createWallet.id,
-    },
-    include: {
-      wallet: true,
-    },
-  });
-
-  // regger bonuse history
+  // reffer bonuse history
   if (userReffer) {
     const aa = await prisma.transactionHistory.create({
       data: {
