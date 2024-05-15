@@ -18,7 +18,6 @@ const create = async (
   const result = await prisma.depositRequest.create({
     data: data,
   });
-  console.log(result);
 
   return result;
 };
@@ -76,20 +75,24 @@ const updateOneInDB = async (
 
   if (updateDepositRequest && payload.status == 'APPROVE') {
     const newAmount = parseFloat(updateDepositRequest.amount); // Convert string to number
-    const updatedUserWallet = await prisma.user.update({
+
+    const userWallet = await prisma.wallet.findFirst({
       where: {
-        id: updateDepositRequest.userId,
-      },
-      data: {
-        wallet: {
-          update: {
-            depositWallet: {
-              increment: newAmount,
-            },
-          },
-        },
+        userId: updateDepositRequest.userId,
       },
     });
+    if (userWallet) {
+      await prisma.wallet.update({
+        where: {
+          id: userWallet.id,
+        },
+        data: {
+          depositWallet: {
+            increment: newAmount,
+          },
+        },
+      });
+    }
   }
   return updateDepositRequest;
 };

@@ -21,7 +21,7 @@ const updateRoomById = async (
 };
 
 const getWalletById = async (id: string): Promise<Wallet | null> => {
-  const result = await prisma.wallet.findUnique({
+  const result = await prisma.wallet.findFirst({
     where: {
       userId: id,
     },

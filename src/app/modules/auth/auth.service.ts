@@ -38,6 +38,7 @@ const create = async (data: User): Promise<RT> => {
       myReferralCode: data.referralCode,
     },
   });
+  // console.log(userReffer, 'sponsor');
 
   if (data.referralCode && !userReffer) {
     throw new ApiError(httpStatus.BAD_REQUEST, 'Invalid Refer Code');
@@ -82,17 +83,37 @@ const create = async (data: User): Promise<RT> => {
       ...data,
     },
   });
-
-  const createWallet = await prisma.wallet.create({
+  const wallet = await prisma.wallet.create({
     data: {
       nativeWallet: rcm?.freeSignUpBonus,
       depositWallet: 0,
-      icotWallet: 0,
+      icoWallet: 0,
+      stackWallet: 0,
       userId: user.id,
     },
   });
 
   if (userReffer) {
+    const wallets = await prisma.wallet.findFirst({
+      where: {
+        userId: userReffer.id,
+      },
+    });
+    if (wallets) {
+      await prisma.wallet.update({
+        where: {
+          id: wallets.id,
+        },
+        data: {
+          nativeWallet: {
+            increment: rcm.freeSignUpBonus,
+          },
+        },
+      });
+    }
+  }
+
+  if (userReffer?.id) {
     await prisma.user.update({
       where: {
         id: userReffer.id,
@@ -100,17 +121,6 @@ const create = async (data: User): Promise<RT> => {
       data: {
         referralCount: {
           increment: 1,
-        },
-      },
-    });
-
-    const refferWallet = await prisma.wallet.update({
-      where: {
-        userId: userReffer.id,
-      },
-      data: {
-        nativeWallet: {
-          increment: rcm?.freeSignUpBonus,
         },
       },
     });
@@ -151,7 +161,7 @@ const create = async (data: User): Promise<RT> => {
 // register end
 
 const userLogin = async (data: ILoginUser) => {
-  console.log(data);
+  // console.log(data);
 
   //   * Find user with email
   const findUser = await prisma.user.findUnique({
@@ -175,7 +185,7 @@ const userLogin = async (data: ILoginUser) => {
       email: findUser.email,
       role: findUser.role,
     };
-    console.log(payloadData);
+    // console.log(payloadData);
 
     const token = createToken(payloadData);
 
