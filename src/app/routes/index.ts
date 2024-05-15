@@ -6,6 +6,7 @@ import { profileRoutes } from '../modules/profile/profile.routes';
 import { RcmRoutes } from '../modules/rcmSetting/rcm.routes';
 import { TransactionHistory } from '../modules/transaction/transaction.routes';
 import { UsersRoutes } from '../modules/users/users.routes';
+import { WalletRoutes } from '../modules/wallet/rcm.routes';
 
 const router = express.Router();
 
@@ -30,7 +31,6 @@ const moduleRoutes = [
     path: '/deposit-method',
     route: DepositMethodRoutes,
   },
-
   {
     path: '/all-users',
     route: UsersRoutes,
@@ -38,6 +38,10 @@ const moduleRoutes = [
   {
     path: '/deposit-request',
     route: DepositRequestRoutes,
+  },
+  {
+    path: '/user-wallet',
+    route: WalletRoutes,
   },
 ];
 

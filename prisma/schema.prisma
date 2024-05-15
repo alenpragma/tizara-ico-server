@@ -40,9 +40,10 @@ model Wallet {
   nativeWallet  Int
 
   createdAt DateTime @default(now())
+
   updatedAt DateTime @default(now())
   user      User     @relation(fields: [userId], references: [id])
-  userId    String   @unique
+  userId    String
 
   @@map("wallets")
 }
