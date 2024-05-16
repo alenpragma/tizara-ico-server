@@ -3,16 +3,9 @@ import prisma from '../../../shared/prisma';
 
 const create = async (data: GeneralSetting): Promise<GeneralSetting> => {
   console.log(data);
-
-  const prev = await prisma.generalSetting.findFirst();
-
-  const result = await prisma.generalSetting.update({
-    where: {
-      id: prev!.id,
-    },
-    data: {
-      coinPrice: 0.005,
-    },
+  await prisma.generalSetting.deleteMany();
+  const result = await prisma.generalSetting.create({
+    data,
   });
   return result;
 };

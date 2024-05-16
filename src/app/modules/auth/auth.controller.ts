@@ -7,11 +7,7 @@ import { Services } from './auth.service';
 const create = catchAsync(async (req: Request, res: Response) => {
   const result = await Services.create(req.body);
 
-  // eslint-disable-next-line no-unused-vars
-  const { password, ...userDataWithoutPassword } = result.user;
-
   const data = {
-    userDataWithoutPassword,
     token: result.token,
   };
   sendResponse(res, {
@@ -69,6 +65,7 @@ const deleteByIdFromDB = catchAsync(async (req: Request, res: Response) => {
 export const Controller = {
   create,
   login,
+
   getDataById,
   updateOneInDB,
   deleteByIdFromDB,

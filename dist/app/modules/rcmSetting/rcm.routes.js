@@ -12,6 +12,6 @@ const router = (0, express_1.default)();
 router.get('/', 
 // auth(ENUM_USER_ROLE.ADMIN),
 rcm_controller_1.Controller.getAllFromDB);
-router.post('/', (0, auth_1.default)(user_1.ENUM_USER_ROLE.ADMIN), rcm_controller_1.Controller.createToDb);
+router.post('/', rcm_controller_1.Controller.createToDb);
 router.patch('/:id', (0, auth_1.default)(user_1.ENUM_USER_ROLE.ADMIN), rcm_controller_1.Controller.updateOneInDB);
 exports.RcmRoutes = router;

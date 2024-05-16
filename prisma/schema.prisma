@@ -17,6 +17,7 @@ model User {
   phone        String
   password     String
   referralCode String
+  isActive     Boolean  @default(false)
   role         RoleType @default(USER)
   profileImage String?
 

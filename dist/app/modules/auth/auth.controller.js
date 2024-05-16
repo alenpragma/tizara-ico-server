@@ -26,9 +26,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.Controller = void 0;
 const http_status_1 = __importDefault(require("http-status"));
 const catchAsync_1 = __importDefault(require("../../../shared/catchAsync"));
-const pick_1 = __importDefault(require("../../../shared/pick"));
 const sendResponse_1 = __importDefault(require("../../../shared/sendResponse"));
-const auth_constants_1 = require("./auth.constants");
 const auth_service_1 = require("./auth.service");
 const create = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const result = yield auth_service_1.Services.create(req.body);
@@ -52,18 +50,6 @@ const login = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, 
         success: true,
         message: 'User Login Successfully',
         data: result,
-    });
-}));
-const getAllFromDB = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
-    const filters = (0, pick_1.default)(req.query, auth_constants_1.roomFilterableFields);
-    const options = (0, pick_1.default)(req.query, ['limit', 'page', 'sortBy', 'sortOrder']);
-    const result = yield auth_service_1.Services.getAllFromDB(filters, options);
-    (0, sendResponse_1.default)(res, {
-        statusCode: http_status_1.default.OK,
-        success: true,
-        message: 'User Retrive successfully',
-        meta: result.meta,
-        data: result.data,
     });
 }));
 const getDataById = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
@@ -98,7 +84,6 @@ const deleteByIdFromDB = (0, catchAsync_1.default)((req, res) => __awaiter(void 
 exports.Controller = {
     create,
     login,
-    getAllFromDB,
     getDataById,
     updateOneInDB,
     deleteByIdFromDB,

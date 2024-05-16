@@ -8,7 +8,7 @@ import { ILoginUser } from './auth.interface';
 import { createToken, generateUniqueCode } from './auth.utils';
 
 type RT = {
-  user: User;
+  // user: User;
   token: string;
 };
 
@@ -148,7 +148,7 @@ const create = async (data: User): Promise<RT> => {
   };
   const token = createToken(payloadData);
 
-  return { token, user };
+  return { token };
 };
 // register end
 
