@@ -2,6 +2,8 @@ import { RcmSetting } from '@prisma/client';
 import prisma from '../../../shared/prisma';
 
 const createRooms = async (data: RcmSetting): Promise<RcmSetting> => {
+  console.log(data);
+
   const result = await prisma.rcmSetting.create({
     data,
   });
@@ -16,7 +18,7 @@ const getAllFromDB = async (): Promise<RcmSetting[]> => {
 
 const updateRoomById = async (
   id: string,
-  payload: Partial<RcmSetting>
+  payload: Partial<RcmSetting>,
 ): Promise<RcmSetting> => {
   const result = await prisma.rcmSetting.update({
     where: {

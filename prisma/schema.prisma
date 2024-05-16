@@ -35,10 +35,10 @@ model User {
 
 model Wallet {
   id            String @id @default(uuid())
-  depositWallet Int
-  icoWallet     Int
-  nativeWallet  Int
-  stackWallet   Int
+  depositWallet Float
+  icoWallet     Float
+  nativeWallet  Float
+  stakeWallet   Float
 
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now())
@@ -109,6 +109,17 @@ model DepositRequest {
   updatedAt DateTime             @default(now())
 
   @@map("depositRequests")
+}
+
+model GeneralSetting {
+  id String @id @default(uuid())
+
+  coinPrice Float
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  @@map("generalSettings")
 }
 
 enum RoleType {

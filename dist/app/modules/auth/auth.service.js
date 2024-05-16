@@ -46,6 +46,7 @@ const create = (data) => __awaiter(void 0, void 0, void 0, function* () {
             myReferralCode: data.referralCode,
         },
     });
+    // console.log(userReffer, 'sponsor');
     if (data.referralCode && !userReffer) {
         throw new ApiError_1.default(http_status_1.default.BAD_REQUEST, 'Invalid Refer Code');
     }
@@ -67,6 +68,7 @@ const create = (data) => __awaiter(void 0, void 0, void 0, function* () {
     if (!data.referralCode) {
         data.referralCode = 'admin$';
     }
+    // find rcm bonous
     const rcm = yield prisma_1.default.rcmSetting.findFirst({
         select: {
             freeSignUpBonus: true,
@@ -76,41 +78,51 @@ const create = (data) => __awaiter(void 0, void 0, void 0, function* () {
         throw new ApiError_1.default(http_status_1.default.BAD_REQUEST, 'Something wrong');
     }
     // validation check end
-    const createWallet = yield prisma_1.default.wallet.create({
+    // create start
+    const user = yield prisma_1.default.user.create({
+        data: Object.assign({}, data),
+    });
+    const wallet = yield prisma_1.default.wallet.create({
         data: {
             nativeWallet: rcm === null || rcm === void 0 ? void 0 : rcm.freeSignUpBonus,
             depositWallet: 0,
-            icotWallet: 0,
+            icoWallet: 0,
+            stackWallet: 0,
+            userId: user.id,
         },
     });
-    // create start
     if (userReffer) {
+        const wallets = yield prisma_1.default.wallet.findFirst({
+            where: {
+                userId: userReffer.id,
+            },
+        });
+        if (wallets) {
+            yield prisma_1.default.wallet.update({
+                where: {
+                    id: wallets.id,
+                },
+                data: {
+                    nativeWallet: {
+                        increment: rcm.freeSignUpBonus,
+                    },
+                },
+            });
+        }
+    }
+    if (userReffer === null || userReffer === void 0 ? void 0 : userReffer.id) {
         yield prisma_1.default.user.update({
             where: {
                 id: userReffer.id,
-                walletId: userReffer.walletId,
             },
             data: {
                 referralCount: {
                     increment: 1,
                 },
-                wallet: {
-                    update: {
-                        nativeWallet: {
-                            increment: rcm.freeSignUpBonus,
-                        },
-                    },
-                },
             },
         });
     }
-    const user = yield prisma_1.default.user.create({
-        data: Object.assign(Object.assign({}, data), { walletId: createWallet.id }),
-        include: {
-            wallet: true,
-        },
-    });
-    // regger bonuse history
+    // reffer bonuse history
     if (userReffer) {
         const aa = yield prisma_1.default.transactionHistory.create({
             data: {
@@ -141,7 +153,7 @@ const create = (data) => __awaiter(void 0, void 0, void 0, function* () {
 });
 // register end
 const userLogin = (data) => __awaiter(void 0, void 0, void 0, function* () {
-    console.log(data);
+    // console.log(data);
     //   * Find user with email
     const findUser = yield prisma_1.default.user.findUnique({
         where: {
@@ -162,7 +174,7 @@ const userLogin = (data) => __awaiter(void 0, void 0, void 0, function* () {
             email: findUser.email,
             role: findUser.role,
         };
-        console.log(payloadData);
+        // console.log(payloadData);
         const token = (0, auth_utils_1.createToken)(payloadData);
         return {
             token,

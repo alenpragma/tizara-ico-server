@@ -7,10 +7,10 @@ const router = express();
 router.get(
   '/',
   // auth(ENUM_USER_ROLE.ADMIN),
-  Controller.getAllFromDB
+  Controller.getAllFromDB,
 );
 
-router.post('/', auth(ENUM_USER_ROLE.ADMIN), Controller.createToDb);
+router.post('/', Controller.createToDb);
 
 router.patch('/:id', auth(ENUM_USER_ROLE.ADMIN), Controller.updateOneInDB);
 

@@ -19,9 +19,6 @@ const prisma_1 = __importDefault(require("../../../shared/prisma"));
 const getProfile = (email) => __awaiter(void 0, void 0, void 0, function* () {
     const result = yield prisma_1.default.user.findUnique({
         where: { email },
-        include: {
-            wallet: true,
-        },
     });
     if (!result) {
         throw new ApiError_1.default(http_status_1.default.NOT_FOUND, 'User Not Found');
@@ -34,10 +31,21 @@ const getMyTeam = (email) => __awaiter(void 0, void 0, void 0, function* () {
             email: email,
         },
     });
-    console.log(email, userId);
     const result = yield prisma_1.default.user.findMany({
         where: {
             referralCode: userId === null || userId === void 0 ? void 0 : userId.myReferralCode,
+        },
+        select: {
+            id: true,
+            name: true,
+            email: true,
+            role: true,
+            phone: true,
+            referralCode: true,
+            myReferralCode: true,
+            profileImage: true,
+            createdAt: true,
+            updatedAt: true,
         },
     });
     return result;

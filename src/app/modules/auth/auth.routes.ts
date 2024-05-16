@@ -7,7 +7,6 @@ router.post('/', Controller.create);
 router.post('/login', Controller.login);
 
 router.get('/:id', Controller.getDataById);
-router.get('/', Controller.getAllFromDB);
 
 router.patch('/:id', Controller.updateOneInDB);
 

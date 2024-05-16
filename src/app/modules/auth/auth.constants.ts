@@ -1,12 +1,3 @@
-export const roomFilterableFields: string[] = [
-  'searchTerm',
-  'id',
-  'buildingId',
-];
+export const dataFilterableFields: string[] = ['searchTerm', 'id', 'name'];
 
-export const roomSearchableFields: string[] = ['roomNumber', 'floor'];
-
-export const roomRelationalFields: string[] = ['buildingId'];
-export const roomRelationalFieldsMapper: { [key: string]: string } = {
-  buildingId: 'building',
-};
+export const dataSearchableFields: string[] = ['name', 'email'];

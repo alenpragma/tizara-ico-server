@@ -11,6 +11,7 @@ const profile_routes_1 = require("../modules/profile/profile.routes");
 const rcm_routes_1 = require("../modules/rcmSetting/rcm.routes");
 const transaction_routes_1 = require("../modules/transaction/transaction.routes");
 const users_routes_1 = require("../modules/users/users.routes");
+const rcm_routes_2 = require("../modules/wallet/rcm.routes");
 const router = express_1.default.Router();
 const moduleRoutes = [
     {
@@ -40,6 +41,10 @@ const moduleRoutes = [
     {
         path: '/deposit-request',
         route: depositRequest_route_1.DepositRequestRoutes,
+    },
+    {
+        path: '/user-wallet',
+        route: rcm_routes_2.WalletRoutes,
     },
 ];
 moduleRoutes.forEach(route => router.use(route.path, route.route));
