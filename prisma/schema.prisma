@@ -162,4 +162,5 @@ enum DepositRequestStatus {
 
 //  prisma
 
-// 1 npx prisma generate
+// $ npx prisma migrate dev --name migration-name --create-only
+// npx prisma migrate dev
