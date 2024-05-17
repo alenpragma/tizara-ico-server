@@ -11,13 +11,15 @@ datasource db {
 }
 
 model User {
-  id           String   @id @default(uuid())
+  id           String  @id @default(uuid())
   name         String
-  email        String   @unique
+  email        String  @unique
   phone        String
   password     String
   referralCode String
-  isActive     Boolean  @default(false)
+  isActive     Boolean @default(false)
+  status       Boolean @default(true)
+
   role         RoleType @default(USER)
   profileImage String?
 
@@ -123,6 +125,19 @@ model GeneralSetting {
   @@map("generalSettings")
 }
 
+model BuyToken {
+  id String @id @default(uuid())
+
+  coinPrice  Float
+  toalPrice  Float
+  coinAmount Int
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  @@map("BuyToken")
+}
+
 enum RoleType {
   USER
   ADMIN
@@ -146,3 +161,5 @@ enum DepositRequestStatus {
 // npx prisma studio
 
 //  prisma
+
+// 1 npx prisma generate

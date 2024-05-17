@@ -15,6 +15,8 @@ CREATE TABLE "users" (
     "phone" TEXT NOT NULL,
     "password" TEXT NOT NULL,
     "referralCode" TEXT NOT NULL,
+    "isActive" BOOLEAN NOT NULL DEFAULT false,
+    "status" BOOLEAN NOT NULL DEFAULT true,
     "role" "RoleType" NOT NULL DEFAULT 'USER',
     "profileImage" TEXT,
     "myReferralCode" TEXT NOT NULL,
@@ -28,10 +30,10 @@ CREATE TABLE "users" (
 -- CreateTable
 CREATE TABLE "wallets" (
     "id" TEXT NOT NULL,
-    "depositWallet" INTEGER NOT NULL,
-    "icoWallet" INTEGER NOT NULL,
-    "nativeWallet" INTEGER NOT NULL,
-    "stackWallet" INTEGER NOT NULL,
+    "depositWallet" DOUBLE PRECISION NOT NULL,
+    "icoWallet" DOUBLE PRECISION NOT NULL,
+    "nativeWallet" DOUBLE PRECISION NOT NULL,
+    "stakeWallet" DOUBLE PRECISION NOT NULL,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "userId" TEXT NOT NULL,
@@ -91,6 +93,28 @@ CREATE TABLE "depositRequests" (
     "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "depositRequests_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "generalSettings" (
+    "id" TEXT NOT NULL,
+    "coinPrice" DOUBLE PRECISION NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "generalSettings_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "BuyToken" (
+    "id" TEXT NOT NULL,
+    "coinPrice" DOUBLE PRECISION NOT NULL,
+    "toalPrice" DOUBLE PRECISION NOT NULL,
+    "coinAmount" INTEGER NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "BuyToken_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateIndex

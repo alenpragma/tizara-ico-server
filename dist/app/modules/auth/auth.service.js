@@ -136,7 +136,7 @@ const create = (data) => __awaiter(void 0, void 0, void 0, function* () {
         role: user.role,
     };
     const token = (0, auth_utils_1.createToken)(payloadData);
-    return { token, user };
+    return { token };
 });
 // register end
 const userLogin = (data) => __awaiter(void 0, void 0, void 0, function* () {
