@@ -27,6 +27,8 @@ const getAllFromDB = catchAsync(async (req: Request, res: Response) => {
 });
 
 const updateOneInDB = catchAsync(async (req: Request, res: Response) => {
+  console.log(req.body);
+
   const { id } = req.params;
   const result = await Services.updateById(id, req.body);
   sendResponse(res, {

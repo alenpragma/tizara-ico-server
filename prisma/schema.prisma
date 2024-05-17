@@ -7,7 +7,7 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL") // akhana connect hoccha
+  url      = env("DATABASE_URL")
 }
 
 model User {

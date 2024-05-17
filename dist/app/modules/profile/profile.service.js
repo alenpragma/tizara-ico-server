@@ -31,6 +31,7 @@ const getMyTeam = (email) => __awaiter(void 0, void 0, void 0, function* () {
             email: email,
         },
     });
+    console.log(userId, 'userid');
     const result = yield prisma_1.default.user.findMany({
         where: {
             referralCode: userId === null || userId === void 0 ? void 0 : userId.myReferralCode,

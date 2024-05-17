@@ -14,7 +14,7 @@ const getAllFromDB = catchAsync(async (req: Request, res: Response) => {
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
-    message: 'Deposit Method get successfully',
+    message: 'All users get successfully',
     data: result,
   });
 });

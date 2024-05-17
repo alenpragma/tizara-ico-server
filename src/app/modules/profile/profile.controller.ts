@@ -18,6 +18,8 @@ const getProfile = catchAsync(async (req: Request, res: Response) => {
 
 const getMyTeamFromDb = catchAsync(async (req: Request, res: Response) => {
   const user = req.user;
+  console.log(user);
+
   const result = await Services.getMyTeam(user?.email);
 
   sendResponse(res, {

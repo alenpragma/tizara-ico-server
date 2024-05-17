@@ -21,6 +21,8 @@ const updateById = async (
   id: string,
   payload: Partial<GeneralSetting>,
 ): Promise<GeneralSetting> => {
+  console.log(payload);
+
   const result = await prisma.generalSetting.update({
     where: {
       id,
