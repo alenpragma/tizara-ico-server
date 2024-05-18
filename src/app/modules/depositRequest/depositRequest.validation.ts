@@ -3,20 +3,14 @@ import { depositRequestStatus } from './depositRequest.constance';
 
 const create = z.object({
   body: z.object({
-    year: z.number({
-      required_error: 'Year is requires and must be number',
+    amount: z.string({
+      required_error: 'amount is required',
     }),
-    title: z.string({
-      required_error: 'Title is requires',
+    trxId: z.string({
+      required_error: 'TrxId is required',
     }),
-    code: z.string({
-      required_error: 'Code is required',
-    }),
-    startMonth: z.string({
-      required_error: 'Start month is required',
-    }),
-    endMonth: z.string({
-      required_error: 'End month is required',
+    depositMethodId: z.string({
+      required_error: 'Deposit Method is required',
     }),
   }),
 });
