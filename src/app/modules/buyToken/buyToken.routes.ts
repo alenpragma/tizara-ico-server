@@ -1,7 +1,7 @@
 import express from 'express';
 import { ENUM_USER_ROLE } from '../../../enums/user';
 import auth from '../../middlewares/auth';
-import { Controller } from './generalSettings.controller';
+import { Controller } from './buyToken.controller';
 const router = express();
 
 router.get('/', Controller.getAllFromDB);

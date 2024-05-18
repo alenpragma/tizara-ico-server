@@ -1,6 +1,6 @@
 import express from 'express';
 import { authRoutes } from '../modules/auth/auth.routes';
-import { BuyTokenRoute } from '../modules/buyToken/generalSettings.routes';
+import { BuyTokenRoute } from '../modules/buyToken/buyToken.routes';
 import { DepositMethodRoutes } from '../modules/depositMethod/depositMethod.routes';
 import { DepositRequestRoutes } from '../modules/depositRequest/depositRequest.route';
 import { GeneralSettingRoute } from '../modules/generalSettings/generalSettings.routes';

@@ -1,5 +1,4 @@
 import { Server } from 'http';
-import cron from 'node-cron';
 import app from './app';
 import config from './config';
 
@@ -41,18 +40,18 @@ async function flutter() {
   // setupCronJobs();
 }
 
-function setupCronJobs() {
-  // Example: Cron job that runs every minute
-  cron.schedule('*/1 * * * * *', async () => {
-    try {
-      console.log('Cron job executed at', new Date().toISOString());
-      // Add your async cron job logic here
-    } catch (error) {
-      console.error('Error executing cron job:', error);
-    }
-  });
+// function setupCronJobs() {
+//   // Example: Cron job that runs every minute
+//   cron.schedule('*/1 * * * * *', async () => {
+//     try {
+//       console.log('Cron job executed at', new Date().toISOString());
+//       // Add your async cron job logic here
+//     } catch (error) {
+//       console.error('Error executing cron job:', error);
+//     }
+//   });
 
-  // Add more cron jobs as needed
-}
+//   // Add more cron jobs as needed
+// }
 
 flutter();

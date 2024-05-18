@@ -32,6 +32,7 @@ model User {
   transactionHistory TransactionHistory[]
   deposit            DepositRequest[]
   wallet             Wallet?
+  buyCoinHistory     BuyCoinHistory[]
 
   @@map("users")
 }
@@ -114,28 +115,32 @@ model DepositRequest {
   @@map("depositRequests")
 }
 
-model GeneralSetting {
+model CoinSetting {
   id String @id @default(uuid())
 
   coinPrice Float
+  minCoin   Float
+  maxCoin   Float
 
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now())
 
-  @@map("generalSettings")
+  @@map("coinSettings")
 }
 
-model BuyToken {
-  id String @id @default(uuid())
-
+model BuyCoinHistory {
+  id         String @id @default(uuid())
   coinPrice  Float
-  toalPrice  Float
-  coinAmount Int
+  totalPrice Float
+  coinAmount Float
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
 
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now())
 
-  @@map("BuyToken")
+  @@map("buyCoinHistorys")
 }
 
 enum RoleType {

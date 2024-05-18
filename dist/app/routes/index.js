@@ -5,10 +5,9 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = __importDefault(require("express"));
 const auth_routes_1 = require("../modules/auth/auth.routes");
-const generalSettings_routes_1 = require("../modules/buyToken/generalSettings.routes");
 const depositMethod_routes_1 = require("../modules/depositMethod/depositMethod.routes");
 const depositRequest_route_1 = require("../modules/depositRequest/depositRequest.route");
-const generalSettings_routes_2 = require("../modules/generalSettings/generalSettings.routes");
+const generalSettings_routes_1 = require("../modules/generalSettings/generalSettings.routes");
 const profile_routes_1 = require("../modules/profile/profile.routes");
 const rcm_routes_1 = require("../modules/rcmSetting/rcm.routes");
 const transaction_routes_1 = require("../modules/transaction/transaction.routes");
@@ -50,12 +49,12 @@ const moduleRoutes = [
     },
     {
         path: '/general-settings',
-        route: generalSettings_routes_2.GeneralSettingRoute,
+        route: generalSettings_routes_1.GeneralSettingRoute,
     },
-    {
-        path: '/buy-token',
-        route: generalSettings_routes_1.BuyTokenRoute,
-    },
+    // {
+    //   path: '/buy-token',
+    //   route: BuyTokenRoute,
+    // },
 ];
 moduleRoutes.forEach(route => router.use(route.path, route.route));
 exports.default = router;

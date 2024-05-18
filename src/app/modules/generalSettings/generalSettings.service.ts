@@ -1,17 +1,17 @@
-import { GeneralSetting } from '@prisma/client';
+import { CoinSetting } from '@prisma/client';
 import prisma from '../../../shared/prisma';
 
-const create = async (data: GeneralSetting): Promise<GeneralSetting> => {
+const create = async (data: CoinSetting): Promise<CoinSetting> => {
   console.log(data);
-  await prisma.generalSetting.deleteMany();
-  const result = await prisma.generalSetting.create({
+  await prisma.coinSetting.deleteMany();
+  const result = await prisma.coinSetting.create({
     data,
   });
   return result;
 };
 
-const getAllFromDB = async (): Promise<GeneralSetting[]> => {
-  const result = await prisma.generalSetting.findMany();
+const getAllFromDB = async (): Promise<CoinSetting[]> => {
+  const result = await prisma.coinSetting.findMany();
 
   return result;
 };
@@ -19,11 +19,11 @@ const getAllFromDB = async (): Promise<GeneralSetting[]> => {
 // return result;
 const updateById = async (
   id: string,
-  payload: Partial<GeneralSetting>,
-): Promise<GeneralSetting> => {
+  payload: Partial<CoinSetting>,
+): Promise<CoinSetting> => {
   console.log(payload);
 
-  const result = await prisma.generalSetting.update({
+  const result = await prisma.coinSetting.update({
     where: {
       id,
     },

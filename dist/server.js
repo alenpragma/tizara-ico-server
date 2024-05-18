@@ -31,7 +31,7 @@ function flutter() {
             }
         };
         const unexpectedErrorHandler = (error) => {
-            console.log(error);
+            console.error(error);
             exitHandler();
         };
         process.on('unhandledRejection', unexpectedErrorHandler);
@@ -44,6 +44,20 @@ function flutter() {
             console.log('SIGTERM received');
             exitHandler();
         });
+        // Add cron job setup here
+        // setupCronJobs();
     });
 }
+// function setupCronJobs() {
+//   // Example: Cron job that runs every minute
+//   cron.schedule('*/1 * * * * *', async () => {
+//     try {
+//       console.log('Cron job executed at', new Date().toISOString());
+//       // Add your async cron job logic here
+//     } catch (error) {
+//       console.error('Error executing cron job:', error);
+//     }
+//   });
+//   // Add more cron jobs as needed
+// }
 flutter();
