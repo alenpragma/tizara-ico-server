@@ -8,7 +8,7 @@ router.get('/', auth(ENUM_USER_ROLE.USER), Controller.getAllFromDB);
 
 router.get(
   '/admin-history',
-  auth(ENUM_USER_ROLE.ADMIN),
+  // auth(ENUM_USER_ROLE.ADMIN),
   Controller.getAllFromDBForAdmin,
 );
 
