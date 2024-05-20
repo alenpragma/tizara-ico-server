@@ -37,7 +37,8 @@ const create = async (
   }
 
   const depositWalletValue = wallet.depositWallet - data.totalPrice;
-  const icoWallet = wallet.icoWallet + data.totalPrice;
+  const icoWallet = wallet.icoWallet + data.coinAmount;
+  console.log(depositWalletValue);
 
   // update uer wallet
   await prisma.wallet.update({
@@ -45,7 +46,7 @@ const create = async (
       userId: userId,
     },
     data: {
-      depositWallet: depositWalletValue,
+      depositWallet: Number(depositWalletValue.toFixed(5)),
       icoWallet: icoWallet,
     },
   });
@@ -59,30 +60,24 @@ const create = async (
   return result;
 };
 
-const getAllFromDB = async (): Promise<BuyCoinHistory[]> => {
-  const result = await prisma.buyCoinHistory.findMany();
+const getAllFromDB = async (userId: string): Promise<BuyCoinHistory[]> => {
+  const result = await prisma.buyCoinHistory.findMany({
+    where: {
+      userId: userId,
+    },
+  });
 
   return result;
 };
 
-// return result;
-const updateById = async (
-  id: string,
-  payload: Partial<BuyCoinHistory>,
-): Promise<BuyCoinHistory> => {
-  console.log(payload);
+const getAllFromDBForAdmin = async (): Promise<BuyCoinHistory[]> => {
+  const result = await prisma.buyCoinHistory.findMany();
 
-  const result = await prisma.buyCoinHistory.update({
-    where: {
-      id,
-    },
-    data: payload,
-  });
   return result;
 };
 
 export const Services = {
   create,
   getAllFromDB,
-  updateById,
+  getAllFromDBForAdmin,
 };

@@ -4,14 +4,14 @@ import auth from '../../middlewares/auth';
 import { Controller } from './buyToken.controller';
 const router = express();
 
+router.get('/', auth(ENUM_USER_ROLE.USER), Controller.getAllFromDB);
+
 router.get(
-  '/',
-  auth(ENUM_USER_ROLE.USER, ENUM_USER_ROLE.ADMIN),
-  Controller.getAllFromDB,
+  '/admin-history',
+  auth(ENUM_USER_ROLE.ADMIN),
+  Controller.getAllFromDBForAdmin,
 );
 
 router.post('/', auth(ENUM_USER_ROLE.USER), Controller.createToDb);
-
-// router.patch('/:id', auth(ENUM_USER_ROLE.ADMIN), Controller.updateOneInDB);
 
 export const BuyTokenRoute = router;

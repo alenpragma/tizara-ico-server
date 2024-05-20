@@ -19,24 +19,22 @@ const createToDb = catchAsync(async (req: Request, res: Response) => {
 
 const getAllFromDB = catchAsync(async (req: Request, res: Response) => {
   const user = req.user;
-  const result = await Services.getAllFromDB();
+  const result = await Services.getAllFromDB(user?.userId);
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
-    message: 'get all buy token',
+    message: 'get my buy token history',
     data: result,
   });
 });
 
-const updateOneInDB = catchAsync(async (req: Request, res: Response) => {
-  console.log(req.body);
-
-  const { id } = req.params;
-  const result = await Services.updateById(id, req.body);
+const getAllFromDBForAdmin = catchAsync(async (req: Request, res: Response) => {
+  const user = req.user;
+  const result = await Services.getAllFromDBForAdmin();
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
-    message: 'buy token update success',
+    message: 'get all users buy token hstory',
     data: result,
   });
 });
@@ -44,5 +42,5 @@ const updateOneInDB = catchAsync(async (req: Request, res: Response) => {
 export const Controller = {
   createToDb,
   getAllFromDB,
-  updateOneInDB,
+  getAllFromDBForAdmin,
 };
