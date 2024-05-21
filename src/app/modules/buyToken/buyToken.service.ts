@@ -42,7 +42,7 @@ const create = async (
   }
 
   const depositWalletValue = wallet.depositWallet - data.totalPrice;
-  const icoWallet = wallet.icoWallet + data.coinAmount;
+  const nativeData = wallet.nativeWallet + data.coinAmount;
   console.log(depositWalletValue);
 
   // update uer wallet
@@ -52,7 +52,7 @@ const create = async (
     },
     data: {
       depositWallet: Number(depositWalletValue.toFixed(5)),
-      icoWallet: icoWallet,
+      nativeWallet: nativeData,
     },
   });
   console.log(data);

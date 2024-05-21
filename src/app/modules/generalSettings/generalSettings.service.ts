@@ -3,15 +3,15 @@ import prisma from '../../../shared/prisma';
 
 const create = async (data: CoinSetting): Promise<CoinSetting> => {
   console.log(data);
-  await prisma.coinSetting.deleteMany();
+  // await prisma.coinSetting.deleteMany();
   const result = await prisma.coinSetting.create({
     data,
   });
   return result;
 };
 
-const getAllFromDB = async (): Promise<CoinSetting[]> => {
-  const result = await prisma.coinSetting.findMany();
+const getAllFromDB = async (): Promise<CoinSetting | null> => {
+  const result = await prisma.coinSetting.findFirst();
 
   return result;
 };
