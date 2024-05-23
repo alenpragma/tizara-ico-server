@@ -12,7 +12,6 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-const node_cron_1 = __importDefault(require("node-cron"));
 const app_1 = __importDefault(require("./app"));
 const config_1 = __importDefault(require("./config"));
 function flutter() {
@@ -49,17 +48,16 @@ function flutter() {
         // setupCronJobs();
     });
 }
-function setupCronJobs() {
-    // Example: Cron job that runs every minute
-    node_cron_1.default.schedule('*/1 * * * * *', () => __awaiter(this, void 0, void 0, function* () {
-        try {
-            console.log('Cron job executed at', new Date().toISOString());
-            // Add your async cron job logic here
-        }
-        catch (error) {
-            console.error('Error executing cron job:', error);
-        }
-    }));
-    // Add more cron jobs as needed
-}
+// function setupCronJobs() {
+//   // Example: Cron job that runs every minute
+//   cron.schedule('*/1 * * * * *', async () => {
+//     try {
+//       console.log('Cron job executed at', new Date().toISOString());
+//       // Add your async cron job logic here
+//     } catch (error) {
+//       console.error('Error executing cron job:', error);
+//     }
+//   });
+//   // Add more cron jobs as needed
+// }
 flutter();

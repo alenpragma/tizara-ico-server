@@ -1,8 +1,9 @@
 import express from 'express';
 import { authRoutes } from '../modules/auth/auth.routes';
-import { BuyTokenRoute } from '../modules/buyToken/generalSettings.routes';
+import { BuyTokenRoute } from '../modules/buyToken/buyToken.routes';
 import { DepositMethodRoutes } from '../modules/depositMethod/depositMethod.routes';
 import { DepositRequestRoutes } from '../modules/depositRequest/depositRequest.route';
+import { GeneralSettingRoute } from '../modules/generalSettings/generalSettings.routes';
 import { profileRoutes } from '../modules/profile/profile.routes';
 import { RcmRoutes } from '../modules/rcmSetting/rcm.routes';
 import { TransactionHistory } from '../modules/transaction/transaction.routes';
@@ -44,10 +45,10 @@ const moduleRoutes = [
     path: '/user-wallet',
     route: WalletRoutes,
   },
-  // {
-  //   path: '/general-settings',
-  //   route: GeneralSettingRoute,
-  // },
+  {
+    path: '/general-settings',
+    route: GeneralSettingRoute,
+  },
   {
     path: '/buy-token',
     route: BuyTokenRoute,

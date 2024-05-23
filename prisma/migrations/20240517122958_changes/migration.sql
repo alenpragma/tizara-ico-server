@@ -105,18 +105,6 @@ CREATE TABLE "generalSettings" (
     CONSTRAINT "generalSettings_pkey" PRIMARY KEY ("id")
 );
 
--- CreateTable
-CREATE TABLE "BuyToken" (
-    "id" TEXT NOT NULL,
-    "coinPrice" DOUBLE PRECISION NOT NULL,
-    "toalPrice" DOUBLE PRECISION NOT NULL,
-    "coinAmount" INTEGER NOT NULL,
-    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-
-    CONSTRAINT "BuyToken_pkey" PRIMARY KEY ("id")
-);
-
 -- CreateIndex
 CREATE UNIQUE INDEX "users_email_key" ON "users"("email");
 
