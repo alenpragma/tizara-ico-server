@@ -18,6 +18,8 @@ app.use(
       'http://localhost:3000',
       'http://localhost:3001',
 
+      'https://tizara.vercel.app',
+
       'https://tizara-ico-user.vercel.app',
       'https://tizara-ico-admin.vercel.app',
     ],
