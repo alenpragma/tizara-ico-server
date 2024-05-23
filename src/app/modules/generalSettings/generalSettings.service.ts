@@ -3,7 +3,6 @@ import prisma from '../../../shared/prisma';
 
 const create = async (data: GeneralSetting): Promise<GeneralSetting> => {
   console.log(data);
-  await prisma.generalSetting.deleteMany();
   const result = await prisma.generalSetting.create({
     data,
   });

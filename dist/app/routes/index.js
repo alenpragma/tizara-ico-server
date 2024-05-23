@@ -8,7 +8,6 @@ const auth_routes_1 = require("../modules/auth/auth.routes");
 const generalSettings_routes_1 = require("../modules/buyToken/generalSettings.routes");
 const depositMethod_routes_1 = require("../modules/depositMethod/depositMethod.routes");
 const depositRequest_route_1 = require("../modules/depositRequest/depositRequest.route");
-const generalSettings_routes_2 = require("../modules/generalSettings/generalSettings.routes");
 const profile_routes_1 = require("../modules/profile/profile.routes");
 const rcm_routes_1 = require("../modules/rcmSetting/rcm.routes");
 const transaction_routes_1 = require("../modules/transaction/transaction.routes");
@@ -48,10 +47,10 @@ const moduleRoutes = [
         path: '/user-wallet',
         route: rcm_routes_2.WalletRoutes,
     },
-    {
-        path: '/general-settings',
-        route: generalSettings_routes_2.GeneralSettingRoute,
-    },
+    // {
+    //   path: '/general-settings',
+    //   route: GeneralSettingRoute,
+    // },
     {
         path: '/buy-token',
         route: generalSettings_routes_1.BuyTokenRoute,

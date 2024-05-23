@@ -13,11 +13,11 @@ const app = (0, express_1.default)();
 // app.use(cors());
 app.use((0, cors_1.default)({
     origin: [
+        'https://official.tizaracoin.com',
+        'https://official.tizaracoin.com',
         'http://localhost:3000',
         'https://tizara-ico-user.vercel.app',
         'https://tizara-ico-admin.vercel.app',
-        'https://user.tizaracoin.com',
-        'https://official.tizaracoin.com',
     ],
     credentials: true,
 }));
