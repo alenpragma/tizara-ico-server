@@ -6,6 +6,7 @@ import { DepositRequestRoutes } from '../modules/depositRequest/depositRequest.r
 import { GeneralSettingRoute } from '../modules/generalSettings/generalSettings.routes';
 import { profileRoutes } from '../modules/profile/profile.routes';
 import { RcmRoutes } from '../modules/rcmSetting/rcm.routes';
+import { StackCoinSettingsRoutes } from '../modules/stackCoinSettings/stakeCoinSettings.routes';
 import { TransactionHistory } from '../modules/transaction/transaction.routes';
 import { UsersRoutes } from '../modules/users/users.routes';
 import { WalletRoutes } from '../modules/wallet/rcm.routes';
@@ -52,6 +53,10 @@ const moduleRoutes = [
   {
     path: '/buy-token',
     route: BuyTokenRoute,
+  },
+  {
+    path: '/stack-coin-settings',
+    route: StackCoinSettingsRoutes,
   },
 ];
 

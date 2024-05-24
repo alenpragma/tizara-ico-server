@@ -143,9 +143,28 @@ model BuyCoinHistory {
   @@map("buyCoinHistorys")
 }
 
+model StakeCoinPlan {
+  id       String @id @default(uuid())
+  planName String
+  duration String
+  minimum  Float
+  apy      Int
+  status   Status @default(ACTIVE)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  @@map("stakeCoinPlans")
+}
+
 enum RoleType {
   USER
   ADMIN
+}
+
+enum Status {
+  ACTIVE
+  INACTIVE
 }
 
 enum DepositMethodStatus {

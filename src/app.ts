@@ -17,7 +17,7 @@ app.use(
       'https://official.tizaracoin.com',
       'http://localhost:3000',
       'http://localhost:3001',
-
+      "https://tizara-user.vercel.app",
       'https://tizara.vercel.app',
 
       'https://tizara-ico-user.vercel.app',
