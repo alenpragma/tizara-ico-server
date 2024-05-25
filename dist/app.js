@@ -17,10 +17,11 @@ app.use((0, cors_1.default)({
         'https://official.tizaracoin.com',
         'http://localhost:3000',
         'http://localhost:3001',
-        "https://tizara-user.vercel.app",
-        'https://tizara.vercel.app',
+        'https://tizara-admin.vercel.app',
+        'https://tizara-user.vercel.app',
         'https://tizara-ico-user.vercel.app',
         'https://tizara-ico-admin.vercel.app',
+        'https://tizara.vercel.app',
     ],
     credentials: true,
 }));

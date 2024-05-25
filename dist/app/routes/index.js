@@ -11,6 +11,7 @@ const depositRequest_route_1 = require("../modules/depositRequest/depositRequest
 const generalSettings_routes_1 = require("../modules/generalSettings/generalSettings.routes");
 const profile_routes_1 = require("../modules/profile/profile.routes");
 const rcm_routes_1 = require("../modules/rcmSetting/rcm.routes");
+const stakeCoinSettings_routes_1 = require("../modules/stackCoinSettings/stakeCoinSettings.routes");
 const transaction_routes_1 = require("../modules/transaction/transaction.routes");
 const users_routes_1 = require("../modules/users/users.routes");
 const rcm_routes_2 = require("../modules/wallet/rcm.routes");
@@ -55,6 +56,10 @@ const moduleRoutes = [
     {
         path: '/buy-token',
         route: buyToken_routes_1.BuyTokenRoute,
+    },
+    {
+        path: '/stack-coin-settings',
+        route: stakeCoinSettings_routes_1.StackCoinSettingsRoutes,
     },
 ];
 moduleRoutes.forEach(route => router.use(route.path, route.route));
