@@ -33,6 +33,7 @@ model User {
   deposit            DepositRequest[]
   wallet             Wallet?
   buyCoinHistory     BuyCoinHistory[]
+  userStake          UserStake[]
 
   @@map("users")
 }
@@ -155,6 +156,25 @@ model StakeCoinPlan {
   updatedAt DateTime @default(now())
 
   @@map("stakeCoinPlans")
+}
+
+model UserStake {
+  id          String @id @default(uuid())
+  planName    String
+  duration    String
+  apy         Int
+  stakeAmount Float
+  dailyRoy    Float
+
+  status Status @default(ACTIVE)
+
+  user   User   @relation(fields: [userId], references: [id])
+  userId String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  @@map("userStakes")
 }
 
 enum RoleType {

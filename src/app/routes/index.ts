@@ -9,6 +9,7 @@ import { RcmRoutes } from '../modules/rcmSetting/rcm.routes';
 import { StackCoinSettingsRoutes } from '../modules/stackCoinSettings/stakeCoinSettings.routes';
 import { TransactionHistory } from '../modules/transaction/transaction.routes';
 import { UsersRoutes } from '../modules/users/users.routes';
+import { StakeNowRoutes } from '../modules/usersStake/usersStake.routes';
 import { WalletRoutes } from '../modules/wallet/rcm.routes';
 
 const router = express.Router();
@@ -57,6 +58,10 @@ const moduleRoutes = [
   {
     path: '/stack-coin-settings',
     route: StackCoinSettingsRoutes,
+  },
+  {
+    path: '/stack-now',
+    route: StakeNowRoutes,
   },
 ];
 
