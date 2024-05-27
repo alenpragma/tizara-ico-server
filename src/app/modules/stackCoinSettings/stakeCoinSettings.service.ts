@@ -1,7 +1,5 @@
-import { Prisma, StakeCoinPlan } from '@prisma/client';
-import { IPaginationOptions } from '../../../interfaces/pagination';
+import { StakeCoinPlan } from '@prisma/client';
 import prisma from '../../../shared/prisma';
-import { IFilterRequest } from './stakeCoinSettings.interface';
 
 const create = async (data: StakeCoinPlan): Promise<StakeCoinPlan> => {
   const result = await prisma.stakeCoinPlan.create({
@@ -15,36 +13,8 @@ const create = async (data: StakeCoinPlan): Promise<StakeCoinPlan> => {
 //   return result;
 // };
 
-const getAllFromDB = async (
-  filters: IFilterRequest,
-  options: IPaginationOptions,
-): Promise<StakeCoinPlan[]> => {
-  const { searchTerm, ...filterData } = filters;
-
-  const andCondations = [];
-
-  // filter data
-  if (Object.keys(filterData).length > 0) {
-    andCondations.push({
-      AND: Object.keys(filterData).map(key => ({
-        [key]: {
-          equals: (filterData as any)[key],
-        },
-      })),
-    });
-  }
-  const whereConditions: Prisma.StakeCoinPlanWhereInput =
-    andCondations.length > 0 ? { AND: andCondations } : {};
-
-  const result = await prisma.stakeCoinPlan.findMany({
-    where: whereConditions,
-    orderBy:
-      options.sortBy && options.sortOrder
-        ? { [options.sortBy]: options.sortOrder }
-        : {
-            createdAt: 'desc',
-          },
-  });
+const getAllFromDB = async (): Promise<StakeCoinPlan[]> => {
+  const result = await prisma.stakeCoinPlan.findMany({});
 
   return result;
 };

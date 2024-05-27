@@ -1,29 +1,112 @@
 import { Prisma, UserStake } from '@prisma/client';
+import httpStatus from 'http-status';
+import ApiError from '../../../errors/ApiError';
 import { IPaginationOptions } from '../../../interfaces/pagination';
 import prisma from '../../../shared/prisma';
 import { IFilterRequest } from './usersStake.interface';
 
 const create = async (data: any, user: any): Promise<any> => {
   data.userId = user.id;
-  console.log(data, 'stake data');
 
-  const userPlan = await prisma.stakeCoinPlan.findUnique({
-    where: {
-      id: data.planId,
-    },
-  });
-  console.log(userPlan, 'userplan');
+  // Fetch the staking plan and user wallet
+  const [userPlan, userWallet] = await Promise.all([
+    prisma.stakeCoinPlan.findUnique({
+      where: { id: data.planId },
+    }),
+    prisma.wallet.findUnique({
+      where: { userId: user.id },
+    }),
+  ]);
+  // console.log(userPlan, userWallet);
 
-  const userWallet = await prisma.wallet.findUnique({
-    where: {
-      userId: user.id,
-    },
-  });
-  console.log(userWallet, 'userWallet');
+  if (!userWallet || !userPlan) {
+    throw new ApiError(httpStatus.BAD_GATEWAY, 'Server Error');
+  }
 
+  if (userWallet?.nativeWallet < data?.stakeAmount) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'insufficient balance');
+  }
+
+  if (userWallet?.nativeWallet < data.stakeAmount) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'Your stake Amount  is low');
+  }
+
+  // leve bonus find level bonus
+  const userLevelBonus = await prisma.stakeBonusLevel.findFirst({});
+
+  // Handle the case where userLevelBonus is null
+  if (!userLevelBonus) {
+    throw new ApiError(httpStatus.BAD_GATEWAY, 'Bonus levels not Found');
+  }
+
+  // Find up to three levels of referred users
+  const referredUsers = [];
+  let currentUserId = user.id;
+
+  for (let level = 0; level < 3; level++) {
+    const currentUser = await prisma.user.findUnique({
+      where: { id: currentUserId },
+      select: {
+        id: true,
+        referralCode: true,
+        myReferralCode: true,
+        wallet: true,
+      },
+    });
+
+    if (!currentUser || !currentUser.referralCode) break;
+
+    const referredUser = await prisma.user.findUnique({
+      where: { myReferralCode: currentUser.referralCode },
+      select: {
+        id: true,
+        email: true, // Include any other fields you need
+        referralCode: true,
+        myReferralCode: true,
+        wallet: {
+          select: {
+            id: true,
+            nativeWallet: true,
+          },
+        },
+      },
+    });
+
+    if (referredUser) {
+      referredUsers.push(referredUser);
+      currentUserId = referredUser.id;
+    } else {
+      break;
+    }
+  }
+
+  console.log(referredUsers, '3 referredUsers');
+
+  // Calculate and distribute bonuses
+  const bonusLevels = [
+    userLevelBonus.levelOne,
+    userLevelBonus.levelTwo,
+    userLevelBonus.levelThree,
+  ];
+
+  for (let i = 0; i < referredUsers.length; i++) {
+    const bonusAmount = bonusLevels[i]; // bonus amount
+    const userId = referredUsers[i].id;
+
+    await prisma.wallet.update({
+      where: { userId: userId },
+      data: {
+        nativeWallet: {
+          increment: bonusAmount,
+        },
+      },
+    });
+    // Optionally, log the bonus distribution for auditing
+    console.log(
+      `Distributed bonus of ${bonusAmount} to user ${referredUsers[i].email} at level ${i + 1}`,
+    );
+  }
   const { planId, ...rest } = data;
-  console.log(rest);
-
   const res = await prisma.$transaction(async transactionClient => {
     const wallet = await transactionClient.wallet.update({
       where: {

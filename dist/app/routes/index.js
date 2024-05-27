@@ -12,6 +12,7 @@ const generalSettings_routes_1 = require("../modules/generalSettings/generalSett
 const profile_routes_1 = require("../modules/profile/profile.routes");
 const rcm_routes_1 = require("../modules/rcmSetting/rcm.routes");
 const stakeCoinSettings_routes_1 = require("../modules/stackCoinSettings/stakeCoinSettings.routes");
+const stakelevelBonus_routes_1 = require("../modules/stakelevelBonus/stakelevelBonus.routes");
 const transaction_routes_1 = require("../modules/transaction/transaction.routes");
 const users_routes_1 = require("../modules/users/users.routes");
 const usersStake_routes_1 = require("../modules/usersStake/usersStake.routes");
@@ -65,6 +66,10 @@ const moduleRoutes = [
     {
         path: '/stack-now',
         route: usersStake_routes_1.StakeNowRoutes,
+    },
+    {
+        path: '/stack-level-bonus',
+        route: stakelevelBonus_routes_1.StakelevelBonusRoutes,
     },
 ];
 moduleRoutes.forEach(route => router.use(route.path, route.route));

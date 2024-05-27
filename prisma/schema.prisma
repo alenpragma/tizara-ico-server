@@ -177,6 +177,19 @@ model UserStake {
   @@map("userStakes")
 }
 
+model StakeBonusLevel {
+  id String @id @default(uuid())
+
+  levelOne   Float
+  levelTwo   Float
+  levelThree Float
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  @@map("stakeBonusLevel")
+}
+
 enum RoleType {
   USER
   ADMIN
