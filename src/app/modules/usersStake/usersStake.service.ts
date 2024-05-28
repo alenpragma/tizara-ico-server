@@ -114,7 +114,6 @@ const create = async (data: any, user: any): Promise<any> => {
       `Distributed bonus of ${bonusAmount} to user ${referredUsers[i].email} at level ${i + 1}`,
     );
   }
-  return;
   const { planId, ...rest } = data;
   const res = await prisma.$transaction(async transactionClient => {
     const wallet = await transactionClient.wallet.update({

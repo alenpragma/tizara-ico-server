@@ -7,6 +7,7 @@ import { GeneralSettingRoute } from '../modules/generalSettings/generalSettings.
 import { profileRoutes } from '../modules/profile/profile.routes';
 import { RcmRoutes } from '../modules/rcmSetting/rcm.routes';
 import { StackCoinSettingsRoutes } from '../modules/stackCoinSettings/stakeCoinSettings.routes';
+import { StakeBonusHistoryRoutes } from '../modules/stakeBonushistory/stakeBonusHistory.routes';
 import { StakelevelBonusRoutes } from '../modules/stakelevelBonus/stakelevelBonus.routes';
 import { TransactionHistory } from '../modules/transaction/transaction.routes';
 import { UsersRoutes } from '../modules/users/users.routes';
@@ -67,6 +68,10 @@ const moduleRoutes = [
   {
     path: '/stack-level-bonus',
     route: StakelevelBonusRoutes,
+  },
+  {
+    path: '/stack-bonus-history',
+    route: StakeBonusHistoryRoutes,
   },
 ];
 
