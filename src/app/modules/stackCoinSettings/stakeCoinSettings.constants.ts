@@ -1,1 +1,1 @@
-export const depositMethodFilterAbleFields: string[] = ['searchTerm', 'status'];
+export const stackCoinPlanFilterAbleFields: string[] = ['searchTerm', 'status'];

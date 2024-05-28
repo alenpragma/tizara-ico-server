@@ -17,7 +17,9 @@ const create = async (data: any, user: any): Promise<any> => {
       where: { userId: user.id },
     }),
   ]);
-  // console.log(userPlan, userWallet);
+
+  // leve bonus find level bonus
+  const userLevelBonus = await prisma.stakeBonusLevel.findFirst({});
 
   if (!userWallet || !userPlan) {
     throw new ApiError(httpStatus.BAD_GATEWAY, 'Server Error');
@@ -30,9 +32,6 @@ const create = async (data: any, user: any): Promise<any> => {
   if (userWallet?.nativeWallet < data.stakeAmount) {
     throw new ApiError(httpStatus.BAD_REQUEST, 'Your stake Amount  is low');
   }
-
-  // leve bonus find level bonus
-  const userLevelBonus = await prisma.stakeBonusLevel.findFirst({});
 
   // Handle the case where userLevelBonus is null
   if (!userLevelBonus) {
@@ -101,11 +100,21 @@ const create = async (data: any, user: any): Promise<any> => {
         },
       },
     });
+
+    await prisma.stakeBonusHistory.create({
+      data: {
+        bonusAmount: bonusAmount,
+        email: user.email,
+        level: (i + 1).toString(),
+        userId: userId,
+      },
+    });
     // Optionally, log the bonus distribution for auditing
     console.log(
       `Distributed bonus of ${bonusAmount} to user ${referredUsers[i].email} at level ${i + 1}`,
     );
   }
+  return;
   const { planId, ...rest } = data;
   const res = await prisma.$transaction(async transactionClient => {
     const wallet = await transactionClient.wallet.update({
