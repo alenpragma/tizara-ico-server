@@ -2,7 +2,6 @@ import { Prisma, StakeBonusHistory } from '@prisma/client';
 import { JwtPayload } from 'jsonwebtoken';
 import { IPaginationOptions } from '../../../interfaces/pagination';
 import prisma from '../../../shared/prisma';
-import { IFilterRequest } from './stakeBonusHistory.interface';
 
 const create = async (data: StakeBonusHistory): Promise<StakeBonusHistory> => {
   const result = await prisma.stakeBonusHistory.create({
@@ -12,7 +11,10 @@ const create = async (data: StakeBonusHistory): Promise<StakeBonusHistory> => {
 };
 
 const getAllFromDB = async (
-  filters: IFilterRequest,
+  filters: {
+    searchTerm?: string | undefined;
+    userId?: string | undefined;
+  },
   options: IPaginationOptions,
   user: JwtPayload | null,
 ): Promise<StakeBonusHistory[]> => {

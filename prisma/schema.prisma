@@ -234,7 +234,7 @@ enum DepositRequestStatus {
 
 // npx prisma studio
 
-//  prisma
+//  prisma  
 
 // $ npx prisma migrate dev --name migration-name --create-only
 // npx prisma migrate dev
