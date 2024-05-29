@@ -22,8 +22,9 @@ const createToDb = catchAsync(async (req: Request, res: Response) => {
 const getAllFromDB = catchAsync(async (req: Request, res: Response) => {
   const filters = pick(req.query, depositMethodFilterAbleFields);
   const options = pick(req.query, ['limit', 'page', 'sortOrder', 'sortBy']);
+  const user = req.user;
 
-  const result = await Services.getAllFromDB(filters, options);
+  const result = await Services.getAllFromDB(filters, options, user!.id);
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,

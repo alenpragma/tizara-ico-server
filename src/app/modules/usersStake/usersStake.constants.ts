@@ -1,1 +1,5 @@
-export const depositMethodFilterAbleFields: string[] = ['searchTerm', 'status'];
+export const depositMethodFilterAbleFields: string[] = [
+  'searchTerm',
+  'status',
+  'userId',
+];
