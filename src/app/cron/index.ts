@@ -13,8 +13,7 @@ const distributeDailyRoyalty = async () => {
     });
 
     for (const stake of activeStakes) {
-      const dailyRoyalty = stake.dailyRoy;
-
+ 
       const startDate = new Date(stake.createdAt);
       const endDate = new Date(startDate);
       endDate.setDate(startDate.getDate() + parseInt(stake.duration, 10));
@@ -25,6 +24,19 @@ const distributeDailyRoyalty = async () => {
         const updateToInactive = await prisma.userStake.update({
           where: { id: stake.id },
           data: { status: 'INACTIVE' },
+        });
+        const upWallet = await prisma.wallet.update({
+          where: {
+            userId: stake.userId,
+          },
+          data: {
+            nativeWallet: {
+              increment: stake.stakeAmount,
+            },
+            stakeWallet: {
+              decrement: stake.stakeAmount,
+            },
+          },
         });
         console.log(`Stake ${stake.id} updated to INACTIVE`, updateToInactive);
       }

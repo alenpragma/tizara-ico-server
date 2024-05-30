@@ -18,7 +18,7 @@ const create = async (data: any, user: any): Promise<any> => {
     }),
     prisma.stakeBonusLevel.findFirst({}),
   ]);
-  console.log(userWallet, userPlan, userLevelBonus);
+  // console.log(userWallet, userPlan, userLevelBonus);
 
   if (!userWallet || !userPlan) {
     throw new ApiError(httpStatus.BAD_GATEWAY, 'Server Error');
@@ -28,7 +28,7 @@ const create = async (data: any, user: any): Promise<any> => {
     throw new ApiError(httpStatus.BAD_REQUEST, 'insufficient balance');
   }
 
-  if (userPlan.minimum < data.stakeAmount) {
+  if (userPlan.minimum > data.stakeAmount) {
     throw new ApiError(httpStatus.BAD_REQUEST, 'Your stake Amount  is low');
   }
 
@@ -83,35 +83,36 @@ const create = async (data: any, user: any): Promise<any> => {
     userLevelBonus.levelTwo,
     userLevelBonus.levelThree,
   ];
+  console.log(data, 'user data');
 
+  // Perform all database operations in a transaction
   const result = await prisma.$transaction(async transactionClient => {
-    // Distribute bonuses and create bonus history
-    for (let i = 0; i < referredUsers.length; i++) {
-      const bonusAmount = bonusLevels[i];
-      const userId = referredUsers[i].id;
+    const bonusPromises = referredUsers.map(
+      (referredUser: any, index: number) => {
+        const bonusAmount = bonusLevels[index];
+        const userId = referredUser.id;
 
-      await transactionClient.wallet.update({
-        where: { userId: userId },
-        data: { nativeWallet: { increment: bonusAmount } },
-      });
+        return Promise.all([
+          transactionClient.wallet.update({
+            where: { userId: userId },
+            data: { nativeWallet: { increment: bonusAmount } },
+          }),
+          transactionClient.stakeBonusHistory.create({
+            data: {
+              bonusAmount,
+              email: referredUser.email,
+              level: (index + 1).toString(),
+              userId,
+            },
+          }),
+        ]);
+      },
+    );
 
-      await transactionClient.stakeBonusHistory.create({
-        data: {
-          bonusAmount,
-          email: referredUsers[i].email,
-          level: (i + 1).toString(),
-          userId,
-        },
-      });
-
-      // Optionally, log the bonus distribution for auditing
-      console.log(
-        `Distributed bonus of ${bonusAmount} to user ${referredUsers[i].email} at level ${i + 1}`,
-      );
-    }
+    await Promise.all(bonusPromises);
 
     // Update user's wallet and create new stake entry
-    const walletUpdate = await transactionClient.wallet.update({
+    const walletUpdatePromise = transactionClient.wallet.update({
       where: { userId: user.id },
       data: {
         stakeWallet: { increment: data.stakeAmount },
@@ -119,14 +120,18 @@ const create = async (data: any, user: any): Promise<any> => {
       },
     });
 
-    const newStake = await transactionClient.userStake.create({
+    const newStakePromise = transactionClient.userStake.create({
       data: { ...data, planId: undefined },
     });
 
+    const [walletUpdate, newStake] = await Promise.all([
+      walletUpdatePromise,
+      newStakePromise,
+    ]);
+
     return { newStake, wallet: walletUpdate };
   });
-
-  return result;
+  console.log(result);
 };
 
 const getAllFromDB = async (

@@ -12,6 +12,7 @@ const generalSettings_routes_1 = require("../modules/generalSettings/generalSett
 const levelBonus_routes_1 = require("../modules/levelBonus/levelBonus.routes");
 const profile_routes_1 = require("../modules/profile/profile.routes");
 const rcm_routes_1 = require("../modules/rcmSetting/rcm.routes");
+const royHistory_routes_1 = require("../modules/royHistory/royHistory.routes");
 const stakeCoinSettings_routes_1 = require("../modules/stackCoinSettings/stakeCoinSettings.routes");
 const stakelevelBonus_routes_1 = require("../modules/stakelevelBonus/stakelevelBonus.routes");
 const transaction_routes_1 = require("../modules/transaction/transaction.routes");
@@ -75,6 +76,10 @@ const moduleRoutes = [
     {
         path: '/stack-bonus-history',
         route: levelBonus_routes_1.LevelBonusRoutes,
+    },
+    {
+        path: '/roy-bonus-historys',
+        route: royHistory_routes_1.RoyBonusHistoryRoutes,
     },
 ];
 moduleRoutes.forEach(route => router.use(route.path, route.route));
