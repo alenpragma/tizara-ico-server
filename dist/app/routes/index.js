@@ -9,10 +9,10 @@ const buyToken_routes_1 = require("../modules/buyToken/buyToken.routes");
 const depositMethod_routes_1 = require("../modules/depositMethod/depositMethod.routes");
 const depositRequest_route_1 = require("../modules/depositRequest/depositRequest.route");
 const generalSettings_routes_1 = require("../modules/generalSettings/generalSettings.routes");
+const levelBonus_routes_1 = require("../modules/levelBonus/levelBonus.routes");
 const profile_routes_1 = require("../modules/profile/profile.routes");
 const rcm_routes_1 = require("../modules/rcmSetting/rcm.routes");
 const stakeCoinSettings_routes_1 = require("../modules/stackCoinSettings/stakeCoinSettings.routes");
-const stakeBonusHistory_routes_1 = require("../modules/stakeBonusHistory/stakeBonusHistory.routes");
 const stakelevelBonus_routes_1 = require("../modules/stakelevelBonus/stakelevelBonus.routes");
 const transaction_routes_1 = require("../modules/transaction/transaction.routes");
 const users_routes_1 = require("../modules/users/users.routes");
@@ -74,7 +74,7 @@ const moduleRoutes = [
     },
     {
         path: '/stack-bonus-history',
-        route: stakeBonusHistory_routes_1.StakeBonusHistoryRoutes,
+        route: levelBonus_routes_1.LevelBonusRoutes,
     },
 ];
 moduleRoutes.forEach(route => router.use(route.path, route.route));

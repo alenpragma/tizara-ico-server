@@ -38,6 +38,12 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 app.use('/api/v1', routes);
+// distributeDailyRoyalty();
+
+// cron.schedule('*/1 * * * *', distributeDailyRoyalty, {
+//   scheduled: true,
+//   timezone: 'UTC', // Adjust timezone as needed
+// });
 
 //global error handler
 app.use(globalErrorHandler);

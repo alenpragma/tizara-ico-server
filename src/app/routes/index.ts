@@ -4,10 +4,11 @@ import { BuyTokenRoute } from '../modules/buyToken/buyToken.routes';
 import { DepositMethodRoutes } from '../modules/depositMethod/depositMethod.routes';
 import { DepositRequestRoutes } from '../modules/depositRequest/depositRequest.route';
 import { GeneralSettingRoute } from '../modules/generalSettings/generalSettings.routes';
+import { LevelBonusRoutes } from '../modules/levelBonus/levelBonus.routes';
 import { profileRoutes } from '../modules/profile/profile.routes';
 import { RcmRoutes } from '../modules/rcmSetting/rcm.routes';
+import { RoyBonusHistoryRoutes } from '../modules/royHistory/royHistory.routes';
 import { StackCoinSettingsRoutes } from '../modules/stackCoinSettings/stakeCoinSettings.routes';
-import { StakeBonusHistoryRoutes } from '../modules/stakeBonusHistory/stakeBonusHistory.routes';
 import { StakelevelBonusRoutes } from '../modules/stakelevelBonus/stakelevelBonus.routes';
 import { TransactionHistory } from '../modules/transaction/transaction.routes';
 import { UsersRoutes } from '../modules/users/users.routes';
@@ -71,7 +72,12 @@ const moduleRoutes = [
   },
   {
     path: '/stack-bonus-history',
-    route: StakeBonusHistoryRoutes,
+    route: LevelBonusRoutes,
+  },
+
+  {
+    path: '/roy-bonus-historys',
+    route: RoyBonusHistoryRoutes,
   },
 ];
 

@@ -18,6 +18,7 @@ const create = async (data: any, user: any): Promise<any> => {
     }),
     prisma.stakeBonusLevel.findFirst({}),
   ]);
+  console.log(userWallet, userPlan, userLevelBonus);
 
   if (!userWallet || !userPlan) {
     throw new ApiError(httpStatus.BAD_GATEWAY, 'Server Error');
@@ -27,7 +28,7 @@ const create = async (data: any, user: any): Promise<any> => {
     throw new ApiError(httpStatus.BAD_REQUEST, 'insufficient balance');
   }
 
-  if (userWallet?.nativeWallet < data.stakeAmount) {
+  if (userPlan.minimum < data.stakeAmount) {
     throw new ApiError(httpStatus.BAD_REQUEST, 'Your stake Amount  is low');
   }
 

@@ -44,7 +44,6 @@ const getAllFromDB = async (
             createdAt: 'desc',
           },
   });
-
   return result;
 };
 
