@@ -30,8 +30,8 @@ app.use((0, cookie_parser_1.default)());
 app.use(express_1.default.json());
 app.use(express_1.default.urlencoded({ extended: true }));
 app.use('/api/v1', routes_1.default);
-// distributeDailyRoyalty();
-// cron.schedule('*/1 * * * *', distributeDailyRoyalty, {
+// app.use('/api/corn', distributeDailyRoyalty);
+// cron.schedule('0 6 * * * *', distributeDailyRoyalty, {
 //   scheduled: true,
 //   timezone: 'UTC', // Adjust timezone as needed
 // });

@@ -3,7 +3,6 @@ import prisma from '../../shared/prisma';
 // Function to calculate daily royalty and update wallets
 const distributeDailyRoyalty = async () => {
   console.log('start corn');
-
   try {
     const now = new Date();
     console.log('start', now.toLocaleString());
@@ -13,7 +12,6 @@ const distributeDailyRoyalty = async () => {
     });
 
     for (const stake of activeStakes) {
- 
       const startDate = new Date(stake.createdAt);
       const endDate = new Date(startDate);
       endDate.setDate(startDate.getDate() + parseInt(stake.duration, 10));

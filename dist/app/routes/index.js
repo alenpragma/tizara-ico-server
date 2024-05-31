@@ -81,6 +81,10 @@ const moduleRoutes = [
         path: '/roy-bonus-historys',
         route: royHistory_routes_1.RoyBonusHistoryRoutes,
     },
+    // {
+    //   path: '/corn',
+    //   route: distributeDailyRoyalty,
+    // },
 ];
 moduleRoutes.forEach(route => router.use(route.path, route.route));
 exports.default = router;

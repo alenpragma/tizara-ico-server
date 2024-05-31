@@ -74,11 +74,14 @@ const moduleRoutes = [
     path: '/stack-bonus-history',
     route: LevelBonusRoutes,
   },
-
   {
     path: '/roy-bonus-historys',
     route: RoyBonusHistoryRoutes,
   },
+  // {
+  //   path: '/corn',
+  //   route: distributeDailyRoyalty,
+  // },
 ];
 
 moduleRoutes.forEach(route => router.use(route.path, route.route));
