@@ -1,18 +1,8 @@
-export const AcademicSemesterSearchAbleFields = [
+export const levelBonusHistoryAbleFields: string[] = [
   'searchTerm',
-  'amount',
-  'bonusFrom',
+  'name',
+  'email',
+  'userId',
 ];
 
-export const TransactionFilterAbleFields: string[] = [
-  'searchTerm',
-  'amount',
-  'bonusFrom',
-];
-
-export const roomSearchableFields: string[] = ['roomNumber', 'floor'];
-
-export const roomRelationalFields: string[] = ['buildingId'];
-export const roomRelationalFieldsMapper: { [key: string]: string } = {
-  buildingId: 'building',
-};
+export const levelBonusHistorySearchableFields: string[] = ['userId', 'email'];

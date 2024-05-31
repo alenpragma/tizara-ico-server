@@ -16,7 +16,6 @@ const getAllFromDB = catchAsync(async (req: Request, res: Response) => {
 });
 
 const getAllForAdmin = catchAsync(async (req: Request, res: Response) => {
-  const user = req.user;
   const result = await Services.getAllForAdmin();
   sendResponse(res, {
     statusCode: httpStatus.OK,

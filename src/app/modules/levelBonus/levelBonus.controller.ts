@@ -21,6 +21,19 @@ const getAllFromDB = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const getAllFromDBForAdmin = catchAsync(async (req: Request, res: Response) => {
+  const filters = pick(req.query, ['searchTerm', 'level', 'email']);
+  const options = pick(req.query, ['limit', 'page', 'sortBy', 'sortOrder']);
+
+  const result = await Services.getAllForAdmin(filters, options);
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: 'All level Bonus get successfully',
+    data: result,
+  });
+});
+
 const updateOneInDB = catchAsync(async (req: Request, res: Response) => {
   const { id } = req.params;
   const result = await Services.updateDataById(id, req.body);
@@ -35,4 +48,5 @@ const updateOneInDB = catchAsync(async (req: Request, res: Response) => {
 export const Controller = {
   getAllFromDB,
   updateOneInDB,
+  getAllFromDBForAdmin,
 };

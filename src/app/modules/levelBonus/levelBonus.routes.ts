@@ -10,6 +10,12 @@ router.get(
   Controller.getAllFromDB,
 );
 
+router.get(
+  '/admin',
+  auth(ENUM_USER_ROLE.ADMIN),
+  Controller.getAllFromDBForAdmin,
+);
+
 router.patch('/:id', auth(ENUM_USER_ROLE.ADMIN), Controller.updateOneInDB);
 
 export const LevelBonusRoutes = router;
