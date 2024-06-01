@@ -44,8 +44,19 @@ const updateOneInDB = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const getAllForAdmin = catchAsync(async (req: Request, res: Response) => {
+  const result = await Services.getAllAdminData();
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: 'All users stake get successfully',
+    data: result,
+  });
+});
+
 export const Controller = {
   createToDb,
   getAllFromDB,
   updateOneInDB,
+  getAllForAdmin,
 };

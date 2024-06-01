@@ -10,4 +10,6 @@ router.post('/', auth(ENUM_USER_ROLE.USER), Controller.createToDb);
 
 router.patch('/:id', Controller.updateOneInDB);
 
+router.get('/admin', auth(ENUM_USER_ROLE.ADMIN), Controller.getAllForAdmin);
+
 export const StakeNowRoutes = router;

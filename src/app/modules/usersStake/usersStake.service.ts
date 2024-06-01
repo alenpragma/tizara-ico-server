@@ -189,8 +189,18 @@ const updateDataById = async (
   return result;
 };
 
+const getAllAdminData = async (): Promise<UserStake[]> => {
+  const result = await prisma.userStake.findMany({
+    include: {
+      user: true,
+    },
+  });
+  return result;
+};
+
 export const Services = {
   create,
   getAllFromDB,
   updateDataById,
+  getAllAdminData,
 };
