@@ -5,6 +5,7 @@ import globalErrorHandler from './app/middlewares/globalErrorHandler';
 import routes from './app/routes';
 
 import cookieParser from 'cookie-parser';
+import distributeDailyRoyalty from './app/cron';
 
 const app: Application = express();
 
@@ -38,7 +39,7 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 app.use('/api/v1', routes);
-// app.use('/api/corn', distributeDailyRoyalty);
+app.use('/api/corn', distributeDailyRoyalty);
 
 // cron.schedule('0 6 * * * *', distributeDailyRoyalty, {
 //   scheduled: true,
