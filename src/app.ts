@@ -7,6 +7,8 @@ import routes from './app/routes';
 import cookieParser from 'cookie-parser';
 import distributeDailyRoyalty from './app/cron';
 
+// import cron from 'node-cron';
+
 const app: Application = express();
 
 // app.use(cors());
@@ -39,11 +41,11 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 app.use('/api/v1', routes);
-app.use('/api/corn', distributeDailyRoyalty);
+app.use('/api/cron', distributeDailyRoyalty);
 
-// cron.schedule('0 6 * * * *', distributeDailyRoyalty, {
+// cron.schedule('*/2 * * * *', distributeDailyRoyalty, {
 //   scheduled: true,
-//   timezone: 'UTC', // Adjust timezone as needed
+//   timezone: 'UTC',
 // });
 
 //global error handler

@@ -30,11 +30,6 @@ async function flutter() {
     console.log('SIGINT received');
     exitHandler();
   });
-
-  process.on('SIGTERM', () => {
-    console.log('SIGTERM received');
-    exitHandler();
-  });
 }
 
 flutter();
