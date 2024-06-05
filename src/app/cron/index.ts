@@ -1,7 +1,8 @@
+import { Request, Response } from 'express';
 import prisma from '../../shared/prisma';
 
 // Function to calculate daily royalty and update wallets
-const distributeDailyRoyalty = async () => {
+const distributeDailyRoyalty = async (req: Request, res: Response) => {
   console.log('start corn');
   try {
     const now = new Date();
@@ -23,7 +24,7 @@ const distributeDailyRoyalty = async () => {
           where: { id: stake.id },
           data: { status: 'INACTIVE' },
         });
-        const upWallet = await prisma.wallet.update({
+        await prisma.wallet.update({
           where: {
             userId: stake.userId,
           },
@@ -39,7 +40,7 @@ const distributeDailyRoyalty = async () => {
         console.log(`Stake ${stake.id} updated to INACTIVE`, updateToInactive);
       }
 
-      const upWallet = await prisma.wallet.update({
+      await prisma.wallet.update({
         where: { userId: stake.userId },
         data: {
           nativeWallet: {
@@ -57,6 +58,7 @@ const distributeDailyRoyalty = async () => {
       });
       console.log(royHistory, 'royHistory ');
     }
+    res.status(200).send('Daily royalty distribution completed.');
   } catch (error) {
     console.error('Error distributing daily royalty:', error);
   }
