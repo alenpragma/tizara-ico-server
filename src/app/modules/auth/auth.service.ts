@@ -149,7 +149,7 @@ const create = async (data: User): Promise<RT> => {
     email: user.email,
     role: user.role,
   };
-  const token = createToken(payloadData);
+  const token = createToken(payloadData, config.secret as string, '365d');
 
   return { token };
 };
@@ -174,15 +174,13 @@ const userLogin = async (data: ILoginUser) => {
     }
 
     // * Issue token to user
-    // * Issue token to user
     const payloadData = {
       id: findUser.id,
       email: findUser.email,
       role: findUser.role,
     };
-    // console.log(payloadData);
 
-    const token = createToken(payloadData);
+    const token = createToken(payloadData, config.secret as string, '365d');
 
     return {
       token,
@@ -194,18 +192,16 @@ const changePassword = async (
   userData: JwtPayload,
   payload: { oldPassword: string; newPassword: string },
 ) => {
-
- // Ensure userId is defined
- if (!userData.id) {
-  throw new ApiError(httpStatus.BAD_REQUEST, 'token is required.');
-}
+  // Ensure userId is defined
+  if (!userData.id) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'token is required.');
+  }
 
   // Checking if the user exists
   const user = await prisma.user.findFirst({
     where: { id: userData.id },
-    
   });
- 
+
   if (!user) {
     throw new ApiError(httpStatus.NOT_FOUND, 'This user is not found!');
   }
@@ -226,7 +222,7 @@ const changePassword = async (
   };
 
   console.log(data);
-  
+
   await prisma.user.update({
     where: { id: userData.id },
     data,
@@ -234,6 +230,39 @@ const changePassword = async (
 
   return null;
 };
+
+const forgetPassword = async (userEmail: {email: string}) => {
+  // checking if the user is exist
+ 
+  const user = await prisma.user.findFirst({
+    where: {
+      email: userEmail.email,
+    },
+  });
+
+  if (!user) {
+    throw new ApiError(httpStatus.NOT_FOUND, 'This user is not found !');
+  }
+
+  const jwtPayload = {
+    id: user.id,
+    role: user.role,
+    email: user.email,
+  };
+
+  const resetToken = createToken(jwtPayload, config.secret as string, '10m');
+
+  console.log(resetToken);
+
+  const resetUILink = `${config.reset_pass_ui_link}?id=${user.id}&token=${resetToken} `;
+
+  // sendEmail(user.email, resetUILink);
+
+  console.log(resetUILink);
+};
+
+
+
 
 const getDataById = async (id: string): Promise<User | null> => {
   const result = await prisma.user.findUnique({
@@ -269,6 +298,7 @@ export const Services = {
   create,
   userLogin,
   changePassword,
+  forgetPassword,
 
   getDataById,
   updateDataById,

@@ -47,6 +47,20 @@ const changePassword = catchAsync(async (req, res) => {
 });
 
 
+const forgetPassword = catchAsync(async (req, res) => {
+  const userEmail = req.body
+  const result = await Services.forgetPassword(userEmail);
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: 'Reset link is generated successfully!',
+    data: result,
+  });
+});
+
+
+
+
 
 
 const getDataById = catchAsync(async (req: Request, res: Response) => {
@@ -81,12 +95,17 @@ const deleteByIdFromDB = catchAsync(async (req: Request, res: Response) => {
     data: result,
   });
 });
+ 
 
 export const Controller = {
   create,
   login,
   changePassword,
+  forgetPassword,
 
+
+  
+  // none
   getDataById,
   updateOneInDB,
   deleteByIdFromDB,
