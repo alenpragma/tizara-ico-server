@@ -1,8 +1,10 @@
 /* eslint-disable no-unused-vars */
 import { User } from '@prisma/client';
-import bcrypt from 'bcryptjs';
+import bcrypt, { compare, hash } from 'bcryptjs';
 
 import httpStatus from 'http-status';
+import { JwtPayload } from 'jsonwebtoken';
+import config from '../../../config';
 import ApiError from '../../../errors/ApiError';
 import prisma from '../../../shared/prisma';
 import { ILoginUser } from './auth.interface';
@@ -76,7 +78,7 @@ const create = async (data: User): Promise<RT> => {
       ...data,
     },
   });
-  const wallet = await prisma.wallet.create({
+  await prisma.wallet.create({
     data: {
       nativeWallet: rcm?.freeSignUpBonus,
       depositWallet: 0,
@@ -121,7 +123,7 @@ const create = async (data: User): Promise<RT> => {
 
   // reffer bonuse history
   if (userReffer) {
-    const aa = await prisma.transactionHistory.create({
+    await prisma.transactionHistory.create({
       data: {
         amount: rcm.freeSignUpBonus,
         bonusFrom: user.email,
@@ -188,6 +190,51 @@ const userLogin = async (data: ILoginUser) => {
   }
 };
 
+const changePassword = async (
+  userData: JwtPayload,
+  payload: { oldPassword: string; newPassword: string },
+) => {
+
+ // Ensure userId is defined
+ if (!userData.id) {
+  throw new ApiError(httpStatus.BAD_REQUEST, 'token is required.');
+}
+
+  // Checking if the user exists
+  const user = await prisma.user.findFirst({
+    where: { id: userData.id },
+    
+  });
+ 
+  if (!user) {
+    throw new ApiError(httpStatus.NOT_FOUND, 'This user is not found!');
+  }
+
+  // Validate the old password
+  const isPasswordValid = await compare(payload.oldPassword, user.password);
+  if (!isPasswordValid) {
+    throw new ApiError(httpStatus.UNAUTHORIZED, 'Old password is incorrect!');
+  }
+
+  // Hash the new password
+  const newHashedPassword = await hash(
+    payload.newPassword,
+    Number(config.bycrypt_salt_rounds),
+  );
+  const data = {
+    password: newHashedPassword,
+  };
+
+  console.log(data);
+  
+  await prisma.user.update({
+    where: { id: userData.id },
+    data,
+  });
+
+  return null;
+};
+
 const getDataById = async (id: string): Promise<User | null> => {
   const result = await prisma.user.findUnique({
     where: { id },
@@ -221,6 +268,7 @@ const deleteDataById = async (id: string): Promise<User> => {
 export const Services = {
   create,
   userLogin,
+  changePassword,
 
   getDataById,
   updateDataById,

@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import httpStatus from 'http-status';
+import { JwtPayload } from 'jsonwebtoken';
 import catchAsync from '../../../shared/catchAsync';
 import sendResponse from '../../../shared/sendResponse';
 import { Services } from './auth.service';
@@ -28,6 +29,25 @@ const login = catchAsync(async (req: Request, res: Response) => {
     data: result,
   });
 });
+
+
+
+const changePassword = catchAsync(async (req, res) => {
+  const { ...passwordData } = req.body;
+  const user = req.user
+   
+
+  const result = await Services.changePassword(user as JwtPayload, passwordData);
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: 'Password is updated successfully!',
+    data: result,
+  });
+});
+
+
+
 
 const getDataById = catchAsync(async (req: Request, res: Response) => {
   const result = await Services.getDataById(req.params.id);
@@ -65,6 +85,7 @@ const deleteByIdFromDB = catchAsync(async (req: Request, res: Response) => {
 export const Controller = {
   create,
   login,
+  changePassword,
 
   getDataById,
   updateOneInDB,
