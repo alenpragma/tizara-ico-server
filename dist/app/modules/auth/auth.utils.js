@@ -5,7 +5,6 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.createToken = exports.generateUniqueCode = void 0;
 const jsonwebtoken_1 = __importDefault(require("jsonwebtoken"));
-const config_1 = __importDefault(require("../../../config"));
 function generateUniqueCode() {
     const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
     let code = '';
@@ -15,10 +14,17 @@ function generateUniqueCode() {
     return code;
 }
 exports.generateUniqueCode = generateUniqueCode;
-const createToken = (payloadData) => {
-    const token = jsonwebtoken_1.default.sign(payloadData, config_1.default.secret, {
-        expiresIn: '365d',
+const createToken = (payloadData, secret, expiresIn) => {
+    const token = jsonwebtoken_1.default.sign(payloadData, secret, {
+        expiresIn,
     });
     return token;
 };
 exports.createToken = createToken;
+// export const createToken = (payloadData: jwtpaylode, secret: Secret,
+//   expiresIn: string, ) => {
+//   const token = jwt.sign(payloadData, secret, {
+//     expiresIn: '365d',
+//   });
+//   return token;
+// };

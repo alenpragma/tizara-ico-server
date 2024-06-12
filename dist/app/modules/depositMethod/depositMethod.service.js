@@ -53,6 +53,7 @@ const getAllFromDB = (filters, options) => __awaiter(void 0, void 0, void 0, fun
         andCondations.push({
             AND: Object.keys(filterData).map(key => ({
                 [key]: {
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
                     equals: filterData[key],
                 },
             })),

@@ -1,4 +1,27 @@
 "use strict";
+var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    var desc = Object.getOwnPropertyDescriptor(m, k);
+    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+      desc = { enumerable: true, get: function() { return m[k]; } };
+    }
+    Object.defineProperty(o, k2, desc);
+}) : (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    o[k2] = m[k];
+}));
+var __setModuleDefault = (this && this.__setModuleDefault) || (Object.create ? (function(o, v) {
+    Object.defineProperty(o, "default", { enumerable: true, value: v });
+}) : function(o, v) {
+    o["default"] = v;
+});
+var __importStar = (this && this.__importStar) || function (mod) {
+    if (mod && mod.__esModule) return mod;
+    var result = {};
+    if (mod != null) for (var k in mod) if (k !== "default" && Object.prototype.hasOwnProperty.call(mod, k)) __createBinding(result, mod, k);
+    __setModuleDefault(result, mod);
+    return result;
+};
 var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
     function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
     return new (P || (P = Promise))(function (resolve, reject) {
@@ -13,114 +36,59 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.Services = void 0;
-const bcryptjs_1 = __importDefault(require("bcryptjs"));
+const bcryptjs_1 = __importStar(require("bcryptjs"));
 const http_status_1 = __importDefault(require("http-status"));
+const config_1 = __importDefault(require("../../../config"));
 const ApiError_1 = __importDefault(require("../../../errors/ApiError"));
 const prisma_1 = __importDefault(require("../../../shared/prisma"));
 const auth_utils_1 = require("./auth.utils");
 const create = (data) => __awaiter(void 0, void 0, void 0, function* () {
-    const findUser = yield prisma_1.default.user.findFirst({
-        where: {
-            email: data.email,
-        },
+    const existingUser = yield prisma_1.default.user.findFirst({
+        where: { email: data.email },
     });
-    if (findUser) {
+    if (existingUser) {
         throw new ApiError_1.default(http_status_1.default.BAD_REQUEST, 'Email already taken');
     }
-    //
     const userReffer = yield prisma_1.default.user.findFirst({
-        where: {
-            myReferralCode: data.referralCode,
-        },
+        where: { myReferralCode: data.referralCode },
     });
-    // console.log(userReffer, 'sponsor');
     if (data.referralCode && !userReffer) {
         throw new ApiError_1.default(http_status_1.default.BAD_REQUEST, 'Invalid Refer Code');
     }
-    //   * Encrypt the password
+    // Encrypt the password
     const salt = bcryptjs_1.default.genSaltSync(10);
     data.password = bcryptjs_1.default.hashSync(data.password, salt);
-    // unique code genarate
-    let newCode;
-    let existingCode;
-    do {
-        newCode = (0, auth_utils_1.generateUniqueCode)();
-        existingCode = yield prisma_1.default.user.findUnique({
-            where: {
-                myReferralCode: newCode,
-            },
-        });
-    } while (existingCode);
-    data.myReferralCode = newCode;
+    // Generate unique referral code
+    data.myReferralCode = yield generateUniqueReferralCode();
     if (!data.referralCode) {
         data.referralCode = 'admin$';
     }
-    // find rcm bonous
+    // Fetch RCM bonus settings
     const rcm = yield prisma_1.default.rcmSetting.findFirst({
-        select: {
-            freeSignUpBonus: true,
-        },
+        select: { freeSignUpBonus: true },
     });
     if (!rcm) {
-        throw new ApiError_1.default(http_status_1.default.BAD_REQUEST, 'Something wrong');
+        throw new ApiError_1.default(http_status_1.default.BAD_REQUEST, 'Something went wrong with RCM settings');
     }
-    // validation check end
-    // create start
-    const user = yield prisma_1.default.user.create({
-        data: Object.assign({}, data),
-    });
-    const wallet = yield prisma_1.default.wallet.create({
-        data: {
-            nativeWallet: rcm === null || rcm === void 0 ? void 0 : rcm.freeSignUpBonus,
-            depositWallet: 0,
-            icoWallet: 0,
-            stakeWallet: 0,
-            userId: user.id,
-        },
-    });
-    if (userReffer) {
-        const wallets = yield prisma_1.default.wallet.findFirst({
-            where: {
-                userId: userReffer.id,
-            },
-        });
-        if (wallets) {
-            yield prisma_1.default.wallet.update({
-                where: {
-                    id: wallets.id,
-                },
-                data: {
-                    nativeWallet: {
-                        increment: rcm.freeSignUpBonus,
-                    },
-                },
-            });
-        }
-    }
-    if (userReffer === null || userReffer === void 0 ? void 0 : userReffer.id) {
-        yield prisma_1.default.user.update({
-            where: {
-                id: userReffer.id,
-            },
+    // Create user and wallet
+    const user = yield prisma_1.default.$transaction((prisma) => __awaiter(void 0, void 0, void 0, function* () {
+        const createdUser = yield prisma.user.create({ data });
+        yield prisma.wallet.create({
             data: {
-                referralCount: {
-                    increment: 1,
-                },
+                nativeWallet: rcm.freeSignUpBonus,
+                depositWallet: 0,
+                icoWallet: 0,
+                stakeWallet: 0,
+                userId: createdUser.id,
             },
         });
-    }
-    // reffer bonuse history
+        return createdUser;
+    }));
+    // Update referrer wallet and referral count if applicable
     if (userReffer) {
-        const aa = yield prisma_1.default.transactionHistory.create({
-            data: {
-                amount: rcm.freeSignUpBonus,
-                bonusFrom: user.email,
-                charge: 0,
-                userId: userReffer.id,
-            },
-        });
+        yield updateReferrerWalletAndCount(userReffer.id, rcm.freeSignUpBonus, user.email);
     }
-    // sign up free bonus
+    // Record sign up bonus history
     yield prisma_1.default.transactionHistory.create({
         data: {
             amount: rcm.freeSignUpBonus,
@@ -129,15 +97,50 @@ const create = (data) => __awaiter(void 0, void 0, void 0, function* () {
             userId: user.id,
         },
     });
-    // * Issue token to user
+    // Issue token to user
     const payloadData = {
         id: user.id,
         email: user.email,
         role: user.role,
     };
-    const token = (0, auth_utils_1.createToken)(payloadData);
+    const token = (0, auth_utils_1.createToken)(payloadData, config_1.default.secret, '365d');
     return { token };
 });
+const generateUniqueReferralCode = () => __awaiter(void 0, void 0, void 0, function* () {
+    let newCode;
+    let existingCode;
+    do {
+        newCode = (0, auth_utils_1.generateUniqueCode)();
+        existingCode = yield prisma_1.default.user.findUnique({
+            where: { myReferralCode: newCode },
+        });
+    } while (existingCode);
+    return newCode;
+});
+const updateReferrerWalletAndCount = (referrerId, bonusAmount, bonusFrom) => __awaiter(void 0, void 0, void 0, function* () {
+    const referrerWallet = yield prisma_1.default.wallet.findFirst({
+        where: { userId: referrerId },
+    });
+    if (referrerWallet) {
+        yield prisma_1.default.wallet.update({
+            where: { id: referrerWallet.id },
+            data: { nativeWallet: { increment: bonusAmount } },
+        });
+        yield prisma_1.default.user.update({
+            where: { id: referrerId },
+            data: { referralCount: { increment: 1 } },
+        });
+        yield prisma_1.default.transactionHistory.create({
+            data: {
+                amount: bonusAmount,
+                bonusFrom: bonusFrom,
+                charge: 0,
+                userId: referrerId,
+            },
+        });
+    }
+});
+exports.default = create;
 // register end
 const userLogin = (data) => __awaiter(void 0, void 0, void 0, function* () {
     // console.log(data);
@@ -155,18 +158,66 @@ const userLogin = (data) => __awaiter(void 0, void 0, void 0, function* () {
             throw new ApiError_1.default(http_status_1.default.BAD_REQUEST, 'Invalid Credentials');
         }
         // * Issue token to user
-        // * Issue token to user
         const payloadData = {
             id: findUser.id,
             email: findUser.email,
             role: findUser.role,
         };
-        // console.log(payloadData);
-        const token = (0, auth_utils_1.createToken)(payloadData);
+        const token = (0, auth_utils_1.createToken)(payloadData, config_1.default.secret, '365d');
         return {
             token,
         };
     }
+});
+const changePassword = (userData, payload) => __awaiter(void 0, void 0, void 0, function* () {
+    // Ensure userId is defined
+    if (!userData.id) {
+        throw new ApiError_1.default(http_status_1.default.BAD_REQUEST, 'token is required.');
+    }
+    // Checking if the user exists
+    const user = yield prisma_1.default.user.findFirst({
+        where: { id: userData.id },
+    });
+    if (!user) {
+        throw new ApiError_1.default(http_status_1.default.NOT_FOUND, 'This user is not found!');
+    }
+    // Validate the old password
+    const isPasswordValid = yield (0, bcryptjs_1.compare)(payload.oldPassword, user.password);
+    if (!isPasswordValid) {
+        throw new ApiError_1.default(http_status_1.default.UNAUTHORIZED, 'Old password is incorrect!');
+    }
+    // Hash the new password
+    const newHashedPassword = yield (0, bcryptjs_1.hash)(payload.newPassword, Number(config_1.default.bycrypt_salt_rounds));
+    const data = {
+        password: newHashedPassword,
+    };
+    console.log(data);
+    yield prisma_1.default.user.update({
+        where: { id: userData.id },
+        data,
+    });
+    return null;
+});
+const forgetPassword = (userEmail) => __awaiter(void 0, void 0, void 0, function* () {
+    // checking if the user is exist
+    const user = yield prisma_1.default.user.findFirst({
+        where: {
+            email: userEmail.email,
+        },
+    });
+    if (!user) {
+        throw new ApiError_1.default(http_status_1.default.NOT_FOUND, 'This user is not found !');
+    }
+    const jwtPayload = {
+        id: user.id,
+        role: user.role,
+        email: user.email,
+    };
+    const resetToken = (0, auth_utils_1.createToken)(jwtPayload, config_1.default.secret, '10m');
+    console.log(resetToken);
+    const resetUILink = `${config_1.default.reset_pass_ui_link}?id=${user.id}&token=${resetToken} `;
+    // sendEmail(user.email, resetUILink);
+    console.log(resetUILink);
 });
 const getDataById = (id) => __awaiter(void 0, void 0, void 0, function* () {
     const result = yield prisma_1.default.user.findUnique({
@@ -194,6 +245,8 @@ const deleteDataById = (id) => __awaiter(void 0, void 0, void 0, function* () {
 exports.Services = {
     create,
     userLogin,
+    changePassword,
+    forgetPassword,
     getDataById,
     updateDataById,
     deleteDataById,
