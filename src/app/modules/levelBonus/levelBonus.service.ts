@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { Prisma, StakeBonusHistory } from '@prisma/client';
 import { JwtPayload } from 'jsonwebtoken';
 import { paginationHelpers } from '../../../helpers/paginationHelper';
@@ -5,6 +6,15 @@ import { IGenericResponse } from '../../../interfaces/common';
 import { IPaginationOptions } from '../../../interfaces/pagination';
 import prisma from '../../../shared/prisma';
 import { levelBonusHistorySearchableFields } from './levelBonus.constants';
+
+/**
+ * Create a new StakeBonusHistory record in the database.
+ *
+ * @param data - The data to be used for creating the StakeBonusHistory record.
+ * @returns A promise that resolves to the created StakeBonusHistory record.
+ *
+ * API URL: https://api.example.com/stake-bonus-history
+ */
 
 const create = async (data: StakeBonusHistory): Promise<StakeBonusHistory> => {
   const result = await prisma.stakeBonusHistory.create({
@@ -23,6 +33,8 @@ const getAllFromDB = async (
   user: JwtPayload | null,
 ): Promise<StakeBonusHistory[]> => {
   const { searchTerm, ...filterData } = filters;
+  console.log(searchTerm);
+
   filterData.userId = user!.id;
   const andCondations = [];
 

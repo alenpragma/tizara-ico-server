@@ -1,9 +1,14 @@
 import { CoinSetting } from '@prisma/client';
+import httpStatus from 'http-status';
+import ApiError from '../../../errors/ApiError';
 import prisma from '../../../shared/prisma';
 
 const create = async (data: CoinSetting): Promise<CoinSetting> => {
   console.log(data);
-  // await prisma.coinSetting.deleteMany();
+  const coinSetting = await prisma.coinSetting.findFirst();
+  if (coinSetting) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'Already exist');
+  }
   const result = await prisma.coinSetting.create({
     data,
   });

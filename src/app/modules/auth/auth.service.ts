@@ -16,124 +16,72 @@ type RT = {
 };
 
 const create = async (data: User): Promise<RT> => {
-  const findUser = await prisma.user.findFirst({
-    where: {
-      email: data.email,
-    },
+  const existingUser = await prisma.user.findFirst({
+    where: { email: data.email },
   });
 
-  if (findUser) {
+  if (existingUser) {
     throw new ApiError(httpStatus.BAD_REQUEST, 'Email already taken');
   }
 
-  //
   const userReffer = await prisma.user.findFirst({
-    where: {
-      myReferralCode: data.referralCode,
-    },
+    where: { myReferralCode: data.referralCode },
   });
-  // console.log(userReffer, 'sponsor');
 
   if (data.referralCode && !userReffer) {
     throw new ApiError(httpStatus.BAD_REQUEST, 'Invalid Refer Code');
   }
 
-  //   * Encrypt the password
+  // Encrypt the password
   const salt = bcrypt.genSaltSync(10);
   data.password = bcrypt.hashSync(data.password, salt);
 
-  // unique code genarate
-  let newCode;
-  let existingCode;
-  do {
-    newCode = generateUniqueCode();
+  // Generate unique referral code
+  data.myReferralCode = await generateUniqueReferralCode();
 
-    existingCode = await prisma.user.findUnique({
-      where: {
-        myReferralCode: newCode,
-      },
-    });
-  } while (existingCode);
-
-  data.myReferralCode = newCode;
   if (!data.referralCode) {
     data.referralCode = 'admin$';
   }
 
-  // find rcm bonous
+  // Fetch RCM bonus settings
   const rcm = await prisma.rcmSetting.findFirst({
-    select: {
-      freeSignUpBonus: true,
-    },
+    select: { freeSignUpBonus: true },
   });
+
   if (!rcm) {
-    throw new ApiError(httpStatus.BAD_REQUEST, 'Something wrong');
-  }
-  // validation check end
-
-  // create start
-
-  const user = await prisma.user.create({
-    data: {
-      ...data,
-    },
-  });
-  await prisma.wallet.create({
-    data: {
-      nativeWallet: rcm?.freeSignUpBonus,
-      depositWallet: 0,
-      icoWallet: 0,
-      stakeWallet: 0,
-      userId: user.id,
-    },
-  });
-
-  if (userReffer) {
-    const wallets = await prisma.wallet.findFirst({
-      where: {
-        userId: userReffer.id,
-      },
-    });
-    if (wallets) {
-      await prisma.wallet.update({
-        where: {
-          id: wallets.id,
-        },
-        data: {
-          nativeWallet: {
-            increment: rcm.freeSignUpBonus,
-          },
-        },
-      });
-    }
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      'Something went wrong with RCM settings',
+    );
   }
 
-  if (userReffer?.id) {
-    await prisma.user.update({
-      where: {
-        id: userReffer.id,
-      },
+  // Create user and wallet
+  const user = await prisma.$transaction(async prisma => {
+    const createdUser = await prisma.user.create({ data });
+
+    await prisma.wallet.create({
       data: {
-        referralCount: {
-          increment: 1,
-        },
+        nativeWallet: rcm.freeSignUpBonus,
+        depositWallet: 0,
+        icoWallet: 0,
+        stakeWallet: 0,
+        userId: createdUser.id,
       },
     });
-  }
 
-  // reffer bonuse history
+    return createdUser;
+  });
+
+  // Update referrer wallet and referral count if applicable
   if (userReffer) {
-    await prisma.transactionHistory.create({
-      data: {
-        amount: rcm.freeSignUpBonus,
-        bonusFrom: user.email,
-        charge: 0,
-        userId: userReffer.id,
-      },
-    });
+    await updateReferrerWalletAndCount(
+      userReffer.id,
+      rcm.freeSignUpBonus,
+      user.email,
+    );
   }
 
-  // sign up free bonus
+  // Record sign up bonus history
   await prisma.transactionHistory.create({
     data: {
       amount: rcm.freeSignUpBonus,
@@ -143,16 +91,64 @@ const create = async (data: User): Promise<RT> => {
     },
   });
 
-  // * Issue token to user
+  // Issue token to user
   const payloadData = {
     id: user.id,
     email: user.email,
     role: user.role,
   };
+
   const token = createToken(payloadData, config.secret as string, '365d');
 
   return { token };
 };
+
+const generateUniqueReferralCode = async (): Promise<string> => {
+  let newCode: string;
+  let existingCode: User | null;
+
+  do {
+    newCode = generateUniqueCode();
+    existingCode = await prisma.user.findUnique({
+      where: { myReferralCode: newCode },
+    });
+  } while (existingCode);
+
+  return newCode;
+};
+
+const updateReferrerWalletAndCount = async (
+  referrerId: string,
+  bonusAmount: number,
+  bonusFrom: string,
+): Promise<void> => {
+  const referrerWallet = await prisma.wallet.findFirst({
+    where: { userId: referrerId },
+  });
+
+  if (referrerWallet) {
+    await prisma.wallet.update({
+      where: { id: referrerWallet.id },
+      data: { nativeWallet: { increment: bonusAmount } },
+    });
+
+    await prisma.user.update({
+      where: { id: referrerId },
+      data: { referralCount: { increment: 1 } },
+    });
+
+    await prisma.transactionHistory.create({
+      data: {
+        amount: bonusAmount,
+        bonusFrom: bonusFrom,
+        charge: 0,
+        userId: referrerId,
+      },
+    });
+  }
+};
+
+export default create;
 // register end
 
 const userLogin = async (data: ILoginUser) => {
@@ -231,9 +227,9 @@ const changePassword = async (
   return null;
 };
 
-const forgetPassword = async (userEmail: {email: string}) => {
+const forgetPassword = async (userEmail: { email: string }) => {
   // checking if the user is exist
- 
+
   const user = await prisma.user.findFirst({
     where: {
       email: userEmail.email,
@@ -260,9 +256,6 @@ const forgetPassword = async (userEmail: {email: string}) => {
 
   console.log(resetUILink);
 };
-
-
-
 
 const getDataById = async (id: string): Promise<User | null> => {
   const result = await prisma.user.findUnique({

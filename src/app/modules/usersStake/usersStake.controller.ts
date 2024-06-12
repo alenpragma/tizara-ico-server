@@ -14,7 +14,7 @@ const createToDb = catchAsync(async (req: Request, res: Response) => {
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
-    message: 'Successfully stake amount',
+    message: 'Successfully staked amount',
     data: result,
   });
 });
