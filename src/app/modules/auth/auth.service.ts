@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable no-unused-vars */
 import { User } from '@prisma/client';
 import bcrypt, { compare, hash } from 'bcryptjs';
@@ -8,7 +9,11 @@ import config from '../../../config';
 import ApiError from '../../../errors/ApiError';
 import prisma from '../../../shared/prisma';
 import { ILoginUser } from './auth.interface';
-import { createToken, generateUniqueCode } from './auth.utils';
+import {
+  createToken,
+  generateUniqueCode,
+  updateReferrerWalletAndCount,
+} from './auth.utils';
 
 type RT = {
   // user: User;
@@ -16,6 +21,8 @@ type RT = {
 };
 
 const create = async (data: User): Promise<RT> => {
+  console.log('hello world 1');
+
   const existingUser = await prisma.user.findFirst({
     where: { email: data.email },
   });
@@ -39,10 +46,6 @@ const create = async (data: User): Promise<RT> => {
   // Generate unique referral code
   data.myReferralCode = await generateUniqueReferralCode();
 
-  if (!data.referralCode) {
-    data.referralCode = 'admin$';
-  }
-
   // Fetch RCM bonus settings
   const rcm = await prisma.rcmSetting.findFirst({
     select: { freeSignUpBonus: true },
@@ -54,11 +57,23 @@ const create = async (data: User): Promise<RT> => {
       'Something went wrong with RCM settings',
     );
   }
+  if (!data.referralCode) {
+    data.referralCode = 'admin$';
+  }
+
+  // 1. create user
+  // 2. create wallet
+  // 4  reffer count
+  // 3  add bonus on tizara wallet
+  // 5 save history
+  // 6 create token and send to user
 
   // Create user and wallet
   const user = await prisma.$transaction(async prisma => {
+    // 1. create wallet
     const createdUser = await prisma.user.create({ data });
 
+    // 2. create wallet
     await prisma.wallet.create({
       data: {
         nativeWallet: rcm.freeSignUpBonus,
@@ -74,11 +89,7 @@ const create = async (data: User): Promise<RT> => {
 
   // Update referrer wallet and referral count if applicable
   if (userReffer) {
-    await updateReferrerWalletAndCount(
-      userReffer.id,
-      rcm.freeSignUpBonus,
-      user.email,
-    );
+    await updateReferrerWalletAndCount(user, userReffer);
   }
 
   // Record sign up bonus history
@@ -99,6 +110,7 @@ const create = async (data: User): Promise<RT> => {
   };
 
   const token = createToken(payloadData, config.secret as string, '365d');
+  console.log('hello world 2');
 
   return { token };
 };
@@ -116,39 +128,6 @@ const generateUniqueReferralCode = async (): Promise<string> => {
 
   return newCode;
 };
-
-const updateReferrerWalletAndCount = async (
-  referrerId: string,
-  bonusAmount: number,
-  bonusFrom: string,
-): Promise<void> => {
-  const referrerWallet = await prisma.wallet.findFirst({
-    where: { userId: referrerId },
-  });
-
-  if (referrerWallet) {
-    await prisma.wallet.update({
-      where: { id: referrerWallet.id },
-      data: { nativeWallet: { increment: bonusAmount } },
-    });
-
-    await prisma.user.update({
-      where: { id: referrerId },
-      data: { referralCount: { increment: 1 } },
-    });
-
-    await prisma.transactionHistory.create({
-      data: {
-        amount: bonusAmount,
-        bonusFrom: bonusFrom,
-        charge: 0,
-        userId: referrerId,
-      },
-    });
-  }
-};
-
-export default create;
 // register end
 
 const userLogin = async (data: ILoginUser) => {

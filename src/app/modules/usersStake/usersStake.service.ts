@@ -29,7 +29,7 @@ const create = async (data: any, user: any): Promise<any> => {
       prisma.wallet.findUnique({
         where: { userId: user.id },
       }),
-      prisma.stakeBonusLevel.findFirst({}),
+      await prisma.stakeBonusLevel.findFirst({}),
       await prisma.user.findUnique({
         where: {
           id: user.id,
