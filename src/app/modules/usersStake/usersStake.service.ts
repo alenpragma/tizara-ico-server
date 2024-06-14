@@ -108,19 +108,20 @@ const create = async (data: any, user: any): Promise<any> => {
 
   // Calculate and distribute bonuses
   const bonusLevels = [
-    userLevelBonus.levelOne,
-    userLevelBonus.levelTwo,
-    userLevelBonus.levelThree,
-    userLevelBonus.levelFour,
-    userLevelBonus.levelFive,
-    userLevelBonus.levelSix,
+    userLevelBonus?.levelOne,
+    userLevelBonus?.levelTwo,
+    userLevelBonus?.levelThree,
+    userLevelBonus?.levelFour,
+    userLevelBonus?.levelFive,
+    userLevelBonus?.levelSix,
   ];
 
   // Perform all database operations in a transaction
   const result = await prisma.$transaction(async transactionClient => {
     const bonusPromises = referredUsers.map(
       (referredUser: any, index: number) => {
-        const bonusAmount = bonusLevels[index];
+        const bonusAmount = (data?.stakeAmount / 100) * bonusLevels[index];
+
         const userId = referredUser.id;
 
         return Promise.all([
