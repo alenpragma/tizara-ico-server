@@ -43,6 +43,7 @@ const ApiError_1 = __importDefault(require("../../../errors/ApiError"));
 const prisma_1 = __importDefault(require("../../../shared/prisma"));
 const auth_utils_1 = require("./auth.utils");
 const create = (data) => __awaiter(void 0, void 0, void 0, function* () {
+    console.log('hello world 1');
     const existingUser = yield prisma_1.default.user.findFirst({
         where: { email: data.email },
     });
@@ -60,9 +61,6 @@ const create = (data) => __awaiter(void 0, void 0, void 0, function* () {
     data.password = bcryptjs_1.default.hashSync(data.password, salt);
     // Generate unique referral code
     data.myReferralCode = yield generateUniqueReferralCode();
-    if (!data.referralCode) {
-        data.referralCode = 'admin$';
-    }
     // Fetch RCM bonus settings
     const rcm = yield prisma_1.default.rcmSetting.findFirst({
         select: { freeSignUpBonus: true },
@@ -70,9 +68,20 @@ const create = (data) => __awaiter(void 0, void 0, void 0, function* () {
     if (!rcm) {
         throw new ApiError_1.default(http_status_1.default.BAD_REQUEST, 'Something went wrong with RCM settings');
     }
+    if (!data.referralCode) {
+        data.referralCode = 'admin$';
+    }
+    // 1. create user
+    // 2. create wallet
+    // 4  reffer count
+    // 3  add bonus on tizara wallet
+    // 5 save history
+    // 6 create token and send to user
     // Create user and wallet
     const user = yield prisma_1.default.$transaction((prisma) => __awaiter(void 0, void 0, void 0, function* () {
+        // 1. create wallet
         const createdUser = yield prisma.user.create({ data });
+        // 2. create wallet
         yield prisma.wallet.create({
             data: {
                 nativeWallet: rcm.freeSignUpBonus,
@@ -86,7 +95,7 @@ const create = (data) => __awaiter(void 0, void 0, void 0, function* () {
     }));
     // Update referrer wallet and referral count if applicable
     if (userReffer) {
-        yield updateReferrerWalletAndCount(userReffer.id, rcm.freeSignUpBonus, user.email);
+        yield (0, auth_utils_1.updateReferrerWalletAndCount)(user, userReffer);
     }
     // Record sign up bonus history
     yield prisma_1.default.transactionHistory.create({
@@ -104,6 +113,7 @@ const create = (data) => __awaiter(void 0, void 0, void 0, function* () {
         role: user.role,
     };
     const token = (0, auth_utils_1.createToken)(payloadData, config_1.default.secret, '365d');
+    console.log('hello world 2');
     return { token };
 });
 const generateUniqueReferralCode = () => __awaiter(void 0, void 0, void 0, function* () {
@@ -117,33 +127,8 @@ const generateUniqueReferralCode = () => __awaiter(void 0, void 0, void 0, funct
     } while (existingCode);
     return newCode;
 });
-const updateReferrerWalletAndCount = (referrerId, bonusAmount, bonusFrom) => __awaiter(void 0, void 0, void 0, function* () {
-    const referrerWallet = yield prisma_1.default.wallet.findFirst({
-        where: { userId: referrerId },
-    });
-    if (referrerWallet) {
-        yield prisma_1.default.wallet.update({
-            where: { id: referrerWallet.id },
-            data: { nativeWallet: { increment: bonusAmount } },
-        });
-        yield prisma_1.default.user.update({
-            where: { id: referrerId },
-            data: { referralCount: { increment: 1 } },
-        });
-        yield prisma_1.default.transactionHistory.create({
-            data: {
-                amount: bonusAmount,
-                bonusFrom: bonusFrom,
-                charge: 0,
-                userId: referrerId,
-            },
-        });
-    }
-});
-exports.default = create;
 // register end
 const userLogin = (data) => __awaiter(void 0, void 0, void 0, function* () {
-    // console.log(data);
     //   * Find user with email
     const findUser = yield prisma_1.default.user.findUnique({
         where: {
@@ -152,6 +137,9 @@ const userLogin = (data) => __awaiter(void 0, void 0, void 0, function* () {
     });
     if (!findUser) {
         throw new ApiError_1.default(http_status_1.default.BAD_REQUEST, 'User Not Found');
+    }
+    if (findUser.role !== 'USER') {
+        throw new ApiError_1.default(http_status_1.default.BAD_REQUEST, 'Access denied: admin does not have permision');
     }
     if (findUser) {
         if (!bcryptjs_1.default.compareSync(data.password, findUser.password)) {
@@ -163,7 +151,37 @@ const userLogin = (data) => __awaiter(void 0, void 0, void 0, function* () {
             email: findUser.email,
             role: findUser.role,
         };
-        const token = (0, auth_utils_1.createToken)(payloadData, config_1.default.secret, '365d');
+        const token = (0, auth_utils_1.createToken)(payloadData, config_1.default.secret, config_1.default.secret_expires_in);
+        return {
+            token,
+        };
+    }
+});
+const AdminUserLogin = (data) => __awaiter(void 0, void 0, void 0, function* () {
+    // console.log(data);
+    //   * Find user with email
+    const findUser = yield prisma_1.default.user.findUnique({
+        where: {
+            email: data.email,
+        },
+    });
+    if (!findUser) {
+        throw new ApiError_1.default(http_status_1.default.BAD_REQUEST, 'User Not Found');
+    }
+    if (findUser.role !== 'ADMIN') {
+        throw new ApiError_1.default(http_status_1.default.BAD_REQUEST, 'Access denied: User does not have permision');
+    }
+    if (findUser) {
+        if (!bcryptjs_1.default.compareSync(data.password, findUser.password)) {
+            throw new ApiError_1.default(http_status_1.default.BAD_REQUEST, 'Invalid Credentials');
+        }
+        // * Issue token to user
+        const payloadData = {
+            id: findUser.id,
+            email: findUser.email,
+            role: findUser.role,
+        };
+        const token = (0, auth_utils_1.createToken)(payloadData, config_1.default.secret, config_1.default.secret_expires_in);
         return {
             token,
         };
@@ -245,6 +263,7 @@ const deleteDataById = (id) => __awaiter(void 0, void 0, void 0, function* () {
 exports.Services = {
     create,
     userLogin,
+    AdminUserLogin,
     changePassword,
     forgetPassword,
     getDataById,

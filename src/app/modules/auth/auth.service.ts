@@ -131,8 +131,6 @@ const generateUniqueReferralCode = async (): Promise<string> => {
 // register end
 
 const userLogin = async (data: ILoginUser) => {
-  // console.log(data);
-
   //   * Find user with email
   const findUser = await prisma.user.findUnique({
     where: {
@@ -141,6 +139,13 @@ const userLogin = async (data: ILoginUser) => {
   });
   if (!findUser) {
     throw new ApiError(httpStatus.BAD_REQUEST, 'User Not Found');
+  }
+
+  if (findUser.role !== 'USER') {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      'Access denied: admin does not have permision',
+    );
   }
 
   if (findUser) {
@@ -155,7 +160,55 @@ const userLogin = async (data: ILoginUser) => {
       role: findUser.role,
     };
 
-    const token = createToken(payloadData, config.secret as string, '365d');
+    const token = createToken(
+      payloadData,
+      config.secret as string,
+      config.secret_expires_in as string,
+    );
+
+    return {
+      token,
+    };
+  }
+};
+
+const AdminUserLogin = async (data: ILoginUser) => {
+  // console.log(data);
+
+  //   * Find user with email
+  const findUser = await prisma.user.findUnique({
+    where: {
+      email: data.email,
+    },
+  });
+  if (!findUser) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'User Not Found');
+  }
+
+  if (findUser.role !== 'ADMIN') {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      'Access denied: User does not have permision',
+    );
+  }
+
+  if (findUser) {
+    if (!bcrypt.compareSync(data.password, findUser.password)) {
+      throw new ApiError(httpStatus.BAD_REQUEST, 'Invalid Credentials');
+    }
+
+    // * Issue token to user
+    const payloadData = {
+      id: findUser.id,
+      email: findUser.email,
+      role: findUser.role,
+    };
+
+    const token = createToken(
+      payloadData,
+      config.secret as string,
+      config.secret_expires_in as string,
+    );
 
     return {
       token,
@@ -269,6 +322,7 @@ const deleteDataById = async (id: string): Promise<User> => {
 export const Services = {
   create,
   userLogin,
+  AdminUserLogin,
   changePassword,
   forgetPassword,
 

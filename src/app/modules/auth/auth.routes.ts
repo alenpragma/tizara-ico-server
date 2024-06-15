@@ -2,13 +2,15 @@ import express from 'express';
 import { Controller } from './auth.controller';
 const router = express();
 
-router.post('/', Controller.create);  // register
+router.post('/', Controller.create); // register
 
-router.post('/login', Controller.login);  // login
+router.post('/login', Controller.login); // login
 
-router.post('/change-password', Controller.changePassword);  // change pasword
+router.post('/admin/login', Controller.adminLogin); // login
 
-router.post('/forgot-password', Controller.forgetPassword);  // forgot pasword
+router.post('/change-password', Controller.changePassword); // change pasword
+
+router.post('/forgot-password', Controller.forgetPassword); // forgot pasword
 
 router.get('/:id', Controller.getDataById);
 

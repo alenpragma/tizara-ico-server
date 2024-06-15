@@ -45,7 +45,16 @@ const login = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, 
     (0, sendResponse_1.default)(res, {
         statusCode: http_status_1.default.OK,
         success: true,
-        message: 'User Login Successfully',
+        message: 'User Login Successfull',
+        data: result,
+    });
+}));
+const adminLogin = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const result = yield auth_service_1.Services.AdminUserLogin(req.body);
+    (0, sendResponse_1.default)(res, {
+        statusCode: http_status_1.default.OK,
+        success: true,
+        message: 'Admin Login Successfull',
         data: result,
     });
 }));
@@ -102,6 +111,7 @@ const deleteByIdFromDB = (0, catchAsync_1.default)((req, res) => __awaiter(void 
 exports.Controller = {
     create,
     login,
+    adminLogin,
     changePassword,
     forgetPassword,
     // none

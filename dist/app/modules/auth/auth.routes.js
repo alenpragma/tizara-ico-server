@@ -9,6 +9,7 @@ const auth_controller_1 = require("./auth.controller");
 const router = (0, express_1.default)();
 router.post('/', auth_controller_1.Controller.create); // register
 router.post('/login', auth_controller_1.Controller.login); // login
+router.post('/admin/login', auth_controller_1.Controller.adminLogin); // login
 router.post('/change-password', auth_controller_1.Controller.changePassword); // change pasword
 router.post('/forgot-password', auth_controller_1.Controller.forgetPassword); // forgot pasword
 router.get('/:id', auth_controller_1.Controller.getDataById);

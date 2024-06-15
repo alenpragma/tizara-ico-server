@@ -25,19 +25,30 @@ const login = catchAsync(async (req: Request, res: Response) => {
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
-    message: 'User Login Successfully',
+    message: 'User Login Successfull',
     data: result,
   });
 });
 
+const adminLogin = catchAsync(async (req: Request, res: Response) => {
+  const result = await Services.AdminUserLogin(req.body);
 
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: 'Admin Login Successfull',
+    data: result,
+  });
+});
 
 const changePassword = catchAsync(async (req, res) => {
   const { ...passwordData } = req.body;
-  const user = req.user
-   
+  const user = req.user;
 
-  const result = await Services.changePassword(user as JwtPayload, passwordData);
+  const result = await Services.changePassword(
+    user as JwtPayload,
+    passwordData,
+  );
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
@@ -46,9 +57,8 @@ const changePassword = catchAsync(async (req, res) => {
   });
 });
 
-
 const forgetPassword = catchAsync(async (req, res) => {
-  const userEmail = req.body
+  const userEmail = req.body;
   const result = await Services.forgetPassword(userEmail);
   sendResponse(res, {
     statusCode: httpStatus.OK,
@@ -57,11 +67,6 @@ const forgetPassword = catchAsync(async (req, res) => {
     data: result,
   });
 });
-
-
-
-
-
 
 const getDataById = catchAsync(async (req: Request, res: Response) => {
   const result = await Services.getDataById(req.params.id);
@@ -95,16 +100,14 @@ const deleteByIdFromDB = catchAsync(async (req: Request, res: Response) => {
     data: result,
   });
 });
- 
 
 export const Controller = {
   create,
   login,
+  adminLogin,
   changePassword,
   forgetPassword,
 
-
-  
   // none
   getDataById,
   updateOneInDB,
