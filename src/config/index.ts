@@ -11,8 +11,11 @@ export default {
 
   secret: process.env.JWT_SECRET,
   bycrypt_salt_rounds: process.env.BCRYPT_SALT_ROUNDS,
-  reset_pass_ui_link: process.env.RESET_PASS_UI_LINK,
   secret_expires_in: process.env.JWT_SECRET_EXPIRES_IN,
+
+  resetlink: process.env.RESET_PASS_UI_LINK,
+  email: process.env.EMAIL,
+  appPass: process.env.APP_PASS,
 
   // refresh_secret: process.env.JWT_REFRESH_SECRET,
   // expires_in: process.env.JWT_EXPIRES_IN,

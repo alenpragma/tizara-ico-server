@@ -12,6 +12,8 @@ router.post('/change-password', Controller.changePassword); // change pasword
 
 router.post('/forgot-password', Controller.forgetPassword); // forgot pasword
 
+router.post('/reset-password', Controller.resetPassword);
+
 router.get('/:id', Controller.getDataById);
 
 router.patch('/:id', Controller.updateOneInDB);

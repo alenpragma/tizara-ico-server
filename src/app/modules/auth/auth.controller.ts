@@ -68,6 +68,21 @@ const forgetPassword = catchAsync(async (req, res) => {
   });
 });
 
+const resetPassword = catchAsync(async (req: Request, res: Response) => {
+  const token = req.headers.authorization || '';
+
+  // console.log(token, req.body);
+  // return;
+
+  await Services.resetPassword(req.body, token);
+
+  sendResponse(res, {
+    statusCode: 200,
+    success: true,
+    message: 'Account recovered!',
+  });
+});
+
 const getDataById = catchAsync(async (req: Request, res: Response) => {
   const result = await Services.getDataById(req.params.id);
 
@@ -107,6 +122,7 @@ export const Controller = {
   adminLogin,
   changePassword,
   forgetPassword,
+  resetPassword,
 
   // none
   getDataById,

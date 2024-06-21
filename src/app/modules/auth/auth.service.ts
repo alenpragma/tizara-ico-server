@@ -2,11 +2,13 @@
 /* eslint-disable no-unused-vars */
 import { User } from '@prisma/client';
 import bcrypt, { compare, hash } from 'bcryptjs';
+import validator from 'validator';
 
 import httpStatus from 'http-status';
-import { JwtPayload } from 'jsonwebtoken';
+import { JwtPayload, Secret } from 'jsonwebtoken';
 import config from '../../../config';
 import ApiError from '../../../errors/ApiError';
+import { jwtHelpers } from '../../../helpers/jwtHelpers';
 import prisma from '../../../shared/prisma';
 import { ILoginUser } from './auth.interface';
 import {
@@ -14,6 +16,7 @@ import {
   generateUniqueCode,
   updateReferrerWalletAndCount,
 } from './auth.utils';
+import { sendEmail } from './sendResetMail';
 
 type RT = {
   // user: User;
@@ -260,8 +263,14 @@ const changePassword = async (
 };
 
 const forgetPassword = async (userEmail: { email: string }) => {
-  // checking if the user is exist
+  // Validate email format
 
+  console.log(userEmail.email);
+  if (!validator.isEmail(userEmail.email)) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'Invalid email format');
+  }
+
+  // Checking if the user exists
   const user = await prisma.user.findFirst({
     where: {
       email: userEmail.email,
@@ -269,7 +278,7 @@ const forgetPassword = async (userEmail: { email: string }) => {
   });
 
   if (!user) {
-    throw new ApiError(httpStatus.NOT_FOUND, 'This user is not found !');
+    throw new ApiError(httpStatus.NOT_FOUND, 'This user is not found!');
   }
 
   const jwtPayload = {
@@ -278,15 +287,26 @@ const forgetPassword = async (userEmail: { email: string }) => {
     email: user.email,
   };
 
-  const resetToken = createToken(jwtPayload, config.secret as string, '10m');
-
-  console.log(resetToken);
-
-  const resetUILink = `${config.reset_pass_ui_link}?id=${user.id}&token=${resetToken} `;
-
-  // sendEmail(user.email, resetUILink);
-
-  console.log(resetUILink);
+  const passResetToken = await jwtHelpers.createResetToken(
+    jwtPayload,
+    config.secret as string,
+    '3m',
+  );
+  const resetLink: string = `${config.resetlink}?token=${passResetToken}`;
+  await sendEmail(
+    userEmail.email,
+    `
+        <div>
+          <p>Hi, ${user.name}</p>
+          <p>Your password reset link: <a href="${resetLink}">Click Here</a></p>
+          <p>Thank you</p>
+          <p>Tizara coin</p>
+        </div> 
+      `,
+  );
+  return {
+    message: 'Check your email!',
+  };
 };
 
 const getDataById = async (id: string): Promise<User | null> => {
@@ -319,12 +339,54 @@ const deleteDataById = async (id: string): Promise<User> => {
   return result;
 };
 
+const resetPassword = async (
+  payload: { email: string; newPassword: string },
+  token: string,
+) => {
+  console.log(token, 'token');
+  console.log(payload.email, 'token');
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const isVarified = await jwtHelpers.verifyToken(
+    token,
+    config.secret as Secret,
+  );
+
+  const { newPassword } = payload;
+  const user = await prisma.user.findFirst({
+    where: {
+      email: isVarified.email,
+    },
+  });
+
+  if (!user) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'User not found!');
+  }
+
+  console.log(isVarified, 'uertoken');
+
+  const password = await bcrypt.hash(
+    newPassword,
+    Number(config.bycrypt_salt_rounds),
+  );
+  console.log(password);
+
+  await prisma.user.update({
+    where: {
+      email: isVarified.email,
+    },
+    data: {
+      password,
+    },
+  });
+};
+
 export const Services = {
   create,
   userLogin,
   AdminUserLogin,
   changePassword,
   forgetPassword,
+  resetPassword,
 
   getDataById,
   updateDataById,
