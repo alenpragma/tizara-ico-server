@@ -58,26 +58,68 @@ export const updateReferrerWalletAndCount = async (
   // 1. get 3 level users
   // 2, send bonus to native wallet
   // 3. save history for user
-  console.log('finding level user');
 
   // start day
-  const contuser = await prisma.user.update({
-    where: { id: userReffer.id },
-    data: { referralCount: { increment: 1 } },
-  });
-  console.log(contuser, 'contuser');
+  // userReffer from reffer code is give user
+
+  // 1. find all avobe the user using myReferralCode in my reffercode
+
+  // const contuser = await prisma.user.update({
+  //   where: { id: userReffer.id },
+  //   data: { referralCount: { increment: 1 } },
+  // });
+  // console.log(contuser, 'contuser');
+  console.log(userReffer.referralCode, '111');
+
+  const referringUsers: any[] = [];
+  let currentReferralCodeS = userReffer.myReferralCode;
+
+  // Loop to find all referring users
+  // eslint-disable-next-line no-constant-condition
+  while (true) {
+    const referringUser = await prisma.user.findFirst({
+      where: { myReferralCode: currentReferralCodeS },
+      select: {
+        id: true,
+        email: true,
+        myReferralCode: true,
+        referralCode: true,
+        referralCount: true,
+        // wallet: {
+        //   select: {
+        //     id: true,
+        //     nativeWallet: true,
+        //   },
+        // },
+      },
+    });
+
+    if (referringUser) {
+      await prisma.user.update({
+        where: { id: referringUser.id },
+        data: { referralCount: referringUser.referralCount + 1 },
+      });
+
+      referringUsers.push(referringUser);
+      currentReferralCodeS = referringUser.referralCode;
+    } else {
+      break;
+    }
+
+    console.log(referringUser, 'referring user');
+  }
+  console.log(referringUsers, 'All referring users found');
 
   // end day
-
-  const referredUsers: any[] = [];
-  let currentUserId = userReffer.myReferralCode;
 
   // 1. get 3 level users
   // Loop to find up to three levels of referred users
 
+  const referredUsers: any[] = [];
+  let currentReferralCode = userReffer.myReferralCode;
   for (let level = 0; level < 3; level++) {
     const referredUser = await prisma.user.findUnique({
-      where: { myReferralCode: currentUserId },
+      where: { myReferralCode: currentReferralCode },
       select: {
         id: true,
         email: true,
@@ -93,14 +135,14 @@ export const updateReferrerWalletAndCount = async (
 
     if (referredUser) {
       referredUsers.push(referredUser);
-      currentUserId = referredUser.referralCode;
+      currentReferralCode = referredUser.referralCode;
     } else {
       break;
     }
-    console.log(referredUser, level, 'level');
+    // console.log(referredUser, level, 'level');
   }
 
-  console.log(referredUsers, 'Found 3 users for referral levels');
+  // console.log(referredUsers, 'Found 3 users for referral levels');
 
   const userLevelBonus = {
     levelOne: 400,

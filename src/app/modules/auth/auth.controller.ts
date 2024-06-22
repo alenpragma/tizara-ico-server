@@ -9,7 +9,7 @@ const create = catchAsync(async (req: Request, res: Response) => {
   const result = await Services.create(req.body);
 
   const data = {
-    token: result.token,
+    token: result?.token,
   };
   sendResponse(res, {
     statusCode: httpStatus.OK,

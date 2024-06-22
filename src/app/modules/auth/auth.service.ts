@@ -24,8 +24,6 @@ type RT = {
 };
 
 const create = async (data: User): Promise<RT> => {
-  // console.log('hello world 1');
-
   const existingUser = await prisma.user.findFirst({
     where: { email: data.email },
   });
@@ -34,9 +32,12 @@ const create = async (data: User): Promise<RT> => {
     throw new ApiError(httpStatus.BAD_REQUEST, 'Email already taken');
   }
 
-  const userReffer = await prisma.user.findFirst({
-    where: { myReferralCode: data.referralCode },
-  });
+  let userReffer = null;
+  if (data?.referralCode) {
+    userReffer = await prisma.user.findUnique({
+      where: { myReferralCode: data.referralCode },
+    });
+  }
 
   if (data.referralCode && !userReffer) {
     throw new ApiError(httpStatus.BAD_REQUEST, 'Invalid Refer Code');
@@ -114,7 +115,6 @@ const create = async (data: User): Promise<RT> => {
   };
 
   const token = createToken(payloadData, config.secret as string, '365d');
-  console.log('hello world 2');
 
   return { token };
 };
