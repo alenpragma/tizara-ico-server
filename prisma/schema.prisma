@@ -57,15 +57,20 @@ model Wallet {
 }
 
 model RcmSetting {
-  id                 String   @id @default(uuid())
+  id String @id @default(uuid())
+
   targetedRefer      Int
   targetedReferBonus Int
-  freeSignUpBonus    Int
-  levelOne           Int
-  levelTwo           Int
-  levelThree         Int
-  createdAt          DateTime @default(now())
-  updatedAt          DateTime @default(now())
+  teamSize           Int
+
+  freeSignUpBonus Int
+
+  levelOne   Int
+  levelTwo   Int
+  levelThree Int
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
 
   @@map("rcmSetting")
 }

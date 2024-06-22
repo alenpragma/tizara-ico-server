@@ -12,6 +12,7 @@ router.post('/login', auth_controller_1.Controller.login); // login
 router.post('/admin/login', auth_controller_1.Controller.adminLogin); // login
 router.post('/change-password', auth_controller_1.Controller.changePassword); // change pasword
 router.post('/forgot-password', auth_controller_1.Controller.forgetPassword); // forgot pasword
+router.post('/reset-password', auth_controller_1.Controller.resetPassword);
 router.get('/:id', auth_controller_1.Controller.getDataById);
 router.patch('/:id', auth_controller_1.Controller.updateOneInDB);
 router.delete('/:id', auth_controller_1.Controller.deleteByIdFromDB);

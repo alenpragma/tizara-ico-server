@@ -31,7 +31,7 @@ const auth_service_1 = require("./auth.service");
 const create = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const result = yield auth_service_1.Services.create(req.body);
     const data = {
-        token: result.token,
+        token: result === null || result === void 0 ? void 0 : result.token,
     };
     (0, sendResponse_1.default)(res, {
         statusCode: http_status_1.default.OK,
@@ -79,6 +79,17 @@ const forgetPassword = (0, catchAsync_1.default)((req, res) => __awaiter(void 0,
         data: result,
     });
 }));
+const resetPassword = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const token = req.headers.authorization || '';
+    // console.log(token, req.body);
+    // return;
+    yield auth_service_1.Services.resetPassword(req.body, token);
+    (0, sendResponse_1.default)(res, {
+        statusCode: 200,
+        success: true,
+        message: 'Account recovered!',
+    });
+}));
 const getDataById = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const result = yield auth_service_1.Services.getDataById(req.params.id);
     (0, sendResponse_1.default)(res, {
@@ -114,6 +125,7 @@ exports.Controller = {
     adminLogin,
     changePassword,
     forgetPassword,
+    resetPassword,
     // none
     getDataById,
     updateOneInDB,
