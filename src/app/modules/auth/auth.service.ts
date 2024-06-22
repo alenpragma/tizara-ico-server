@@ -24,7 +24,7 @@ type RT = {
 };
 
 const create = async (data: User): Promise<RT> => {
-  console.log('hello world 1');
+  // console.log('hello world 1');
 
   const existingUser = await prisma.user.findFirst({
     where: { email: data.email },
@@ -90,7 +90,8 @@ const create = async (data: User): Promise<RT> => {
     return createdUser;
   });
 
-  // Update referrer wallet and referral count if applicable
+  // 4 5 Update referrer wallet and referral count if applicable
+
   if (userReffer) {
     await updateReferrerWalletAndCount(user, userReffer);
   }

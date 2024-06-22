@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import { BuyCoinHistory, Prisma } from '@prisma/client';
 import httpStatus from 'http-status';
 import ApiError from '../../../errors/ApiError';
@@ -48,6 +50,7 @@ const create = async (
   const updatedNativeWallet = Number((nativeWallet + coinAmount).toFixed(5));
 
   // Update user wallet and create buy coin history in a transaction
+  // eslint-disable-next-line no-unused-vars
   const [updatedWallet, result] = await prisma.$transaction([
     prisma.wallet.update({
       where: { userId: userId },

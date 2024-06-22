@@ -60,11 +60,14 @@ export const updateReferrerWalletAndCount = async (
   // 3. save history for user
   console.log('finding level user');
 
+  // start day
   const contuser = await prisma.user.update({
     where: { id: userReffer.id },
     data: { referralCount: { increment: 1 } },
   });
   console.log(contuser, 'contuser');
+
+  // end day
 
   const referredUsers: any[] = [];
   let currentUserId = userReffer.myReferralCode;
