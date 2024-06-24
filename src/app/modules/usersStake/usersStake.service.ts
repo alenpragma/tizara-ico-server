@@ -7,13 +7,15 @@ import prisma from '../../../shared/prisma';
 import { IFilterRequest } from './usersStake.interface';
 
 /**
- * Create a new stake record in the database.
+ * stake api
  *
  * @param data - The data to be used for creating the stake record.
  * @returns A promise that resolves to the created stake record.
  *
- * METHOD POST
- * API URL: ../api/v1/stack-now
+ * @api {post}
+ * @apiExample ../api/v1/stack-now
+ * @access USER
+ *
  */
 
 const create = async (data: any, user: any): Promise<any> => {
@@ -102,7 +104,6 @@ const create = async (data: any, user: any): Promise<any> => {
       break;
     }
   }
-  console.log(referredUsers, '6 user for level user');
 
   // Find up to 6 levels of referred users  *end
 
@@ -127,7 +128,7 @@ const create = async (data: any, user: any): Promise<any> => {
         return Promise.all([
           transactionClient.wallet.update({
             where: { userId: userId },
-            data: { nativeWallet: { increment: bonusAmount } },
+            data: { icoWallet: { increment: bonusAmount } },
           }),
           transactionClient.stakeBonusHistory.create({
             data: {

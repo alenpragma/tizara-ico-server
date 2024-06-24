@@ -43,7 +43,7 @@ const distributeDailyRoyalty = async (req: Request, res: Response) => {
       await prisma.wallet.update({
         where: { userId: stake.userId },
         data: {
-          nativeWallet: {
+          icoWallet: {
             increment: stake.dailyRoy,
           },
         },
