@@ -26,23 +26,23 @@ const updateDepositMethodZodSchema = zod_1.z.object({
             .string({
             required_error: 'Payment Method is required',
         })
-            .optional(),
+            .optional(), // Marked as optional for update
         network: zod_1.z
             .string({
             required_error: 'Network is required',
         })
-            .optional(),
+            .optional(), // Marked as optional for update
         walletNo: zod_1.z
             .string({
             required_error: 'Wallet No is required',
         })
-            .optional(),
-        minimum: zod_1.z.number().min(1, { message: 'Minimum is required' }).optional(),
+            .optional(), // Marked as optional for update
+        minimum: zod_1.z.number().min(1, { message: 'Minimum is required' }).optional(), // Marked as optional for update
         maximum: zod_1.z
             .number({
             required_error: 'Maximum is required',
         })
-            .optional(),
+            .optional(), // Marked as optional for update
         status: zod_1.z
             .string()
             .optional()

@@ -1,0 +1,4 @@
+-- AlterTable
+ALTER TABLE "stakeBonusLevel" ALTER COLUMN "levelFive" SET DEFAULT 0,
+ALTER COLUMN "levelFour" SET DEFAULT 0,
+ALTER COLUMN "levelSix" SET DEFAULT 0;

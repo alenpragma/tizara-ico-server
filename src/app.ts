@@ -7,8 +7,6 @@ import routes from './app/routes';
 import cookieParser from 'cookie-parser';
 import distributeDailyRoyalty from './app/cron';
 
-// import cron from 'node-cron';
-
 const app: Application = express();
 
 // app.use(cors());

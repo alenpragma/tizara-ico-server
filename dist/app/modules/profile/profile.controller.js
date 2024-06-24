@@ -29,7 +29,7 @@ const getProfile = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, voi
 }));
 const getMyTeamFromDb = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const user = req.user;
-    console.log(user);
+    console.log(user, 'asaas');
     const result = yield profile_service_1.Services.getMyTeam(user === null || user === void 0 ? void 0 : user.email);
     (0, sendResponse_1.default)(res, {
         statusCode: http_status_1.default.OK,

@@ -1,12 +1,20 @@
 import { RcmSetting } from '@prisma/client';
+import httpStatus from 'http-status';
+import ApiError from '../../../errors/ApiError';
 import prisma from '../../../shared/prisma';
 
-const createRooms = async (data: RcmSetting): Promise<RcmSetting> => {
+const create = async (data: RcmSetting): Promise<RcmSetting> => {
   console.log(data);
+  const rcmData = await prisma.rcmSetting.findFirst();
+  if (rcmData) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'rcm data already exist');
+  }
 
+  console.log(data, 'rrr');
   const result = await prisma.rcmSetting.create({
     data,
   });
+
   return result;
 };
 
@@ -30,7 +38,7 @@ const updateRoomById = async (
 };
 
 export const Services = {
-  createRooms,
+  create,
   getAllFromDB,
   updateRoomById,
 };

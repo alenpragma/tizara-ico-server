@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { Prisma, UserStake } from '@prisma/client';
 import httpStatus from 'http-status';
 import ApiError from '../../../errors/ApiError';
@@ -5,21 +6,41 @@ import { IPaginationOptions } from '../../../interfaces/pagination';
 import prisma from '../../../shared/prisma';
 import { IFilterRequest } from './usersStake.interface';
 
+/**
+ * stake api
+ *
+ * @param data - The data to be used for creating the stake record.
+ * @returns A promise that resolves to the created stake record.
+ *
+ * @api {post}
+ * @apiExample ../api/v1/stack-now
+ * @access USER
+ *
+ */
+
 const create = async (data: any, user: any): Promise<any> => {
   data.userId = user.id;
 
   // Fetch the staking plan and user wallet
-  const [userPlan, userWallet, userLevelBonus] = await Promise.all([
-    prisma.stakeCoinPlan.findUnique({
-      where: { id: data.planId },
-    }),
-    prisma.wallet.findUnique({
-      where: { userId: user.id },
-    }),
-    prisma.stakeBonusLevel.findFirst({}),
-  ]);
-  // console.log(userWallet, userPlan, userLevelBonus);
+  // find userWallet, user chosse stake Plan, LevelBonus for 6 level
+  const [userPlan, userWallet, userLevelBonus, stakingUser] = await Promise.all(
+    [
+      prisma.stakeCoinPlan.findUnique({
+        where: { id: data.planId },
+      }),
+      prisma.wallet.findUnique({
+        where: { userId: user.id },
+      }),
+      await prisma.stakeBonusLevel.findFirst({}),
+      await prisma.user.findUnique({
+        where: {
+          id: user.id,
+        },
+      }),
+    ],
+  );
 
+  // init validations  start
   if (!userWallet || !userPlan) {
     throw new ApiError(httpStatus.BAD_GATEWAY, 'Server Error');
   }
@@ -36,11 +57,18 @@ const create = async (data: any, user: any): Promise<any> => {
     throw new ApiError(httpStatus.BAD_GATEWAY, 'Bonus levels not Found');
   }
 
-  // Find up to three levels of referred users
+  if (!stakingUser) {
+    throw new ApiError(httpStatus.BAD_GATEWAY, 'Staking User not Found');
+  }
+  // init validations  end
+
+  // Find up to three levels of referred users  *start
   const referredUsers: any = [];
   let currentUserId = user.id;
 
-  for (let level = 0; level < 3; level++) {
+  // Loop to find up to six levels of referred users.
+
+  for (let level = 0; level < 6; level++) {
     const currentUser = await prisma.user.findUnique({
       where: { id: currentUserId },
       select: {
@@ -57,7 +85,7 @@ const create = async (data: any, user: any): Promise<any> => {
       where: { myReferralCode: currentUser.referralCode },
       select: {
         id: true,
-        email: true, // Include any other fields you need
+        email: true,
         referralCode: true,
         myReferralCode: true,
         wallet: {
@@ -77,30 +105,35 @@ const create = async (data: any, user: any): Promise<any> => {
     }
   }
 
+  // Find up to 6 levels of referred users  *end
+
   // Calculate and distribute bonuses
   const bonusLevels = [
-    userLevelBonus.levelOne,
-    userLevelBonus.levelTwo,
-    userLevelBonus.levelThree,
+    userLevelBonus?.levelOne,
+    userLevelBonus?.levelTwo,
+    userLevelBonus?.levelThree,
+    userLevelBonus?.levelFour,
+    userLevelBonus?.levelFive,
+    userLevelBonus?.levelSix,
   ];
-  console.log(data, 'user data');
 
   // Perform all database operations in a transaction
   const result = await prisma.$transaction(async transactionClient => {
     const bonusPromises = referredUsers.map(
       (referredUser: any, index: number) => {
-        const bonusAmount = bonusLevels[index];
+        const bonusAmount = (data?.stakeAmount / 100) * bonusLevels[index];
+
         const userId = referredUser.id;
 
         return Promise.all([
           transactionClient.wallet.update({
             where: { userId: userId },
-            data: { nativeWallet: { increment: bonusAmount } },
+            data: { icoWallet: { increment: bonusAmount } },
           }),
           transactionClient.stakeBonusHistory.create({
             data: {
               bonusAmount,
-              email: referredUser.email,
+              email: stakingUser.email,
               level: (index + 1).toString(),
               userId,
             },
@@ -131,7 +164,7 @@ const create = async (data: any, user: any): Promise<any> => {
 
     return { newStake, wallet: walletUpdate };
   });
-  console.log(result);
+  return result;
 };
 
 const getAllFromDB = async (
@@ -139,7 +172,7 @@ const getAllFromDB = async (
   options: IPaginationOptions,
   userId: string,
 ): Promise<UserStake[]> => {
-  const { searchTerm, ...filterData } = filters;
+  const { ...filterData } = filters;
   filterData.userId = userId;
   const andCondations = [];
 

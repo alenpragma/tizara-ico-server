@@ -6,6 +6,13 @@ import sendResponse from '../../../shared/sendResponse';
 import { depositMethodFilterAbleFields } from './usersStake.constants';
 import { Services } from './usersStake.service';
 
+/**
+ * stake api
+ * @api {post}
+ * @apiExample api/v1/stack-now
+ *
+ */
+
 const createToDb = catchAsync(async (req: Request, res: Response) => {
   const user = req.user;
   // console.log(user);
@@ -14,7 +21,7 @@ const createToDb = catchAsync(async (req: Request, res: Response) => {
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
-    message: 'Successfully stake amount',
+    message: 'Successfully staked amount',
     data: result,
   });
 });

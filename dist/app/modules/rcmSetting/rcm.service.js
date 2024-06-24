@@ -13,9 +13,16 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.Services = void 0;
+const http_status_1 = __importDefault(require("http-status"));
+const ApiError_1 = __importDefault(require("../../../errors/ApiError"));
 const prisma_1 = __importDefault(require("../../../shared/prisma"));
-const createRooms = (data) => __awaiter(void 0, void 0, void 0, function* () {
+const create = (data) => __awaiter(void 0, void 0, void 0, function* () {
     console.log(data);
+    const rcmData = yield prisma_1.default.rcmSetting.findFirst();
+    if (rcmData) {
+        throw new ApiError_1.default(http_status_1.default.BAD_REQUEST, 'rcm data already exist');
+    }
+    console.log(data, 'rrr');
     const result = yield prisma_1.default.rcmSetting.create({
         data,
     });
@@ -35,7 +42,7 @@ const updateRoomById = (id, payload) => __awaiter(void 0, void 0, void 0, functi
     return result;
 });
 exports.Services = {
-    createRooms,
+    create,
     getAllFromDB,
     updateRoomById,
 };
