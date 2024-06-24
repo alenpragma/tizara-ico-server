@@ -1,0 +1,239 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { Prisma, UserStake } from '@prisma/client';
+import httpStatus from 'http-status';
+import ApiError from '../../../errors/ApiError';
+import { IPaginationOptions } from '../../../interfaces/pagination';
+import prisma from '../../../shared/prisma';
+import { IFilterRequest } from './usersStake.interface';
+
+/**
+ * stake api
+ *
+ * @param data - The data to be used for creating the stake record.
+ * @returns A promise that resolves to the created stake record.
+ *
+ * @api {post}
+ * @apiExample ../api/v1/stack-now
+ * @access USER
+ *
+ */
+
+const create = async (data: any, user: any): Promise<any> => {
+  data.userId = user.id;
+
+  // Fetch the staking plan and user wallet
+  // find userWallet, user chosse stake Plan, LevelBonus for 6 level
+  const [userPlan, userWallet, userLevelBonus, stakingUser] = await Promise.all(
+    [
+      prisma.stakeCoinPlan.findUnique({
+        where: { id: data.planId },
+      }),
+      prisma.wallet.findUnique({
+        where: { userId: user.id },
+      }),
+      await prisma.stakeBonusLevel.findFirst({}),
+      await prisma.user.findUnique({
+        where: {
+          id: user.id,
+        },
+      }),
+    ],
+  );
+
+  // init validations  start
+  if (!userWallet || !userPlan) {
+    throw new ApiError(httpStatus.BAD_GATEWAY, 'Server Error');
+  }
+
+  if (userWallet?.nativeWallet < data?.stakeAmount) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'insufficient balance');
+  }
+
+  if (userPlan.minimum > data.stakeAmount) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'Your stake Amount  is low');
+  }
+
+  if (!userLevelBonus) {
+    throw new ApiError(httpStatus.BAD_GATEWAY, 'Bonus levels not Found');
+  }
+
+  if (!stakingUser) {
+    throw new ApiError(httpStatus.BAD_GATEWAY, 'Staking User not Found');
+  }
+  // init validations  end
+
+  // Find up to three levels of referred users  *start
+  const referredUsers: any = [];
+  let currentUserId = user.id;
+
+  // Loop to find up to six levels of referred users.
+
+  for (let level = 0; level < 6; level++) {
+    const currentUser = await prisma.user.findUnique({
+      where: { id: currentUserId },
+      select: {
+        id: true,
+        referralCode: true,
+        myReferralCode: true,
+        wallet: true,
+      },
+    });
+
+    if (!currentUser || !currentUser.referralCode) break;
+
+    const referredUser = await prisma.user.findUnique({
+      where: { myReferralCode: currentUser.referralCode },
+      select: {
+        id: true,
+        email: true,
+        referralCode: true,
+        myReferralCode: true,
+        wallet: {
+          select: {
+            id: true,
+            nativeWallet: true,
+          },
+        },
+      },
+    });
+
+    if (referredUser) {
+      referredUsers.push(referredUser);
+      currentUserId = referredUser.id;
+    } else {
+      break;
+    }
+  }
+
+  // Find up to 6 levels of referred users  *end
+
+  // Calculate and distribute bonuses
+  const bonusLevels = [
+    userLevelBonus?.levelOne,
+    userLevelBonus?.levelTwo,
+    userLevelBonus?.levelThree,
+    userLevelBonus?.levelFour,
+    userLevelBonus?.levelFive,
+    userLevelBonus?.levelSix,
+  ];
+
+  // Perform all database operations in a transaction
+  const result = await prisma.$transaction(async transactionClient => {
+    const bonusPromises = referredUsers.map(
+      (referredUser: any, index: number) => {
+        const bonusAmount = (data?.stakeAmount / 100) * bonusLevels[index];
+
+        const userId = referredUser.id;
+
+        return Promise.all([
+          transactionClient.wallet.update({
+            where: { userId: userId },
+            data: { icoWallet: { increment: bonusAmount } },
+          }),
+          transactionClient.stakeBonusHistory.create({
+            data: {
+              bonusAmount,
+              email: stakingUser.email,
+              level: (index + 1).toString(),
+              userId,
+            },
+          }),
+        ]);
+      },
+    );
+
+    await Promise.all(bonusPromises);
+
+    // Update user's wallet and create new stake entry
+    const walletUpdatePromise = transactionClient.wallet.update({
+      where: { userId: user.id },
+      data: {
+        stakeWallet: { increment: data.stakeAmount },
+        nativeWallet: { decrement: data.stakeAmount },
+      },
+    });
+
+    const newStakePromise = transactionClient.userStake.create({
+      data: { ...data, planId: undefined },
+    });
+
+    const [walletUpdate, newStake] = await Promise.all([
+      walletUpdatePromise,
+      newStakePromise,
+    ]);
+
+    return { newStake, wallet: walletUpdate };
+  });
+  return result;
+};
+
+const getAllFromDB = async (
+  filters: IFilterRequest,
+  options: IPaginationOptions,
+  userId: string,
+): Promise<UserStake[]> => {
+  const { ...filterData } = filters;
+  filterData.userId = userId;
+  const andCondations = [];
+
+  // filter data
+  if (Object.keys(filterData).length > 0) {
+    andCondations.push({
+      AND: Object.keys(filterData).map(key => ({
+        [key]: {
+          equals: (filterData as any)[key],
+        },
+      })),
+    });
+  }
+  const whereConditions: Prisma.UserStakeWhereInput =
+    andCondations.length > 0 ? { AND: andCondations } : {};
+
+  const result = await prisma.userStake.findMany({
+    where: whereConditions,
+    include: {
+      user: {
+        select: {
+          email: true,
+        },
+      },
+    },
+    orderBy:
+      options.sortBy && options.sortOrder
+        ? { [options.sortBy]: options.sortOrder }
+        : {
+            createdAt: 'desc',
+          },
+  });
+
+  return result;
+};
+
+const updateDataById = async (
+  id: string,
+  payload: Partial<UserStake>,
+): Promise<UserStake> => {
+  const result = await prisma.userStake.update({
+    where: {
+      id,
+    },
+    data: payload,
+  });
+  return result;
+};
+
+const getAllAdminData = async (): Promise<UserStake[]> => {
+  const result = await prisma.userStake.findMany({
+    include: {
+      user: true,
+    },
+  });
+  return result;
+};
+
+export const Services = {
+  create,
+  getAllFromDB,
+  updateDataById,
+  getAllAdminData,
+};

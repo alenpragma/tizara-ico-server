@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import httpStatus from 'http-status';
+import { JwtPayload } from 'jsonwebtoken';
 import catchAsync from '../../../shared/catchAsync';
 import sendResponse from '../../../shared/sendResponse';
 import { Services } from './auth.service';
@@ -8,7 +9,7 @@ const create = catchAsync(async (req: Request, res: Response) => {
   const result = await Services.create(req.body);
 
   const data = {
-    token: result.token,
+    token: result?.token,
   };
   sendResponse(res, {
     statusCode: httpStatus.OK,
@@ -24,8 +25,61 @@ const login = catchAsync(async (req: Request, res: Response) => {
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
-    message: 'User Login Successfully',
+    message: 'User Login Successfull',
     data: result,
+  });
+});
+
+const adminLogin = catchAsync(async (req: Request, res: Response) => {
+  const result = await Services.AdminUserLogin(req.body);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: 'Admin Login Successfull',
+    data: result,
+  });
+});
+
+const changePassword = catchAsync(async (req, res) => {
+  const { ...passwordData } = req.body;
+  const user = req.user;
+
+  const result = await Services.changePassword(
+    user as JwtPayload,
+    passwordData,
+  );
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: 'Password is updated successfully!',
+    data: result,
+  });
+});
+
+const forgetPassword = catchAsync(async (req, res) => {
+  const userEmail = req.body;
+  const result = await Services.forgetPassword(userEmail);
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: 'Reset link is generated successfully!',
+    data: result,
+  });
+});
+
+const resetPassword = catchAsync(async (req: Request, res: Response) => {
+  const token = req.headers.authorization || '';
+
+  // console.log(token, req.body);
+  // return;
+
+  await Services.resetPassword(req.body, token);
+
+  sendResponse(res, {
+    statusCode: 200,
+    success: true,
+    message: 'Account recovered!',
   });
 });
 
@@ -65,7 +119,12 @@ const deleteByIdFromDB = catchAsync(async (req: Request, res: Response) => {
 export const Controller = {
   create,
   login,
+  adminLogin,
+  changePassword,
+  forgetPassword,
+  resetPassword,
 
+  // none
   getDataById,
   updateOneInDB,
   deleteByIdFromDB,

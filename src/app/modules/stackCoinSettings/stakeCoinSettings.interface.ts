@@ -1,6 +1,4 @@
 export type IFilterRequest = {
   searchTerm?: string | undefined;
-  paymentMethod?: string | undefined;
-  network?: string | undefined;
-  walletNo?: string | undefined;
+  status?: string | undefined;
 };

@@ -4,11 +4,15 @@ import { BuyTokenRoute } from '../modules/buyToken/buyToken.routes';
 import { DepositMethodRoutes } from '../modules/depositMethod/depositMethod.routes';
 import { DepositRequestRoutes } from '../modules/depositRequest/depositRequest.route';
 import { GeneralSettingRoute } from '../modules/generalSettings/generalSettings.routes';
+import { LevelBonusRoutes } from '../modules/levelBonus/levelBonus.routes';
 import { profileRoutes } from '../modules/profile/profile.routes';
 import { RcmRoutes } from '../modules/rcmSetting/rcm.routes';
+import { RoyBonusHistoryRoutes } from '../modules/royHistory/royHistory.routes';
 import { StackCoinSettingsRoutes } from '../modules/stackCoinSettings/stakeCoinSettings.routes';
+import { StakelevelBonusRoutes } from '../modules/stakelevelBonus/stakelevelBonus.routes';
 import { TransactionHistory } from '../modules/transaction/transaction.routes';
 import { UsersRoutes } from '../modules/users/users.routes';
+import { StakeNowRoutes } from '../modules/usersStake/usersStake.routes';
 import { WalletRoutes } from '../modules/wallet/rcm.routes';
 
 const router = express.Router();
@@ -58,6 +62,26 @@ const moduleRoutes = [
     path: '/stack-coin-settings',
     route: StackCoinSettingsRoutes,
   },
+  {
+    path: '/stack-now',
+    route: StakeNowRoutes,
+  },
+  {
+    path: '/stack-level-bonus',
+    route: StakelevelBonusRoutes,
+  },
+  {
+    path: '/stack-bonus-history',
+    route: LevelBonusRoutes,
+  },
+  {
+    path: '/roy-bonus-historys',
+    route: RoyBonusHistoryRoutes,
+  },
+  // {
+  //   path: '/corn',
+  //   route: distributeDailyRoyalty,
+  // },
 ];
 
 moduleRoutes.forEach(route => router.use(route.path, route.route));

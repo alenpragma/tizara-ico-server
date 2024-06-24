@@ -1,0 +1,11 @@
+-- CreateTable
+CREATE TABLE "stakeBonusLevel" (
+    "id" TEXT NOT NULL,
+    "levelOne" DOUBLE PRECISION NOT NULL,
+    "levelTwo" DOUBLE PRECISION NOT NULL,
+    "levelThree" DOUBLE PRECISION NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "stakeBonusLevel_pkey" PRIMARY KEY ("id")
+);

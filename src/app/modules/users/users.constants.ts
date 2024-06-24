@@ -1,11 +1,8 @@
-export const depositMethodFilterAbleFields: string[] = [
+export const userFilterAbleFields: string[] = [
   'searchTerm',
   'paymentMethod',
   'network',
   'status',
 ];
 
-export const depositMethodSearchableFields: string[] = [
-  'paymentMethod',
-  'status',
-];
+export const userSearchableFields: string[] = ['paymentMethod', 'status'];

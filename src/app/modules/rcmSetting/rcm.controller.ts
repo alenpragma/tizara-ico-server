@@ -5,7 +5,7 @@ import sendResponse from '../../../shared/sendResponse';
 import { Services } from './rcm.service';
 
 const createToDb = catchAsync(async (req: Request, res: Response) => {
-  const result = await Services.createRooms(req.body);
+  const result = await Services.create(req.body);
 
   sendResponse(res, {
     statusCode: httpStatus.OK,

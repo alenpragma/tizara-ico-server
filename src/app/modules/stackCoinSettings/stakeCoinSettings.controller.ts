@@ -1,12 +1,13 @@
 import { Request, Response } from 'express';
 import httpStatus from 'http-status';
 import catchAsync from '../../../shared/catchAsync';
+import pick from '../../../shared/pick';
 import sendResponse from '../../../shared/sendResponse';
+import { stackCoinPlanFilterAbleFields } from './stakeCoinSettings.constants';
 import { Services } from './stakeCoinSettings.service';
 
 const createToDb = catchAsync(async (req: Request, res: Response) => {
   const result = await Services.create(req.body);
-
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
@@ -16,7 +17,11 @@ const createToDb = catchAsync(async (req: Request, res: Response) => {
 });
 
 const getAllFromDB = catchAsync(async (req: Request, res: Response) => {
-  const result = await Services.getAllFromDB();
+  const filters = pick(req.query, stackCoinPlanFilterAbleFields);
+  const options = pick(req.query, ['limit', 'page', 'sortOrder', 'sortBy']);
+
+  const result = await Services.getAllFromDB(filters, options);
+
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,

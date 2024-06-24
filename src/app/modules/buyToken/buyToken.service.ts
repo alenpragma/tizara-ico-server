@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import { BuyCoinHistory, Prisma } from '@prisma/client';
 import httpStatus from 'http-status';
 import ApiError from '../../../errors/ApiError';
@@ -14,53 +16,56 @@ const create = async (
 ): Promise<BuyCoinHistory> => {
   console.log(data, userId);
 
-  const coinSettings = await prisma.coinSetting.findFirst();
+  // Fetch coin settings and user wallet in parallel
+  const [coinSettings, wallet] = await Promise.all([
+    prisma.coinSetting.findFirst(),
+    prisma.wallet.findUnique({
+      where: {
+        userId: userId,
+      },
+    }),
+  ]);
+
   if (!coinSettings) {
-    throw new ApiError(httpStatus.NOT_FOUND, 'Token details not foind');
+    throw new ApiError(httpStatus.NOT_FOUND, 'Token details not found');
   }
 
-  if (
-    data.coinAmount > coinSettings.maxCoin ||
-    data.coinAmount < coinSettings.minCoin
-  ) {
-    throw new ApiError(httpStatus.BAD_REQUEST, 'You can not buy this amount!');
-  }
-
-  // find user wallet
-  const wallet = await prisma.wallet.findUnique({
-    where: {
-      userId: userId,
-    },
-  });
   if (!wallet) {
-    throw new ApiError(httpStatus.NOT_FOUND, 'wallet not abailable');
-  }
-  console.log(data.totalPrice, wallet?.depositWallet);
-
-  if (data.totalPrice > wallet?.depositWallet) {
-    throw new ApiError(httpStatus.BAD_REQUEST, 'insufficient balance');
+    throw new ApiError(httpStatus.NOT_FOUND, 'Wallet not available');
   }
 
-  const depositWalletValue = wallet.depositWallet - data.totalPrice;
-  const nativeData = wallet.nativeWallet + data.coinAmount;
-  console.log(depositWalletValue);
+  const { maxCoin, minCoin } = coinSettings;
+  const { coinAmount, totalPrice } = data;
+  const { depositWallet, nativeWallet } = wallet;
 
-  // update uer wallet
-  await prisma.wallet.update({
-    where: {
-      userId: userId,
-    },
-    data: {
-      depositWallet: Number(depositWalletValue.toFixed(5)),
-      nativeWallet: nativeData,
-    },
-  });
-  console.log(data);
+  if (coinAmount > maxCoin || coinAmount < minCoin) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'You cannot buy this amount!');
+  }
 
-  data.userId = userId;
-  const result = await prisma.buyCoinHistory.create({
-    data,
-  });
+  if (totalPrice > depositWallet) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'Insufficient balance');
+  }
+
+  const updatedDepositWallet = Number((depositWallet - totalPrice).toFixed(5));
+  const updatedNativeWallet = Number((nativeWallet + coinAmount).toFixed(5));
+
+  // Update user wallet and create buy coin history in a transaction
+  // eslint-disable-next-line no-unused-vars
+  const [updatedWallet, result] = await prisma.$transaction([
+    prisma.wallet.update({
+      where: { userId: userId },
+      data: {
+        depositWallet: updatedDepositWallet,
+        nativeWallet: updatedNativeWallet,
+      },
+    }),
+    prisma.buyCoinHistory.create({
+      data: {
+        ...data,
+        userId: userId,
+      },
+    }),
+  ]);
 
   return result;
 };
