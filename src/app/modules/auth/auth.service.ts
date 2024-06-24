@@ -72,51 +72,58 @@ const create = async (data: User): Promise<RT> => {
   // 5 save history
   // 6 create token and send to user
 
-  // Create user and wallet
-  const user = await prisma.$transaction(async prisma => {
-    // 1. create wallet
-    const createdUser = await prisma.user.create({ data });
+  try {
+    const token = await prisma.$transaction(async transactionClient => {
+      // 1. create wallet
+      const user = await transactionClient.user.create({ data });
 
-    // 2. create wallet
-    await prisma.wallet.create({
-      data: {
-        nativeWallet: rcm.freeSignUpBonus,
-        depositWallet: 0,
-        icoWallet: 0,
-        stakeWallet: 0,
-        userId: createdUser.id,
-      },
+      // 2. create wallet
+      await transactionClient.wallet.create({
+        data: {
+          nativeWallet: rcm.freeSignUpBonus,
+          depositWallet: 0,
+          icoWallet: 0,
+          stakeWallet: 0,
+          userId: user.id,
+        },
+      });
+
+      // 4 5 Update referrer wallet and referral count if applicable
+
+      if (userReffer) {
+        await updateReferrerWalletAndCount(transactionClient, user, userReffer);
+      }
+
+      console.log(user, 'save history');
+
+      // Record sign up bonus history
+      await transactionClient.transactionHistory.create({
+        data: {
+          amount: rcm.freeSignUpBonus,
+          bonusFrom: 'free signup',
+          charge: 0,
+          userId: user?.id,
+        },
+      });
+
+      // Issue token to user
+      const payloadData = {
+        id: user.id,
+        email: user.email,
+        role: user.role,
+      };
+
+      const token = createToken(payloadData, config.secret as string, '365d');
+      return { token };
     });
-
-    return createdUser;
-  });
-
-  // 4 5 Update referrer wallet and referral count if applicable
-
-  if (userReffer) {
-    await updateReferrerWalletAndCount(user, userReffer);
+    return token;
+  } catch (error) {
+    console.error('Transaction failed:', error);
+    throw new ApiError(
+      httpStatus.INTERNAL_SERVER_ERROR,
+      'User creation failed',
+    );
   }
-
-  // Record sign up bonus history
-  await prisma.transactionHistory.create({
-    data: {
-      amount: rcm.freeSignUpBonus,
-      bonusFrom: 'free signup',
-      charge: 0,
-      userId: user.id,
-    },
-  });
-
-  // Issue token to user
-  const payloadData = {
-    id: user.id,
-    email: user.email,
-    role: user.role,
-  };
-
-  const token = createToken(payloadData, config.secret as string, '365d');
-
-  return { token };
 };
 
 const generateUniqueReferralCode = async (): Promise<string> => {
