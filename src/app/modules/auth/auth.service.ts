@@ -94,8 +94,6 @@ const create = async (data: User): Promise<RT> => {
         await updateReferrerWalletAndCount(transactionClient, user, userReffer);
       }
 
-      console.log(user, 'save history');
-
       // Record sign up bonus history
       await transactionClient.transactionHistory.create({
         data: {
@@ -260,7 +258,7 @@ const changePassword = async (
     password: newHashedPassword,
   };
 
-  console.log(data);
+  // console.log(data);
 
   await prisma.user.update({
     where: { id: userData.id },
@@ -273,7 +271,7 @@ const changePassword = async (
 const forgetPassword = async (userEmail: { email: string }) => {
   // Validate email format
 
-  console.log(userEmail.email);
+  // console.log(userEmail.email);
   if (!validator.isEmail(userEmail.email)) {
     throw new ApiError(httpStatus.BAD_REQUEST, 'Invalid email format');
   }
@@ -351,8 +349,8 @@ const resetPassword = async (
   payload: { email: string; newPassword: string },
   token: string,
 ) => {
-  console.log(token, 'token');
-  console.log(payload.email, 'token');
+  // console.log(token, 'token');
+  // console.log(payload.email, 'token');
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const isVarified = await jwtHelpers.verifyToken(
     token,

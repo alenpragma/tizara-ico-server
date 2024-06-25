@@ -17,7 +17,7 @@ const getAllFromDB = async (email: string): Promise<TransactionHistory[]> => {
       email: email,
     },
   });
-  console.log(email, userId);
+  // console.log(email, userId);
 
   const result = await prisma.transactionHistory.findMany({
     where: {
@@ -36,7 +36,7 @@ const getAllFromDBForAdmin = async (
 ): Promise<IGenericResponse<TransactionHistory[]>> => {
   const { page, limit, skip } = paginationHelpers.calculatePagination(options);
   const { searchTerm, ...filterData } = filters;
-  console.log(options);
+  // console.log(options);
   const andConditons = [];
 
   if (searchTerm) {

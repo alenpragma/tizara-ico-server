@@ -35,7 +35,6 @@ const getMyTeam = async (email: string): Promise<IUser[]> => {
       email: email,
     },
   });
-  console.log(userId, 'userid');
 
   const result = await prisma.user.findMany({
     where: {

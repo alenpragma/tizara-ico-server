@@ -50,7 +50,7 @@ const updateById = async (
   id: string,
   payload: Partial<StakeBonusLevel>,
 ): Promise<StakeBonusLevel> => {
-  console.log(payload);
+  // console.log(payload);
 
   const result = await prisma.stakeBonusLevel.update({
     where: {

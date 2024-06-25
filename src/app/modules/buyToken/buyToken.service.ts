@@ -14,8 +14,6 @@ const create = async (
   data: BuyCoinHistory,
   userId: string,
 ): Promise<BuyCoinHistory> => {
-  console.log(data, userId);
-
   // Fetch coin settings and user wallet in parallel
   const [coinSettings, wallet] = await Promise.all([
     prisma.coinSetting.findFirst(),
@@ -90,8 +88,6 @@ const getAllFromDBForAdmin = async (
   filters: IBuyTokenFilterRequest,
   options: IPaginationOptions,
 ): Promise<IGenericResponse<BuyCoinHistory[]>> => {
-  console.log(filters, options);
-
   // paginations
   const { page, limit, skip } = paginationHelpers.calculatePagination(options);
   // search data

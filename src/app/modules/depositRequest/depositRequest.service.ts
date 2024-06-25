@@ -13,7 +13,6 @@ const create = async (
   user: any,
 ): Promise<DepositRequest> => {
   data.userId = user.id;
-  console.log(data);
 
   const result = await prisma.depositRequest.create({
     data: data,
@@ -23,8 +22,6 @@ const create = async (
 };
 
 const getAllDataFromDB = async (id: string): Promise<DepositRequest[]> => {
-  console.log(id);
-
   const result = await prisma.depositRequest.findMany({
     where: {
       userId: id,
@@ -46,7 +43,7 @@ const getAllDataFromDB = async (id: string): Promise<DepositRequest[]> => {
     },
   });
 
-  console.log(result);
+  // console.log(result);
 
   return result;
 };

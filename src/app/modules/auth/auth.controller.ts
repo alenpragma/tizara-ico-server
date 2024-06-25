@@ -71,9 +71,6 @@ const forgetPassword = catchAsync(async (req, res) => {
 const resetPassword = catchAsync(async (req: Request, res: Response) => {
   const token = req.headers.authorization || '';
 
-  // console.log(token, req.body);
-  // return;
-
   await Services.resetPassword(req.body, token);
 
   sendResponse(res, {

@@ -18,6 +18,7 @@ model User {
   password     String
   referralCode String
   isActive     Boolean @default(false)
+  isRcm        Boolean @default(false)
   status       Boolean @default(true)
 
   role         RoleType @default(USER)
@@ -169,9 +170,10 @@ model StakeCoinPlan {
 }
 
 model UserStake {
-  id          String @id @default(uuid())
+  id          String  @id @default(uuid())
   planName    String
   duration    String
+  wallet      String?
   apy         Int
   stakeAmount Float
   dailyRoy    Float

@@ -152,7 +152,7 @@ const create = async (data: any, user: any): Promise<any> => {
         nativeWallet: { decrement: data.stakeAmount },
       },
     });
-
+    data.wallet = 'native wallet';
     const newStakePromise = transactionClient.userStake.create({
       data: { ...data, planId: undefined },
     });

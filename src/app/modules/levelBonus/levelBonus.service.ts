@@ -32,8 +32,9 @@ const getAllFromDB = async (
   options: IPaginationOptions,
   user: JwtPayload | null,
 ): Promise<StakeBonusHistory[]> => {
+  // eslint-disable-next-line no-unused-vars
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars, no-unused-vars
   const { searchTerm, ...filterData } = filters;
-  console.log(searchTerm);
 
   filterData.userId = user!.id;
   const andCondations = [];
