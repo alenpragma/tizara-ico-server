@@ -23,6 +23,8 @@ type RT = {
   token: string;
 };
 
+//  25 -140
+
 const create = async (data: User): Promise<RT> => {
   const existingUser = await prisma.user.findFirst({
     where: { email: data.email },
@@ -368,7 +370,7 @@ const resetPassword = async (
     throw new ApiError(httpStatus.BAD_REQUEST, 'User not found!');
   }
 
-  console.log(isVarified, 'uertoken');
+  // console.log(isVarified, 'uertoken');
 
   const password = await bcrypt.hash(
     newPassword,

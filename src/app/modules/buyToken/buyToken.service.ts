@@ -44,8 +44,8 @@ const create = async (
     throw new ApiError(httpStatus.BAD_REQUEST, 'Insufficient balance');
   }
 
-  const updatedDepositWallet = Number((depositWallet - totalPrice).toFixed(5));
-  const updatedNativeWallet = Number((nativeWallet + coinAmount).toFixed(5));
+  const updatedDepositWallet = Number((depositWallet - totalPrice).toFixed(2));
+  const updatedNativeWallet = Number((nativeWallet + coinAmount).toFixed(2));
 
   // Update user wallet and create buy coin history in a transaction
   // eslint-disable-next-line no-unused-vars

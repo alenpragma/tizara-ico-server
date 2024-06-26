@@ -6,7 +6,7 @@ const distributeDailyRoyalty = async (req: Request, res: Response) => {
   console.log('start corn');
   try {
     const now = new Date();
-    console.log('start', now.toLocaleString());
+    // console.log('start', now.toLocaleString());
     // Fetch all active user stakes
     const activeStakes = await prisma.userStake.findMany({
       where: { status: 'ACTIVE' },

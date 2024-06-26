@@ -71,8 +71,8 @@ const updateOneInDB = async (
   });
 
   if (updateDepositRequest && payload.status == 'APPROVE') {
-    const newAmount = parseFloat(updateDepositRequest.amount); // Convert string to number
-
+    const newAmount = parseFloat(updateDepositRequest.amount).toFixed(2);
+    const formattedAmount = parseFloat(newAmount);
     const userWallet = await prisma.wallet.findFirst({
       where: {
         userId: updateDepositRequest.userId,
@@ -85,7 +85,7 @@ const updateOneInDB = async (
         },
         data: {
           depositWallet: {
-            increment: newAmount,
+            increment: formattedAmount,
           },
         },
       });

@@ -20,6 +20,7 @@ import { IFilterRequest } from './usersStake.interface';
 
 const create = async (data: any, user: any): Promise<any> => {
   data.userId = user.id;
+  console.log(data, 'stake data');
 
   // Fetch the staking plan and user wallet
   // find userWallet, user chosse stake Plan, LevelBonus for 6 level
@@ -145,14 +146,29 @@ const create = async (data: any, user: any): Promise<any> => {
     await Promise.all(bonusPromises);
 
     // Update user's wallet and create new stake entry
-    const walletUpdatePromise = transactionClient.wallet.update({
-      where: { userId: user.id },
-      data: {
-        stakeWallet: { increment: data.stakeAmount },
-        nativeWallet: { decrement: data.stakeAmount },
-      },
-    });
-    data.wallet = 'native wallet';
+    let walletUpdatePromise;
+
+    if (data.wallet.toLowerCase() == 'ico') {
+      walletUpdatePromise = transactionClient.wallet.update({
+        where: { userId: user.id },
+        data: {
+          stakeWallet: { increment: data.stakeAmount },
+          icoWallet: { decrement: data.stakeAmount },
+        },
+      });
+    }
+
+    if (data.wallet.toLowerCase() == 'native') {
+      walletUpdatePromise = transactionClient.wallet.update({
+        where: { userId: user.id },
+        data: {
+          stakeWallet: { increment: data.stakeAmount },
+          nativeWallet: { decrement: data.stakeAmount },
+        },
+      });
+    }
+
+    // create new stake
     const newStakePromise = transactionClient.userStake.create({
       data: { ...data, planId: undefined },
     });
@@ -164,6 +180,7 @@ const create = async (data: any, user: any): Promise<any> => {
 
     return { newStake, wallet: walletUpdate };
   });
+
   return result;
 };
 

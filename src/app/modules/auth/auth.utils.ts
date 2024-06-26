@@ -52,6 +52,8 @@ export const generateUniqueReferralCode = async (): Promise<string> => {
 //   return token;
 // };
 
+//  55 - 195
+
 export const updateReferrerWalletAndCount = async (
   transactionClient: any,
   user: any, // newly created user
@@ -103,8 +105,8 @@ export const updateReferrerWalletAndCount = async (
         console.log(countDirectReffer, 'countDirectReffer');
 
         if (countDirectReffer >= rcmAndSignUpBonus.targetedRefer) {
-          console.log('find rcm');
-
+          // console.log('find rcm');
+          // update to rcm
           await transactionClient.user.update({
             where: {
               id: updateCount.id,
@@ -113,10 +115,22 @@ export const updateReferrerWalletAndCount = async (
               isRcm: true,
             },
           });
+
+          // sitrtibute rcm bonus
           await transactionClient.wallet.update({
             where: { userId: updateCount.id },
             data: {
               icoWallet: { increment: rcmAndSignUpBonus.targetedReferBonus },
+            },
+          });
+
+          // save history
+          await transactionClient.transactionHistory.create({
+            data: {
+              amount: rcmAndSignUpBonus.targetedReferBonus,
+              bonusFrom: 'RCM reword',
+              charge: 0,
+              userId: updateCount.id,
             },
           });
         }
