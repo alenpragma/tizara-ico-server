@@ -1,5 +1,7 @@
+import httpStatus from 'http-status';
 import nodemailer from 'nodemailer';
 import config from '../../../config';
+import ApiError from '../../../errors/ApiError';
 
 export async function sendEmail(to: string, html: string) {
   const transporter = nodemailer.createTransport({
@@ -20,7 +22,6 @@ export async function sendEmail(to: string, html: string) {
       html, // html body
     });
   } catch (error) {
-    console.error('Error in sendEmail function:', error);
-    throw error; // Rethrow the error after logging it
+    throw new ApiError(httpStatus.BAD_REQUEST, 'Faield to  send Email');
   }
 }
