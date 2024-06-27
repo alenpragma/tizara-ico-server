@@ -13,14 +13,31 @@ type IUser = {
   referralCode: string;
   myReferralCode: string;
   profileImage: string | null;
-  count?: string | number | undefined;
   createdAt: Date;
   updatedAt: Date;
+
+  count?: string | number | undefined;
 };
 
 const getProfile = async (email: string): Promise<IUser | null> => {
   const result = await prisma.user.findUnique({
     where: { email },
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      phone: true,
+      referralCode: true,
+      isActive: true,
+      isRcm: true,
+      status: true,
+      role: true,
+      profileImage: true,
+      myReferralCode: true,
+      referralCount: true,
+      createdAt: true,
+      updatedAt: true,
+    },
   });
   if (!result) {
     throw new ApiError(httpStatus.NOT_FOUND, 'User Not Found');

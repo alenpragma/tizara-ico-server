@@ -31,7 +31,20 @@ const getMyTeamFromDb = catchAsync(async (req: Request, res: Response) => {
 
 const updateOneInDB = catchAsync(async (req: Request, res: Response) => {
   const { id } = req.params;
-  const result = await Services.updateDataById(id, req.body);
+  const data = req.body;
+  const file = req?.file;
+  // return;
+  // Construct the image URL
+  if (file) {
+    const baseUrl = `${req.protocol}://${req.get('host')}`;
+    const imageUrl = `${baseUrl}/uploads/${file!.filename}`;
+    console.log(imageUrl);
+
+    data.profileImage = imageUrl;
+    console.log(imageUrl);
+  }
+
+  const result = await Services.updateDataById(id, data);
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,

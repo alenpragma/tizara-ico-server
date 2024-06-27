@@ -1,6 +1,7 @@
 import cors from 'cors';
 import express, { Application, NextFunction, Request, Response } from 'express';
 import httpStatus from 'http-status';
+import path from 'path';
 import globalErrorHandler from './app/middlewares/globalErrorHandler';
 import routes from './app/routes';
 
@@ -40,6 +41,7 @@ app.use(express.urlencoded({ extended: true }));
 
 app.use('/api/v1', routes);
 app.use('/api/cron', distributeDailyRoyalty);
+app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 
 // cron.schedule('*/2 * * * *', distributeDailyRoyalty, {
 //   scheduled: true,
