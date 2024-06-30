@@ -260,9 +260,8 @@ enum DepositRequestStatus {
   REJECT
 }
 
-// npx prisma migrate dev --name changes
-
 // npx prisma generate
+// npx prisma migrate dev --name changes
 
 // npx prisma studio
 
