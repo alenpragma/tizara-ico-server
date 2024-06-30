@@ -10,6 +10,20 @@ const getWalletById = async (id: string): Promise<Wallet | null> => {
   return result;
 };
 
+const getWalleCount = async (): Promise<any> => {
+  const result = await prisma.wallet.aggregate({
+    _sum: {
+      depositWallet: true,
+      icoWallet: true,
+      nativeWallet: true,
+      stakeWallet: true,
+    },
+  });
+
+  return result._sum;
+};
+
 export const Services = {
   getWalletById,
+  getWalleCount,
 };

@@ -13,7 +13,7 @@ import { StakelevelBonusRoutes } from '../modules/stakelevelBonus/stakelevelBonu
 import { TransactionHistory } from '../modules/transaction/transaction.routes';
 import { UsersRoutes } from '../modules/users/users.routes';
 import { StakeNowRoutes } from '../modules/usersStake/usersStake.routes';
-import { RcmSettingsRoutes } from '../modules/wallet/wallet.routes';
+import { walletRoutes } from '../modules/wallet/wallet.routes';
 
 const router = express.Router();
 
@@ -48,7 +48,7 @@ const moduleRoutes = [
   },
   {
     path: '/user-wallet',
-    route: RcmSettingsRoutes,
+    route: walletRoutes,
   },
   {
     path: '/general-settings',

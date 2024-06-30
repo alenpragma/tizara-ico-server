@@ -1,27 +1,26 @@
 import httpStatus from 'http-status';
 import nodemailer from 'nodemailer';
+import config from '../../../config';
 import ApiError from '../../../errors/ApiError';
 
 export async function sendEmail(to: string, html: string) {
   const transporter = nodemailer.createTransport({
-    host: 'mail.bizeglobal.com',
+    host: 'smtp.gmail.com',
     port: 587,
     secure: false,
     auth: {
-      user: 'info@bizeglobal.com',
-      pass: '6gtmQFpL82',
+      user: config.email,
+      pass: config.appPass,
     },
   });
 
   try {
-    const info = await transporter.sendMail({
-      from: 'info@bizeglobal.com',
-      to,
-      subject: 'Reset Password Link',
-      html,
+    await transporter.sendMail({
+      from: config.email, // sender address
+      to, // list of receivers
+      subject: 'Reset Password Link', // Subject line
+      html, // html body
     });
-
-    console.log('Message sent: %s', info.messageId);
   } catch (error) {
     console.log(error);
 
