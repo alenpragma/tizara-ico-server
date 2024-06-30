@@ -37,7 +37,7 @@ const create = async (
   const { depositWallet, nativeWallet } = wallet;
 
   if (coinAmount > maxCoin || coinAmount < minCoin) {
-    throw new ApiError(httpStatus.BAD_REQUEST, 'You cannot buy this amount!');
+    throw new ApiError(httpStatus.BAD_REQUEST, "You can't buy this amount!");
   }
 
   if (totalPrice > depositWallet) {

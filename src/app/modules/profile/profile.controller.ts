@@ -33,15 +33,15 @@ const updateOneInDB = catchAsync(async (req: Request, res: Response) => {
   const { id } = req.params;
   const data = req.body;
   const file = req?.file;
+  console.log(file);
+
   // return;
   // Construct the image URL
   if (file) {
     const baseUrl = `${req.protocol}://${req.get('host')}`;
     const imageUrl = `${baseUrl}/uploads/${file!.filename}`;
-    console.log(imageUrl);
 
     data.profileImage = imageUrl;
-    console.log(imageUrl);
   }
 
   const result = await Services.updateDataById(id, data);

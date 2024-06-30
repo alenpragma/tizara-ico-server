@@ -20,7 +20,7 @@ router.get(
 router.patch(
   '/:id',
   auth(ENUM_USER_ROLE.USER, ENUM_USER_ROLE.ADMIN),
-  FileUploadHelper?.upload?.single('file'),
+  FileUploadHelper.upload.single('file'),
   (req: Request, res: Response, next: NextFunction) => {
     return ProfileController.updateOneInDB(req, res, next);
   },

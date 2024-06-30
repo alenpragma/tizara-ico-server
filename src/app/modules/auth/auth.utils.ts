@@ -89,20 +89,20 @@ export const updateReferrerWalletAndCount = async (
         where: { id: referringUser.id },
         data: { referralCount: referringUser.referralCount + 1 },
       });
-      console.log(updateCount, 'updateCount');
+      // console.log(updateCount, 'updateCount');
 
       if (
         updateCount.referralCount >= rcmAndSignUpBonus.teamSize &&
         !updateCount.isRcm
       ) {
-        console.log(updateCount, 'rem user 1');
+        // console.log(updateCount, 'rem user 1');
 
         const countDirectReffer = await transactionClient.user.count({
           where: {
             referralCode: updateCount.myReferralCode,
           },
         });
-        console.log(countDirectReffer, 'countDirectReffer');
+        // console.log(countDirectReffer, 'countDirectReffer');
 
         if (countDirectReffer >= rcmAndSignUpBonus.targetedRefer) {
           // console.log('find rcm');

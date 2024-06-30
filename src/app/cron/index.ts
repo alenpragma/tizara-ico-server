@@ -20,7 +20,7 @@ const distributeDailyRoyalty = async (req: Request, res: Response) => {
       // Check if the end date has passed
       if (now >= endDate) {
         // Update the status of the expired stake to 'INACTIVE'
-        const updateToInactive = await prisma.userStake.update({
+        await prisma.userStake.update({
           where: { id: stake.id },
           data: { status: 'INACTIVE' },
         });
@@ -37,7 +37,7 @@ const distributeDailyRoyalty = async (req: Request, res: Response) => {
             },
           },
         });
-        console.log(`Stake ${stake.id} updated to INACTIVE`, updateToInactive);
+        // console.log(`Stake ${stake.id} updated to INACTIVE`, updateToInactive);
       }
 
       await prisma.wallet.update({
@@ -49,14 +49,14 @@ const distributeDailyRoyalty = async (req: Request, res: Response) => {
         },
       });
 
-      const royHistory = await prisma.dailyBonus.create({
+      await prisma.dailyBonus.create({
         data: {
           dailyRoy: stake.dailyRoy,
           userId: stake.userId,
           userStakeId: stake.id,
         },
       });
-      console.log(royHistory, 'royHistory ');
+      // console.log(royHistory, 'royHistory ');
     }
     res.status(200).send('Daily royalty distribution completed.');
   } catch (error) {

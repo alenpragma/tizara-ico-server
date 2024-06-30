@@ -272,6 +272,7 @@ const changePassword = async (
 
 const forgetPassword = async (userEmail: { email: string }) => {
   // Validate email format
+  console.log(userEmail);
 
   // console.log(userEmail.email);
   if (!validator.isEmail(userEmail.email)) {

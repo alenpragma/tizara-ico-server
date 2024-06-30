@@ -85,7 +85,7 @@ const updateDataById = async (
     data: {
       name: payload?.name,
       phone: payload?.phone,
-      email: payload?.phone,
+      email: payload?.email,
       profileImage: payload?.profileImage,
       updatedAt: new Date(),
     },

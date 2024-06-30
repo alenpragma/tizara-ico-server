@@ -21,18 +21,18 @@ const upload = multer({
   storage: storage,
 
   fileFilter: (req, file, cb) => {
-    console.log(req.body, 'file');
+    // console.log(file, 'file');
 
     const filetypes = /png|jpg|jpeg/;
-    const mimetype = filetypes.test(file.mimetype);
+    const mimetype = filetypes.test(file?.mimetype);
     const extname = filetypes.test(
-      path.extname(file.originalname).toLowerCase()
+      path.extname(file.originalname).toLowerCase(),
     );
     if (mimetype && extname) {
       return cb(null, true);
     }
     return cb(
-      new Error('Only images with png, jpg, or jpeg format are allowed!')
+      new Error('Only images with png, jpg, or jpeg format are allowed!'),
     );
   },
 });
