@@ -13,14 +13,31 @@ type IUser = {
   referralCode: string;
   myReferralCode: string;
   profileImage: string | null;
-  count?: string | number | undefined;
   createdAt: Date;
   updatedAt: Date;
+
+  count?: string | number | undefined;
 };
 
 const getProfile = async (email: string): Promise<IUser | null> => {
   const result = await prisma.user.findUnique({
     where: { email },
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      phone: true,
+      referralCode: true,
+      isActive: true,
+      isRcm: true,
+      status: true,
+      role: true,
+      profileImage: true,
+      myReferralCode: true,
+      referralCount: true,
+      createdAt: true,
+      updatedAt: true,
+    },
   });
   if (!result) {
     throw new ApiError(httpStatus.NOT_FOUND, 'User Not Found');
@@ -35,7 +52,6 @@ const getMyTeam = async (email: string): Promise<IUser[]> => {
       email: email,
     },
   });
-  console.log(userId, 'userid');
 
   const result = await prisma.user.findMany({
     where: {
@@ -69,7 +85,7 @@ const updateDataById = async (
     data: {
       name: payload?.name,
       phone: payload?.phone,
-      email: payload?.phone,
+      email: payload?.email,
       profileImage: payload?.profileImage,
       updatedAt: new Date(),
     },

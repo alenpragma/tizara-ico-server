@@ -18,7 +18,6 @@ const getProfile = catchAsync(async (req: Request, res: Response) => {
 
 const getMyTeamFromDb = catchAsync(async (req: Request, res: Response) => {
   const user = req.user;
-  console.log(user, 'asaas');
 
   const result = await Services.getMyTeam(user?.email);
 
@@ -32,7 +31,20 @@ const getMyTeamFromDb = catchAsync(async (req: Request, res: Response) => {
 
 const updateOneInDB = catchAsync(async (req: Request, res: Response) => {
   const { id } = req.params;
-  const result = await Services.updateDataById(id, req.body);
+  const data = req.body;
+  const file = req?.file;
+  console.log(file);
+
+  // return;
+  // Construct the image URL
+  if (file) {
+    const baseUrl = `${req.protocol}://${req.get('host')}`;
+    const imageUrl = `${baseUrl}/uploads/${file!.filename}`;
+
+    data.profileImage = imageUrl;
+  }
+
+  const result = await Services.updateDataById(id, data);
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,

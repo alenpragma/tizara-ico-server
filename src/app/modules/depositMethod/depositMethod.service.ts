@@ -19,7 +19,6 @@ const getAllFromDB = async (
 ): Promise<IGenericResponse<DepositMethod[]>> => {
   const { limit, page, skip } = paginationHelpers.calculatePagination(options);
   const { searchTerm, ...filterData } = filters;
-  console.log('searchTerm', searchTerm);
 
   const andCondations = [];
 

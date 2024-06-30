@@ -19,8 +19,6 @@ const getAllFromDB = async (id: string): Promise<DailyBonus[] | null> => {
 };
 
 const getAllForAdmin = async (): Promise<DailyBonus[] | null> => {
-  console.log('adasdsdf');
-
   const result = await prisma.dailyBonus.findMany({
     include: {
       userStake: true,

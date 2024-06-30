@@ -14,8 +14,6 @@ const create = async (
   data: BuyCoinHistory,
   userId: string,
 ): Promise<BuyCoinHistory> => {
-  console.log(data, userId);
-
   // Fetch coin settings and user wallet in parallel
   const [coinSettings, wallet] = await Promise.all([
     prisma.coinSetting.findFirst(),
@@ -39,15 +37,15 @@ const create = async (
   const { depositWallet, nativeWallet } = wallet;
 
   if (coinAmount > maxCoin || coinAmount < minCoin) {
-    throw new ApiError(httpStatus.BAD_REQUEST, 'You cannot buy this amount!');
+    throw new ApiError(httpStatus.BAD_REQUEST, "You can't buy this amount!");
   }
 
   if (totalPrice > depositWallet) {
     throw new ApiError(httpStatus.BAD_REQUEST, 'Insufficient balance');
   }
 
-  const updatedDepositWallet = Number((depositWallet - totalPrice).toFixed(5));
-  const updatedNativeWallet = Number((nativeWallet + coinAmount).toFixed(5));
+  const updatedDepositWallet = Number((depositWallet - totalPrice).toFixed(2));
+  const updatedNativeWallet = Number((nativeWallet + coinAmount).toFixed(2));
 
   // Update user wallet and create buy coin history in a transaction
   // eslint-disable-next-line no-unused-vars
@@ -90,8 +88,6 @@ const getAllFromDBForAdmin = async (
   filters: IBuyTokenFilterRequest,
   options: IPaginationOptions,
 ): Promise<IGenericResponse<BuyCoinHistory[]>> => {
-  console.log(filters, options);
-
   // paginations
   const { page, limit, skip } = paginationHelpers.calculatePagination(options);
   // search data

@@ -4,13 +4,11 @@ import ApiError from '../../../errors/ApiError';
 import prisma from '../../../shared/prisma';
 
 const create = async (data: RcmSetting): Promise<RcmSetting> => {
-  console.log(data);
   const rcmData = await prisma.rcmSetting.findFirst();
   if (rcmData) {
     throw new ApiError(httpStatus.BAD_REQUEST, 'rcm data already exist');
   }
 
-  console.log(data, 'rrr');
   const result = await prisma.rcmSetting.create({
     data,
   });

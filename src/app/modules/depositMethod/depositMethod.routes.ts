@@ -14,7 +14,7 @@ router.get(
 
 router.post(
   '/',
-  auth(ENUM_USER_ROLE.ADMIN),
+  // auth(ENUM_USER_ROLE.ADMIN),
   validateRequest(DepositMethodValidation.createDepositMethodZodSchema),
   Controller.createToDb,
 );

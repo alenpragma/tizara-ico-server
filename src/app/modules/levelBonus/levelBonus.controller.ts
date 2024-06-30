@@ -7,7 +7,7 @@ import { Services } from './levelBonus.service';
 
 const getAllFromDB = catchAsync(async (req: Request, res: Response) => {
   const user = req.user;
-  console.log(user);
+  // console.log(user);
 
   const filters = pick(req.query, ['searchTerm', 'amount', 'bonusFrom']);
   const options = pick(req.query, ['limit', 'page', 'sortBy', 'sortOrder']);

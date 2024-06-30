@@ -16,7 +16,7 @@ const createToDb = catchAsync(async (req: Request, res: Response) => {
 });
 
 const getAllFromDB = catchAsync(async (req: Request, res: Response) => {
-  const user = req.user;
+  // const user = req.user;
   const result = await Services.getAllFromDB();
   sendResponse(res, {
     statusCode: httpStatus.OK,
@@ -27,8 +27,6 @@ const getAllFromDB = catchAsync(async (req: Request, res: Response) => {
 });
 
 const updateOneInDB = catchAsync(async (req: Request, res: Response) => {
-  console.log(req.body);
-
   const { id } = req.params;
   const result = await Services.updateById(id, req.body);
   sendResponse(res, {

@@ -52,6 +52,8 @@ export const generateUniqueReferralCode = async (): Promise<string> => {
 //   return token;
 // };
 
+//  55 - 195
+
 export const updateReferrerWalletAndCount = async (
   transactionClient: any,
   user: any, // newly created user
@@ -64,6 +66,7 @@ export const updateReferrerWalletAndCount = async (
   // userReffer from reffer code is give user
 
   // 1. find all avobe the user using myReferralCode in my reffercode
+  const rcmAndSignUpBonus = await transactionClient.rcmSetting.findFirst();
 
   const referringUsers: any[] = [];
   let currentReferralCodeS = userReffer.myReferralCode;
@@ -82,10 +85,56 @@ export const updateReferrerWalletAndCount = async (
     });
 
     if (referringUser) {
-      await transactionClient.user.update({
+      const updateCount = await transactionClient.user.update({
         where: { id: referringUser.id },
         data: { referralCount: referringUser.referralCount + 1 },
       });
+      // console.log(updateCount, 'updateCount');
+
+      if (
+        updateCount.referralCount >= rcmAndSignUpBonus.teamSize &&
+        !updateCount.isRcm
+      ) {
+        // console.log(updateCount, 'rem user 1');
+
+        const countDirectReffer = await transactionClient.user.count({
+          where: {
+            referralCode: updateCount.myReferralCode,
+          },
+        });
+        // console.log(countDirectReffer, 'countDirectReffer');
+
+        if (countDirectReffer >= rcmAndSignUpBonus.targetedRefer) {
+          // console.log('find rcm');
+          // update to rcm
+          await transactionClient.user.update({
+            where: {
+              id: updateCount.id,
+            },
+            data: {
+              isRcm: true,
+            },
+          });
+
+          // sitrtibute rcm bonus
+          await transactionClient.wallet.update({
+            where: { userId: updateCount.id },
+            data: {
+              icoWallet: { increment: rcmAndSignUpBonus.targetedReferBonus },
+            },
+          });
+
+          // save history
+          await transactionClient.transactionHistory.create({
+            data: {
+              amount: rcmAndSignUpBonus.targetedReferBonus,
+              bonusFrom: 'RCM reword',
+              charge: 0,
+              userId: updateCount.id,
+            },
+          });
+        }
+      }
 
       referringUsers.push(referringUser);
       currentReferralCodeS = referringUser.referralCode;
@@ -105,6 +154,8 @@ export const updateReferrerWalletAndCount = async (
       select: {
         id: true,
         email: true,
+        myReferralCode: true,
+        referralCode: true,
       },
     });
 
@@ -116,12 +167,10 @@ export const updateReferrerWalletAndCount = async (
     }
   }
 
-  const userLevelBonus = await transactionClient.rcmSetting.findFirst();
-
   const bonusLevels = [
-    userLevelBonus?.levelOne || 0,
-    userLevelBonus?.levelTwo || 0,
-    userLevelBonus?.levelThree || 0,
+    rcmAndSignUpBonus?.levelOne || 0,
+    rcmAndSignUpBonus?.levelTwo || 0,
+    rcmAndSignUpBonus?.levelThree || 0,
   ];
 
   const bonusPromises = referredUsers.map((referredUser, index) => {

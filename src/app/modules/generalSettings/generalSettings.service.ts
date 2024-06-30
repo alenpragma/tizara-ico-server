@@ -4,7 +4,6 @@ import ApiError from '../../../errors/ApiError';
 import prisma from '../../../shared/prisma';
 
 const create = async (data: CoinSetting): Promise<CoinSetting> => {
-  console.log(data);
   const coinSetting = await prisma.coinSetting.findFirst();
   if (coinSetting) {
     throw new ApiError(httpStatus.BAD_REQUEST, 'Already exist');
@@ -26,8 +25,6 @@ const updateById = async (
   id: string,
   payload: Partial<CoinSetting>,
 ): Promise<CoinSetting> => {
-  console.log(payload);
-
   const result = await prisma.coinSetting.update({
     where: {
       id,
