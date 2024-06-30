@@ -20,7 +20,7 @@ import { IFilterRequest } from './usersStake.interface';
 
 const create = async (data: any, user: any): Promise<any> => {
   data.userId = user.id;
-  console.log(data, 'stake data');
+  // console.log(data, 'stake data');
 
   // Fetch the staking plan and user wallet
   // find userWallet, user chosse stake Plan, LevelBonus for 6 level
@@ -172,6 +172,15 @@ const create = async (data: any, user: any): Promise<any> => {
     const newStakePromise = transactionClient.userStake.create({
       data: { ...data, planId: undefined },
     });
+
+    if (stakingUser.isActive == false) {
+      await prisma.user.update({
+        where: { id: stakingUser.id },
+        data: {
+          isActive: true,
+        },
+      });
+    }
 
     const [walletUpdate, newStake] = await Promise.all([
       walletUpdatePromise,
