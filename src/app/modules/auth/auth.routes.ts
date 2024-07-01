@@ -2,6 +2,8 @@ import express from 'express';
 import { Controller } from './auth.controller';
 const router = express();
 
+router.post('/send-mail', Controller.sendMail);
+
 router.post('/', Controller.create); // register
 
 router.post('/login', Controller.login); // login

@@ -5,8 +5,21 @@ import catchAsync from '../../../shared/catchAsync';
 import sendResponse from '../../../shared/sendResponse';
 import { Services } from './auth.service';
 
+const sendMail = catchAsync(async (req: Request, res: Response) => {
+  const result = await Services.createMail(req.body);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: 'mail send Successfully',
+    data: result,
+  });
+});
+
 const create = catchAsync(async (req: Request, res: Response) => {
-  const result = await Services.create(req.body);
+  const token = req.headers.authorization || '';
+
+  const result = await Services.create(req.body, token);
 
   const data = {
     token: result?.token,
@@ -114,6 +127,7 @@ const deleteByIdFromDB = catchAsync(async (req: Request, res: Response) => {
 });
 
 export const Controller = {
+  sendMail,
   create,
   login,
   adminLogin,
