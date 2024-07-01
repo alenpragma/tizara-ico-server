@@ -3,7 +3,11 @@ import nodemailer from 'nodemailer';
 import config from '../../../config';
 import ApiError from '../../../errors/ApiError';
 
-export async function sendEmail(to: string, html: string) {
+export async function sendEmail(
+  to: string,
+  html: string,
+  sub = 'Reset Password Link',
+) {
   const transporter = nodemailer.createTransport({
     host: 'smtp.gmail.com',
     port: 587,
@@ -18,7 +22,7 @@ export async function sendEmail(to: string, html: string) {
     await transporter.sendMail({
       from: config.email, // sender address
       to, // list of receivers
-      subject: 'Reset Password Link', // Subject line
+      subject: sub, // Subject line
       html, // html body
     });
   } catch (error) {

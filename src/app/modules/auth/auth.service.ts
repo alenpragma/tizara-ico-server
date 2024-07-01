@@ -22,16 +22,83 @@ type RT = {
   // user: User;
   token: string;
 };
+const createMail = async (data: User): Promise<any> => {
+  console.log(data);
+  // Validate email format
+  let userReffer = null;
+  if (data?.referralCode) {
+    userReffer = await prisma.user.findUnique({
+      where: { myReferralCode: data.referralCode },
+    });
+  }
+
+  if (data.referralCode && !userReffer) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'Invalid Refer Code');
+  }
+  if (!validator.isEmail(data.email)) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'Invalid email format');
+  }
+  const existingUser = await prisma.user.findFirst({
+    where: { email: data.email },
+  });
+  console.log(existingUser);
+
+  if (existingUser) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'Email already taken');
+  }
+
+  const jwtPayload = {
+    email: data.email,
+    password: data.password,
+    phone: data.phone,
+    name: data.name,
+    referralCode: data?.referralCode,
+  };
+
+  const passResetToken = await jwtHelpers.createResetToken(
+    jwtPayload,
+    config.secret as string,
+    '20m',
+  );
+  const resetLink: string = `http://official.tizaracoin.com/auth/verify?token=${passResetToken}`;
+  await sendEmail(
+    data.email,
+    `
+       <div>
+          <p>Hi, ${data.name}</p>
+         <p>Welcome to Tizara Ecosystem!</p>
+         <p>Please verify your email by clicking on the link: <a href="${resetLink}">Click Here</a> </p>
+       </div> 
+     `,
+    'Welcome to Tizara Coin',
+  );
+  return {
+    message: 'Check your email!',
+  };
+};
 
 //  25 -140
 
-const create = async (data: User): Promise<RT> => {
+const create = async (data: User, token: any): Promise<RT> => {
+  // console.log(token, 'asfsfsad');
+  const isVarified = await jwtHelpers.verifyToken(
+    token,
+    config.secret as Secret,
+  );
+  // console.log(isVarified, 'isVarified');
+
+  data.email = isVarified?.email;
+  data.name = isVarified?.name;
+  data.phone = isVarified?.phone;
+  data.password = isVarified?.password;
+  data.referralCode = isVarified?.referralCode;
+
   const existingUser = await prisma.user.findFirst({
     where: { email: data.email },
   });
 
   if (existingUser) {
-    throw new ApiError(httpStatus.BAD_REQUEST, 'Email already taken');
+    throw new ApiError(httpStatus.BAD_REQUEST, 'Already have an account');
   }
 
   let userReffer = null;
@@ -390,6 +457,7 @@ const resetPassword = async (
 };
 
 export const Services = {
+  createMail,
   create,
   userLogin,
   AdminUserLogin,

@@ -14,6 +14,18 @@ const create = async (
 ): Promise<DepositRequest> => {
   data.userId = user.id;
 
+  const depositMethod = await prisma.depositMethod.findUnique({
+    where: {
+      id: data.depositMethodId,
+    },
+  });
+
+  if (Number(data?.amount) > Number(depositMethod?.maximum)) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'Amount is too high');
+  }
+  if (Number(data?.amount) < Number(depositMethod?.minimum)) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'Amount is too Low');
+  }
   const result = await prisma.depositRequest.create({
     data: data,
   });
