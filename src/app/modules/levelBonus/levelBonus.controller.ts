@@ -21,6 +21,8 @@ const getAllFromDB = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+// api/v1/stack-bonus-history/admin
+//  acess > admin
 const getAllFromDBForAdmin = catchAsync(async (req: Request, res: Response) => {
   const filters = pick(req.query, ['searchTerm', 'level', 'email']);
   const options = pick(req.query, ['limit', 'page', 'sortBy', 'sortOrder']);
