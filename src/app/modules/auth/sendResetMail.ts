@@ -9,9 +9,9 @@ export async function sendEmail(
   sub = 'Reset Password Link',
 ) {
   const transporter = nodemailer.createTransport({
-    host: 'smtp.gmail.com',
-    port: 587,
-    secure: false,
+    host: 'mail.tizara.co',
+    port: 465,
+    secure: true,
     auth: {
       user: config.email,
       pass: config.appPass,
@@ -31,3 +31,9 @@ export async function sendEmail(
     throw new ApiError(httpStatus.BAD_REQUEST, 'Faield to  send Email');
   }
 }
+// MAIL_MAILER=smtp
+// MAIL_HOST=mail.tizara.co
+// MAIL_PORT=465
+// MAIL_USERNAME=info@tizara.co
+// MAIL_PASSWORD=xfkTHlTjWT(j
+// MAIL_ENCRYPTION=ssl

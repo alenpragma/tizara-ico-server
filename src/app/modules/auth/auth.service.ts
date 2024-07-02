@@ -92,6 +92,7 @@ const create = async (data: User, token: any): Promise<RT> => {
   data.phone = isVarified?.phone;
   data.password = isVarified?.password;
   data.referralCode = isVarified?.referralCode;
+  data.isVerified = true;
 
   const existingUser = await prisma.user.findFirst({
     where: { email: data.email },
