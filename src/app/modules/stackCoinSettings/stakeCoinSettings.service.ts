@@ -19,6 +19,7 @@ const getAllFromDB = async (
   filters: IFilterRequest,
   options: IPaginationOptions,
 ): Promise<StakeCoinPlan[]> => {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars, no-unused-vars
   const { searchTerm, ...filterData } = filters;
 
   const andCondations = [];

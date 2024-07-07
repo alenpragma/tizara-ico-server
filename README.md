@@ -1,3 +1,14 @@
-{"orgId":"team_YHSpUL7JJdgF2hoCm0WgCeZ3","projectId":"prj_pgbtL1Sb4MFLhdExMEGv5QVGhYFb"}
+<!--  bacend update -->
 
-<!-- https://tizara-backend.vercel.app -->
+git pull origin main
+
+tsc
+vercel
+vercel --prod
+
+<!-- front end  -->
+
+git pull origin main
+
+vercel
+vercel --prod
