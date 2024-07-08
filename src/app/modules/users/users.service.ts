@@ -69,7 +69,7 @@ const getAllFromDB = async (
   };
 };
 
-const updateRoomById = async (
+const updateDataById = async (
   id: string,
   payload: Partial<User>,
 ): Promise<User> => {
@@ -84,5 +84,5 @@ const updateRoomById = async (
 
 export const Services = {
   getAllFromDB,
-  updateRoomById,
+  updateDataById,
 };

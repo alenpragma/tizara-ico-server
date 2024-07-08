@@ -10,8 +10,8 @@ export async function sendEmail(
 ) {
   const transporter = nodemailer.createTransport({
     host: 'mail.tizara.co',
-    port: 465,
-    secure: true,
+    port: 587,
+    secure: false,
     auth: {
       user: config.email,
       pass: config.appPass,
@@ -28,12 +28,11 @@ export async function sendEmail(
   } catch (error) {
     console.log(error);
 
-    throw new ApiError(httpStatus.BAD_REQUEST, 'Faield to  send Email');
+    throw new ApiError(httpStatus.BAD_REQUEST, 'Failed to  send Email');
   }
 }
 // MAIL_MAILER=smtp
 // MAIL_HOST=mail.tizara.co
 // MAIL_PORT=465
 // MAIL_USERNAME=info@tizara.co
-// MAIL_PASSWORD=xfkTHlTjWT(j
 // MAIL_ENCRYPTION=ssl

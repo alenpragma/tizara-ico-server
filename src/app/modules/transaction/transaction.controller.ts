@@ -6,7 +6,7 @@ import sendResponse from '../../../shared/sendResponse';
 import { Services } from './transaction.service';
 
 const createToDb = catchAsync(async (req: Request, res: Response) => {
-  const result = await Services.createRooms(req.body);
+  const result = await Services.createData(req.body);
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
@@ -42,11 +42,11 @@ const getAllFromDBForAdmin = catchAsync(async (req: Request, res: Response) => {
 
 const updateOneInDB = catchAsync(async (req: Request, res: Response) => {
   const { id } = req.params;
-  const result = await Services.updateRoomById(id, req.body);
+  const result = await Services.updateDataById(id, req.body);
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
-    message: 'Rcm Settings update successfully',
+    message: 'successfully updated',
     data: result,
   });
 });
