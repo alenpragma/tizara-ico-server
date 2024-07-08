@@ -4,7 +4,7 @@ import { IGenericResponse } from '../../../interfaces/common';
 import { IPaginationOptions } from '../../../interfaces/pagination';
 import prisma from '../../../shared/prisma';
 
-const createRooms = async (data: RcmSetting): Promise<RcmSetting> => {
+const createData = async (data: RcmSetting): Promise<RcmSetting> => {
   const result = await prisma.rcmSetting.create({
     data,
   });
@@ -97,7 +97,7 @@ const getAllFromDBForAdmin = async (
 };
 
 // return result;
-const updateRoomById = async (
+const updateDataById = async (
   id: string,
   payload: Partial<RcmSetting>,
 ): Promise<RcmSetting> => {
@@ -111,8 +111,8 @@ const updateRoomById = async (
 };
 
 export const Services = {
-  createRooms,
+  createData,
   getAllFromDB,
   getAllFromDBForAdmin,
-  updateRoomById,
+  updateDataById,
 };

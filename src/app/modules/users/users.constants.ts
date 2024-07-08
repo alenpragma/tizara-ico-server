@@ -1,8 +1,14 @@
-export const userFilterAbleFields: string[] = [
+export const UserFilterAbleFields: string[] = [
   'searchTerm',
-  'paymentMethod',
-  'network',
-  'status',
+  'phone',
+  'isActive',
+  'isRcm',
 ];
 
-export const userSearchableFields: string[] = ['paymentMethod', 'status'];
+export const userSearchableFields: string[] = [
+  'email',
+  'name',
+  'referralCode',
+  'myReferralCode',
+  'phone',
+];
