@@ -8,6 +8,24 @@ const router = express();
 
 router.get('/', auth(ENUM_USER_ROLE.ADMIN), Controller.getAllFromDB);
 
+router.get(
+  '/active-users',
+  auth(ENUM_USER_ROLE.ADMIN),
+  Controller.getAllActivesUsersFromDB,
+);
+
+router.get(
+  '/Inactive-users',
+  auth(ENUM_USER_ROLE.ADMIN),
+  Controller.getAllInAtivesUsersFromDB,
+);
+
+router.get(
+  '/rcm-users',
+  auth(ENUM_USER_ROLE.ADMIN),
+  Controller.getAllRcmUsersFromDB,
+);
+
 router.patch(
   '/:id',
   validateRequest(DepositMethodValidation.createDepositMethodZodSchema),
