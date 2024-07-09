@@ -39,7 +39,7 @@ const getAllInAtivesUsersFromDB = catchAsync(
     const filters = pick(req.query, UserFilterAbleFields);
     const options = pick(req.query, ['limit', 'page', 'sortOrder', 'sortBy']);
 
-    const result = await Services.getAllActiveUsersFromDB(filters, options);
+    const result = await Services.getAllInActiveUsersFromDB(filters, options);
     sendResponse(res, {
       statusCode: httpStatus.OK,
       success: true,
@@ -53,7 +53,7 @@ const getAllRcmUsersFromDB = catchAsync(async (req: Request, res: Response) => {
   const filters = pick(req.query, UserFilterAbleFields);
   const options = pick(req.query, ['limit', 'page', 'sortOrder', 'sortBy']);
 
-  const result = await Services.getAllActiveUsersFromDB(filters, options);
+  const result = await Services.getAllRCMUsersFromDB(filters, options);
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
