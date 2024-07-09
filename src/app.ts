@@ -23,11 +23,7 @@ app.use(
 
       'https://tizara-admin.vercel.app',
       'https://tizara-user.vercel.app',
-
-      'https://tizara-ico-user.vercel.app',
-      'https://tizara-ico-admin.vercel.app',
-
-      'https://tizara.vercel.app',
+ 
     ],
     credentials: true,
   }),
