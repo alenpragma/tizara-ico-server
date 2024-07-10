@@ -58,7 +58,7 @@ const createMail = async (data: User): Promise<any> => {
   const passResetToken = await jwtHelpers.createResetToken(
     jwtPayload,
     config.secret as string,
-    '20m',
+    '6m',
   );
   const resetLink: string = `http://official.tizaracoin.com/auth/verify?token=${passResetToken}`;
   await sendEmail(
@@ -72,6 +72,21 @@ const createMail = async (data: User): Promise<any> => {
      `,
     'Welcome to Tizara Coin',
   );
+
+  const isExist = await prisma.isVerifideEmail.findFirst({
+    where: {
+      email: data.email,
+    },
+  });
+
+  if (!isExist) {
+    await prisma.isVerifideEmail.create({
+      data: {
+        email: data.email,
+      },
+    });
+  }
+
   return {
     message: 'Check your email!',
   };
@@ -80,7 +95,6 @@ const createMail = async (data: User): Promise<any> => {
 //  25 -140
 
 const create = async (data: User, token: any): Promise<RT> => {
-  // console.log(token, 'asfsfsad');
   const isVarified = await jwtHelpers.verifyToken(
     token,
     config.secret as Secret,
@@ -98,6 +112,24 @@ const create = async (data: User, token: any): Promise<RT> => {
     where: { email: data.email },
   });
 
+  const isVerifideEmailUser = await prisma.isVerifideEmail.findFirst({
+    where: {
+      email: data.email,
+    },
+  });
+
+  if (!isVerifideEmailUser) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'Email is not valid');
+  }
+
+  if (data.role == 'ADMIN') {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'Role is not valid');
+  }
+
+  if (isVerifideEmailUser.status) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'Email already use');
+  }
+
   if (existingUser) {
     throw new ApiError(httpStatus.BAD_REQUEST, 'Already have an account');
   }
@@ -107,6 +139,10 @@ const create = async (data: User, token: any): Promise<RT> => {
     userReffer = await prisma.user.findUnique({
       where: { myReferralCode: data.referralCode },
     });
+  }
+
+  if (userReffer?.status == false) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'Reffer user is not valid');
   }
 
   if (data.referralCode && !userReffer) {
@@ -163,6 +199,7 @@ const create = async (data: User, token: any): Promise<RT> => {
       if (userReffer) {
         await updateReferrerWalletAndCount(transactionClient, user, userReffer);
       }
+      // Update the status to true
 
       // Record sign up bonus history
       await transactionClient.transactionHistory.create({
@@ -184,6 +221,16 @@ const create = async (data: User, token: any): Promise<RT> => {
       const token = createToken(payloadData, config.secret as string, '365d');
       return { token };
     });
+
+    await prisma.isVerifideEmail.update({
+      where: {
+        id: isVerifideEmailUser?.id,
+      },
+      data: {
+        status: true,
+      },
+    });
+
     return token;
   } catch (error) {
     console.error('Transaction failed:', error);

@@ -240,6 +240,18 @@ model DailyBonus {
   @@map("dailyBonus")
 }
 
+model IsVerifideEmail {
+  id String @id @default(uuid())
+
+  email  String
+  status Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  @@map("IsVerifideEmail")
+}
+
 enum RoleType {
   USER
   ADMIN
