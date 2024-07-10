@@ -5,8 +5,19 @@ import catchAsync from '../../../shared/catchAsync';
 import sendResponse from '../../../shared/sendResponse';
 import { Services } from './auth.service';
 
+const registerRequest = catchAsync(async (req: Request, res: Response) => {
+  const result = await Services.registerUser(req.body);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: 'registration Success. Please Verify youe mail!',
+    data: result,
+  });
+});
+
 const sendMail = catchAsync(async (req: Request, res: Response) => {
-  const result = await Services.createMail(req.body);
+  const result = await Services.registerUser(req.body);
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
@@ -16,10 +27,12 @@ const sendMail = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
-const create = catchAsync(async (req: Request, res: Response) => {
-  const token = req.headers.authorization || '';
+const tokenVerify = catchAsync(async (req: Request, res: Response) => {
+  // const token = req.headers.authorization || '';
 
-  const result = await Services.create(req.body, token);
+  const user = req.user;
+
+  const result = await Services.verifyToken(req.body, user);
 
   const data = {
     token: result?.token,
@@ -27,7 +40,7 @@ const create = catchAsync(async (req: Request, res: Response) => {
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
-    message: 'User Register Successfully',
+    message: 'User Verified Successfully',
     data: data,
   });
 });
@@ -127,8 +140,10 @@ const deleteByIdFromDB = catchAsync(async (req: Request, res: Response) => {
 });
 
 export const Controller = {
+  registerRequest,
   sendMail,
-  create,
+  tokenVerify,
+
   login,
   adminLogin,
   changePassword,
