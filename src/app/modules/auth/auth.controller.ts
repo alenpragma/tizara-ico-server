@@ -16,13 +16,14 @@ const registerRequest = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
-const sendMail = catchAsync(async (req: Request, res: Response) => {
-  const result = await Services.registerUser(req.body);
+const sendOtp = catchAsync(async (req: Request, res: Response) => {
+  const user = req.user;
+  const result = await Services.resendOtp(user);
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
-    message: 'mail send Successfully',
+    message: 'Successfully send OTP',
     data: result,
   });
 });
@@ -47,6 +48,7 @@ const tokenVerify = catchAsync(async (req: Request, res: Response) => {
 
 const login = catchAsync(async (req: Request, res: Response) => {
   const result = await Services.userLogin(req.body);
+  console.log(result);
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
@@ -141,8 +143,8 @@ const deleteByIdFromDB = catchAsync(async (req: Request, res: Response) => {
 
 export const Controller = {
   registerRequest,
-  sendMail,
   tokenVerify,
+  sendOtp,
 
   login,
   adminLogin,

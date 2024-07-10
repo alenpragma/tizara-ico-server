@@ -36,17 +36,12 @@ const registerUser = async (data: User): Promise<any> => {
   const existingUser = await prisma.user.findFirst({
     where: { email: data?.email },
   });
-
   if (existingUser) {
-    throw new ApiError(httpStatus.BAD_REQUEST, 'Email already taken');
+    throw new ApiError(httpStatus.BAD_REQUEST, 'Already have an account');
   }
 
   if (data.role == 'ADMIN') {
     throw new ApiError(httpStatus.BAD_REQUEST, 'Role is not valid');
-  }
-
-  if (existingUser) {
-    throw new ApiError(httpStatus.BAD_REQUEST, 'Already have an account');
   }
 
   let userReffer = null;
@@ -60,11 +55,11 @@ const registerUser = async (data: User): Promise<any> => {
     throw new ApiError(httpStatus.BAD_REQUEST, 'Reffer user is not valid');
   }
 
-  if (!userReffer) {
-    throw new ApiError(httpStatus.BAD_REQUEST, 'Reffer user not found');
+  if (userReffer?.isVerified == false) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'Reffer user is not Verified');
   }
 
-  if (data.referralCode != userReffer.myReferralCode) {
+  if (data.referralCode && !userReffer) {
     throw new ApiError(httpStatus.BAD_REQUEST, 'Invalid Refer Code');
   }
 
@@ -102,6 +97,7 @@ const registerUser = async (data: User): Promise<any> => {
         id: user.id,
         email: user.email,
         role: user.role,
+        isVerified: user.isVerified,
       };
 
       const token = createToken(payloadData, config.secret as string, '1d');
@@ -132,66 +128,33 @@ const registerUser = async (data: User): Promise<any> => {
 
 // register complete
 
-const createMail = async (data: User): Promise<any> => {
-  // console.log(data);
-
-  // Validate email format
-  let userReffer = null;
-  if (data?.referralCode) {
-    userReffer = await prisma.user.findUnique({
-      where: { myReferralCode: data.referralCode },
-    });
+const resendOtp = async (user: JwtPayload | any): Promise<any> => {
+  if (!user) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'Requred data not found');
   }
 
-  if (data.referralCode && !userReffer) {
-    throw new ApiError(httpStatus.BAD_REQUEST, 'Invalid Refer Code');
-  }
-  if (!validator.isEmail(data.email)) {
-    throw new ApiError(httpStatus.BAD_REQUEST, 'Invalid email format');
-  }
-  const existingUser = await prisma.user.findFirst({
-    where: { email: data?.email },
+  const existingUser = await prisma.user.findUnique({
+    where: { email: user?.email },
   });
-
-  if (existingUser) {
-    throw new ApiError(httpStatus.BAD_REQUEST, 'Email already taken');
+  if (!existingUser) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'Somthing wrong');
   }
-  const token = await generateUniqueReferralCode();
 
-  const jwtPayload = {
-    email: data.email,
-    password: data.password,
-    phone: data.phone,
-    name: data.name,
-    referralCode: data?.referralCode,
-    token: token,
-  };
+  const verifyCode = await generateUniqueNumber();
 
-  const passResetToken = await jwtHelpers.createResetToken(
-    jwtPayload,
-    config.secret as string,
-    '10m',
+  await sendTokenEmail(
+    existingUser.email,
+    verifyCode,
+    `<div>
+      <p>Hi, ${existingUser.name}</p>
+      <p>Welcome to Tizara Ecosystem!</p>
+      <p>Your verification code: ${verifyCode}</p>
+    </div>`,
   );
-
-  const resetLink: string = `https://official.tizaracoin.com/auth/verify?token=${passResetToken}`;
-  await sendResetPassMail(
-    data.email,
-    `
-       <div>
-          <p>Hi, ${data.name}</p>
-         <p>Welcome to Tizara Ecosystem!</p>
-         <p>Please verify your email by clicking on the link: <a href="${resetLink}">Click Here</a> </p>
-       </div> 
-     `,
-    'Welcome to Tizara Coin',
-  );
-
   return {
     message: 'Check your email!',
   };
 };
-
-//  25 -140
 
 //  verify token and distribute bonus
 const verifyToken = async (data: { token: number }, user: any): Promise<RT> => {
@@ -211,26 +174,26 @@ const verifyToken = async (data: { token: number }, user: any): Promise<RT> => {
   });
 
   if (!findTokenAndEmail) {
-    throw new ApiError(httpStatus.BAD_REQUEST, 'OTP not found');
+    throw new ApiError(httpStatus.BAD_REQUEST, 'token not found');
   }
 
   const tokenAgeInMinutes =
     (Date.now() - new Date(findTokenAndEmail.createdAt).getTime()) / 1000 / 60;
 
   if (tokenAgeInMinutes > 3) {
-    throw new ApiError(httpStatus.BAD_REQUEST, 'OTP has expired');
+    throw new ApiError(httpStatus.BAD_REQUEST, 'Token has expired');
   }
 
   if (findTokenAndEmail?.status == true) {
-    throw new ApiError(httpStatus.BAD_REQUEST, ' OTP Already use');
+    throw new ApiError(httpStatus.BAD_REQUEST, ' Token Already use');
   }
 
   if (findTokenAndEmail?.email != user.email) {
-    throw new ApiError(httpStatus.BAD_REQUEST, 'Email or OTP is not valid');
+    throw new ApiError(httpStatus.BAD_REQUEST, 'Email or token is not valid');
   }
 
   if (Number(data?.token) != Number(findTokenAndEmail?.token)) {
-    throw new ApiError(httpStatus.BAD_REQUEST, 'OTP is not valid');
+    throw new ApiError(httpStatus.BAD_REQUEST, 'Token is not valid');
   }
 
   let userReffer = null;
@@ -270,6 +233,15 @@ const verifyToken = async (data: { token: number }, user: any): Promise<RT> => {
         },
       });
 
+      await transactionClient.isVerifideEmail.update({
+        where: {
+          id: findTokenAndEmail.id,
+        },
+        data: {
+          status: true,
+        },
+      });
+
       await transactionClient.wallet.update({
         where: {
           userId: user.id,
@@ -302,6 +274,7 @@ const verifyToken = async (data: { token: number }, user: any): Promise<RT> => {
         id: user.id,
         email: user.email,
         role: user.role,
+        isVerified: user.isVerified,
       };
 
       const token = createToken(payloadData, config.secret as string, '1d');
@@ -362,6 +335,7 @@ const userLogin = async (data: ILoginUser) => {
       id: findUser.id,
       email: findUser.email,
       role: findUser.role,
+      isVerified: findUser.isVerified,
     };
 
     const token = createToken(
@@ -466,7 +440,7 @@ const changePassword = async (
 
 const forgetPassword = async (userEmail: { email: string }) => {
   // Validate email format
-  // console.log(userEmail);
+  console.log(userEmail);
 
   // console.log(userEmail.email);
   if (!validator.isEmail(userEmail.email)) {
@@ -571,7 +545,7 @@ const resetPassword = async (
     newPassword,
     Number(config.bycrypt_salt_rounds),
   );
-  // console.log(password);
+  console.log(password);
 
   await prisma.user.update({
     where: {
@@ -586,8 +560,8 @@ const resetPassword = async (
 export const Services = {
   registerUser,
   verifyToken,
+  resendOtp,
 
-  createMail,
   userLogin,
   AdminUserLogin,
   changePassword,
