@@ -20,7 +20,7 @@ const auth =
       try {
         verifyUser = jwtHelpers.verifyToken(token, config.secret as Secret);
       } catch (error) {
-        throw new ApiError(httpStatus.FORBIDDEN, 'Invalid Token');
+        throw new ApiError(httpStatus.FORBIDDEN, 'Invalid user');
       }
       req.user = verifyUser; // role, userId
 
