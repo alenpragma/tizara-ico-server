@@ -16,7 +16,7 @@ import {
   generateUniqueCode,
   updateReferrerWalletAndCount,
 } from './auth.utils';
-import { sendEmail } from './sendResetMail';
+import { sendEmail, sendEmailResetMail } from './sendResetMail';
 
 type RT = {
   // user: User;
@@ -64,6 +64,7 @@ const createMail = async (data: User): Promise<any> => {
   const resetLink: string = `https://official.tizaracoin.com/auth/verify?token=${passResetToken}`;
   await sendEmail(
     data.email,
+    token,
     `
        <div>
           <p>Hi, ${data.name}</p>
@@ -411,7 +412,7 @@ const forgetPassword = async (userEmail: { email: string }) => {
     '3m',
   );
   const resetLink: string = `${config.resetlink}?token=${passResetToken}`;
-  await sendEmail(
+  await sendEmailResetMail(
     userEmail.email,
     `
         <div>
