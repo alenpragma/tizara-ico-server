@@ -24,6 +24,9 @@ type RT = {
 };
 const createMail = async (data: User): Promise<any> => {
   console.log(data);
+
+  throw new ApiError(httpStatus.BAD_REQUEST, 'This page is under maintenance');
+
   // Validate email format
   let userReffer = null;
   if (data?.referralCode) {
@@ -84,6 +87,12 @@ const createMail = async (data: User): Promise<any> => {
 
 const create = async (data: User, token: any): Promise<RT> => {
   console.log(token);
+  if (token) {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      'This page is under maintenance',
+    );
+  }
 
   const isVarified = await jwtHelpers.verifyToken(
     token,
