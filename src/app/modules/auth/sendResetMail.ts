@@ -2,8 +2,52 @@ import httpStatus from 'http-status';
 import nodemailer from 'nodemailer';
 import config from '../../../config';
 import ApiError from '../../../errors/ApiError';
+import prisma from '../../../shared/prisma';
 
-export async function sendEmail(
+export async function sendTokenEmail(to: string, token: string, html: string) {
+  const transporter = nodemailer.createTransport({
+    host: 'mail.tizara.co',
+    port: 587,
+    secure: false,
+    auth: {
+      user: config.email,
+      pass: config.appPass,
+    },
+  });
+
+  try {
+    const sendEmail = await transporter.sendMail({
+      from: config.email, // sender address
+      to, // list of receivers
+      subject: 'Welcome to Tizara Coin', // Subject line
+      html, // html body
+    });
+
+    if (sendEmail.accepted.includes(to)) {
+      // Check if the email was successfully sent
+      const isExist = await prisma.isVerifideEmail.findFirst({
+        where: {
+          email: to,
+        },
+      });
+
+      if (!isExist) {
+        await prisma.isVerifideEmail.create({
+          data: {
+            email: to,
+            token,
+          },
+        });
+      }
+    }
+  } catch (error) {
+    console.log(error);
+
+    throw new ApiError(httpStatus.BAD_REQUEST, 'Failed to  send Email');
+  }
+}
+
+export async function sendResetPassMail(
   to: string,
   html: string,
   sub = 'Reset Password Link',
@@ -31,6 +75,7 @@ export async function sendEmail(
     throw new ApiError(httpStatus.BAD_REQUEST, 'Failed to  send Email');
   }
 }
+
 // MAIL_MAILER=smtp
 // MAIL_HOST=mail.tizara.co
 // MAIL_PORT=465
