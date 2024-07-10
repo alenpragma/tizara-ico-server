@@ -39,13 +39,13 @@ const createMail = async (data: User): Promise<any> => {
     throw new ApiError(httpStatus.BAD_REQUEST, 'Invalid email format');
   }
   const existingUser = await prisma.user.findFirst({
-    where: { email: data.email },
+    where: { email: data?.email },
   });
-  console.log(existingUser);
 
   if (existingUser) {
     throw new ApiError(httpStatus.BAD_REQUEST, 'Email already taken');
   }
+  const token = await generateUniqueReferralCode();
 
   const jwtPayload = {
     email: data.email,
@@ -53,6 +53,7 @@ const createMail = async (data: User): Promise<any> => {
     phone: data.phone,
     name: data.name,
     referralCode: data?.referralCode,
+    token: token,
   };
 
   const passResetToken = await jwtHelpers.createResetToken(
@@ -81,11 +82,12 @@ const createMail = async (data: User): Promise<any> => {
 //  25 -140
 
 const create = async (data: User, token: any): Promise<RT> => {
+  console.log(token);
+
   const isVarified = await jwtHelpers.verifyToken(
     token,
     config.secret as Secret,
   );
-  // console.log(isVarified, 'isVarified');
 
   data.email = isVarified?.email;
   data.name = isVarified?.name;
@@ -100,12 +102,18 @@ const create = async (data: User, token: any): Promise<RT> => {
 
   const isVerifideEmailUser = await prisma.isVerifideEmail.findFirst({
     where: {
-      email: data.email,
+      email: data?.email,
     },
   });
 
   if (!isVerifideEmailUser) {
     throw new ApiError(httpStatus.BAD_REQUEST, 'Email is not valid');
+  }
+
+  if (isVerifideEmailUser?.token) {
+    if (isVerifideEmailUser?.token != isVarified.token) {
+      throw new ApiError(httpStatus.BAD_REQUEST, 'Email is not valid');
+    }
   }
 
   if (data.role == 'ADMIN') {

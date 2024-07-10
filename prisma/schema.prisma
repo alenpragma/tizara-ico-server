@@ -244,6 +244,7 @@ model IsVerifideEmail {
   id String @id @default(uuid())
 
   email  String
+  token  String?
   status Boolean @default(false)
 
   createdAt DateTime @default(now())
