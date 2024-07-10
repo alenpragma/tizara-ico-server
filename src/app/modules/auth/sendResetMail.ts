@@ -20,12 +20,13 @@ export async function sendEmail(
   });
 
   try {
-    await transporter.sendMail({
+    const sendEmail = await transporter.sendMail({
       from: config.email, // sender address
       to, // list of receivers
       subject: sub, // Subject line
       html, // html body
     });
+    console.log(sendEmail, 'mail send');
 
     const isExist = await prisma.isVerifideEmail.findFirst({
       where: {
