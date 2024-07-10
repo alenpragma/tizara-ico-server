@@ -73,20 +73,6 @@ const createMail = async (data: User): Promise<any> => {
     'Welcome to Tizara Coin',
   );
 
-  const isExist = await prisma.isVerifideEmail.findFirst({
-    where: {
-      email: data.email,
-    },
-  });
-
-  if (!isExist) {
-    await prisma.isVerifideEmail.create({
-      data: {
-        email: data.email,
-      },
-    });
-  }
-
   return {
     message: 'Check your email!',
   };

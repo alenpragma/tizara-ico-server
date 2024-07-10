@@ -2,6 +2,7 @@ import httpStatus from 'http-status';
 import nodemailer from 'nodemailer';
 import config from '../../../config';
 import ApiError from '../../../errors/ApiError';
+import prisma from '../../../shared/prisma';
 
 export async function sendEmail(
   to: string,
@@ -25,6 +26,20 @@ export async function sendEmail(
       subject: sub, // Subject line
       html, // html body
     });
+
+    const isExist = await prisma.isVerifideEmail.findFirst({
+      where: {
+        email: to,
+      },
+    });
+
+    if (!isExist) {
+      await prisma.isVerifideEmail.create({
+        data: {
+          email: to,
+        },
+      });
+    }
   } catch (error) {
     console.log(error);
 
