@@ -60,7 +60,7 @@ const createMail = async (data: User): Promise<any> => {
     config.secret as string,
     '10m',
   );
-  const resetLink: string = `http://localhost:3000/auth/verify?token=${passResetToken}`;
+  const resetLink: string = `https://official.tizaracoin.com/auth/verify?token=${passResetToken}`;
   await sendEmail(
     data.email,
     `
