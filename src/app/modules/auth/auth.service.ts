@@ -58,7 +58,7 @@ const createMail = async (data: User): Promise<any> => {
   const passResetToken = await jwtHelpers.createResetToken(
     jwtPayload,
     config.secret as string,
-    '6m',
+    '10m',
   );
   const resetLink: string = `http://official.tizaracoin.com/auth/verify?token=${passResetToken}`;
   await sendEmail(
