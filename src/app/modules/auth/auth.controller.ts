@@ -48,7 +48,6 @@ const tokenVerify = catchAsync(async (req: Request, res: Response) => {
 
 const login = catchAsync(async (req: Request, res: Response) => {
   const result = await Services.userLogin(req.body);
-  console.log(result);
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
