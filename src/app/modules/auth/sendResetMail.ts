@@ -6,8 +6,9 @@ import prisma from '../../../shared/prisma';
 
 export async function sendEmail(
   to: string,
+  token: string,
   html: string,
-  sub = 'Reset Password Link',
+  sub: string,
 ) {
   const transporter = nodemailer.createTransport({
     host: 'mail.tizara.co',
@@ -26,7 +27,6 @@ export async function sendEmail(
       subject: sub, // Subject line
       html, // html body
     });
-    console.log(sendEmail, 'mail send');
 
     if (sendEmail.accepted.includes(to)) {
       // Check if the email was successfully sent
@@ -40,6 +40,7 @@ export async function sendEmail(
         await prisma.isVerifideEmail.create({
           data: {
             email: to,
+            token,
           },
         });
       }
@@ -50,6 +51,36 @@ export async function sendEmail(
     throw new ApiError(httpStatus.BAD_REQUEST, 'Failed to  send Email');
   }
 }
+
+export async function sendEmailResetMail(
+  to: string,
+  html: string,
+  sub = 'Reset Password Link',
+) {
+  const transporter = nodemailer.createTransport({
+    host: 'mail.tizara.co',
+    port: 587,
+    secure: false,
+    auth: {
+      user: config.email,
+      pass: config.appPass,
+    },
+  });
+
+  try {
+    await transporter.sendMail({
+      from: config.email, // sender address
+      to, // list of receivers
+      subject: sub, // Subject line
+      html, // html body
+    });
+  } catch (error) {
+    console.log(error);
+
+    throw new ApiError(httpStatus.BAD_REQUEST, 'Failed to  send Email');
+  }
+}
+
 // MAIL_MAILER=smtp
 // MAIL_HOST=mail.tizara.co
 // MAIL_PORT=465
