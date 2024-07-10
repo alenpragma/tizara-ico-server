@@ -1,16 +1,10 @@
 import express from 'express';
-import validateRequest from '../../middlewares/validateRequest';
 import { Controller } from './auth.controller';
-import { AuthValidation } from './auth.validations';
 const router = express();
 
 router.post('/send-mail', Controller.sendMail);
 
-router.post(
-  '/',
-  validateRequest(AuthValidation.authZodSchema),
-  Controller.create,
-); // register
+router.post('/', Controller.create); // register
 
 router.post('/login', Controller.login); // login
 
