@@ -28,18 +28,21 @@ export async function sendEmail(
     });
     console.log(sendEmail, 'mail send');
 
-    const isExist = await prisma.isVerifideEmail.findFirst({
-      where: {
-        email: to,
-      },
-    });
-
-    if (!isExist) {
-      await prisma.isVerifideEmail.create({
-        data: {
+    if (sendEmail.accepted.includes(to)) {
+      // Check if the email was successfully sent
+      const isExist = await prisma.isVerifideEmail.findFirst({
+        where: {
           email: to,
         },
       });
+
+      if (!isExist) {
+        await prisma.isVerifideEmail.create({
+          data: {
+            email: to,
+          },
+        });
+      }
     }
   } catch (error) {
     console.log(error);
