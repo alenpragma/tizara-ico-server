@@ -25,9 +25,9 @@ type RT = {
 };
 
 const registerUser = async (data: User): Promise<any> => {
-  // throw new ApiError(httpStatus.BAD_REQUEST, 'This page is under maintenance');
+  throw new ApiError(httpStatus.BAD_REQUEST, 'This page is under maintenance');
+  return;
 
-  // return;
   // 1. check reffer code // error throw
   // 2  check email exist // error throw
   // 2   create user and wallet
@@ -132,12 +132,12 @@ const registerUser = async (data: User): Promise<any> => {
 // register complete
 
 const resendOtp = async (user: JwtPayload | any): Promise<any> => {
-  // if (user) {
-  //   throw new ApiError(
-  //     httpStatus.BAD_REQUEST,
-  //     'This page is under maintenance',
-  //   );
-  // }
+  if (user) {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      'This page is under maintenance',
+    );
+  }
 
   if (!user) {
     throw new ApiError(httpStatus.BAD_REQUEST, 'Requred data not found');
