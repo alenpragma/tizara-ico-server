@@ -19,6 +19,7 @@ const registerRequest = catchAsync(async (req: Request, res: Response) => {
 const sendOtp = catchAsync(async (req: Request, res: Response) => {
   const user = req.user;
   const result = await Services.resendOtp(user);
+  console.log(result, 'res');
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
@@ -35,14 +36,11 @@ const tokenVerify = catchAsync(async (req: Request, res: Response) => {
 
   const result = await Services.verifyToken(req.body, user);
 
-  const data = {
-    token: result?.token,
-  };
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
     message: 'User Verified Successfully',
-    data: data,
+    data: result,
   });
 });
 
