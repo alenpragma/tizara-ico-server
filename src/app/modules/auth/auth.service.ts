@@ -25,9 +25,9 @@ type RT = {
 };
 
 const registerUser = async (data: User): Promise<any> => {
-  throw new ApiError(httpStatus.BAD_REQUEST, 'This page is under maintenance');
+  // throw new ApiError(httpStatus.BAD_REQUEST, 'This page is under maintenance');
 
-  return;
+  // return;
   // 1. check reffer code // error throw
   // 2  check email exist // error throw
   // 2   create user and wallet
@@ -132,12 +132,12 @@ const registerUser = async (data: User): Promise<any> => {
 // register complete
 
 const resendOtp = async (user: JwtPayload | any): Promise<any> => {
-  if (user) {
-    throw new ApiError(
-      httpStatus.BAD_REQUEST,
-      'This page is under maintenance',
-    );
-  }
+  // if (user) {
+  //   throw new ApiError(
+  //     httpStatus.BAD_REQUEST,
+  //     'This page is under maintenance',
+  //   );
+  // }
 
   if (!user) {
     throw new ApiError(httpStatus.BAD_REQUEST, 'Requred data not found');
@@ -171,12 +171,12 @@ const verifyToken = async (data: { token: number }, user: any): Promise<RT> => {
   const findUser = await prisma.user.findUnique({
     where: { email: user?.email },
   });
-  if (findUser?.isVerified == true) {
-    throw new ApiError(httpStatus.BAD_REQUEST, 'You are already verified');
-  }
-
   if (!findUser) {
     throw new ApiError(httpStatus.BAD_REQUEST, 'user not found');
+  }
+
+  if (findUser?.isVerified == true) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'You are already verified');
   }
 
   const findTokenAndEmail = await prisma.isVerifideEmail.findFirst({
@@ -187,15 +187,15 @@ const verifyToken = async (data: { token: number }, user: any): Promise<RT> => {
     throw new ApiError(httpStatus.BAD_REQUEST, 'token not found');
   }
 
+  if (findTokenAndEmail?.status == true) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'Invalid token');
+  }
+
   const tokenAgeInMinutes =
     (Date.now() - new Date(findTokenAndEmail.createdAt).getTime()) / 1000 / 60;
 
   if (tokenAgeInMinutes > 3) {
     throw new ApiError(httpStatus.BAD_REQUEST, 'Token has expired');
-  }
-
-  if (findTokenAndEmail?.status == true) {
-    throw new ApiError(httpStatus.BAD_REQUEST, ' Token Already use');
   }
 
   if (findTokenAndEmail?.email != user.email) {
@@ -352,6 +352,18 @@ const userLogin = async (data: ILoginUser) => {
       payloadData,
       config.secret as string,
       config.secret_expires_in as string,
+    );
+
+    const verifyCode = await generateUniqueNumber();
+
+    await sendTokenEmail(
+      findUser.email,
+      verifyCode,
+      `<div>
+      <p>Hi, ${findUser.name}</p>
+      <p>Welcome to Tizara Ecosystem!</p>
+      <p>Your verification code: ${verifyCode}</p>
+    </div>`,
     );
 
     return {

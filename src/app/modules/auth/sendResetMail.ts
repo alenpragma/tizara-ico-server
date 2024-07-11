@@ -17,28 +17,31 @@ export async function sendTokenEmail(to: string, token: string, html: string) {
 
   try {
     const sendEmail = await transporter.sendMail({
-      from: config.email, // sender address
+      // from: config.email,
+      from: '"Tizara" <info@tizara.co>',
       to, // list of receivers
       subject: 'Welcome to Tizara Coin', // Subject line
       html, // html body
     });
+    console.log(to, token, 'tttt');
 
     if (sendEmail.accepted.includes(to)) {
       // Check if the email was successfully sent
-      const isExist = await prisma.isVerifideEmail.findFirst({
+      await prisma.isVerifideEmail.updateMany({
         where: {
           email: to,
         },
+        data: {
+          status: true,
+        },
       });
 
-      if (!isExist) {
-        await prisma.isVerifideEmail.create({
-          data: {
-            email: to,
-            token,
-          },
-        });
-      }
+      await prisma.isVerifideEmail.create({
+        data: {
+          email: to,
+          token,
+        },
+      });
     }
   } catch (error) {
     console.log(error);
