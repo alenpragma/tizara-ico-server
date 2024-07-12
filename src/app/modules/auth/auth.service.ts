@@ -43,6 +43,14 @@ const registerUser = async (data: User): Promise<any> => {
     throw new ApiError(httpStatus.BAD_REQUEST, 'Already have an account');
   }
 
+  const existingUserPhone = await prisma.user.findFirst({
+    where: { phone: data?.phone },
+  });
+
+  if (existingUserPhone) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'Phone number already in use');
+  }
+
   if (data.role == 'ADMIN') {
     throw new ApiError(httpStatus.BAD_REQUEST, 'Role is not valid');
   }
