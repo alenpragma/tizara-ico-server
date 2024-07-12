@@ -64,6 +64,7 @@ const getAllRcmUsersFromDB = catchAsync(async (req: Request, res: Response) => {
 
 const updateOneInDB = catchAsync(async (req: Request, res: Response) => {
   const { id } = req.params;
+
   const result = await Services.updateDataById(id, req.body);
   sendResponse(res, {
     statusCode: httpStatus.OK,

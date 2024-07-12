@@ -211,12 +211,12 @@ const verifyToken = async (
 
   const createdAtDate = new Date(findUser.createdAt);
   // Create a Date object for July 11, 2024
-  console.log(createdAtDate);
+  // console.log(createdAtDate);
 
   const comparisonDate = new Date('2024-07-11T14:00:00'); // 2 PM in 24-hour format
 
   if (createdAtDate < comparisonDate) {
-    console.log('this user register before 7/11/2024');
+    // console.log('this user register before 7/11/2024');
 
     const verify = await prisma.user.update({
       where: {
@@ -252,8 +252,6 @@ const verifyToken = async (
 
     // retrun   from  here if create before 1/11/2024
   }
-
-  console.log('new user');
 
   let userReffer = null;
   if (findUser.referralCode && findUser.referralCode != 'admin$') {
@@ -346,7 +344,7 @@ const verifyToken = async (
 
     return token;
   } catch (error) {
-    console.error('Transaction failed:', error);
+    // console.error('Transaction failed:', error);
     throw new ApiError(
       httpStatus.INTERNAL_SERVER_ERROR,
       'User validations failed',
@@ -377,10 +375,13 @@ const userLogin = async (data: ILoginUser) => {
       email: data.email,
     },
   });
-  console.log(findUser);
 
   if (!findUser) {
     throw new ApiError(httpStatus.BAD_REQUEST, 'User Not Found');
+  }
+
+  if (findUser.status === false) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'You are Banned!');
   }
 
   if (findUser.role !== 'USER') {
@@ -517,7 +518,7 @@ const changePassword = async (
 
 const forgetPassword = async (userEmail: { email: string }) => {
   // Validate email format
-  console.log(userEmail);
+  // console.log(userEmail);
 
   // console.log(userEmail.email);
   if (!validator.isEmail(userEmail.email)) {
@@ -622,7 +623,7 @@ const resetPassword = async (
     newPassword,
     Number(config.bycrypt_salt_rounds),
   );
-  console.log(password);
+  // console.log(password);
 
   await prisma.user.update({
     where: {

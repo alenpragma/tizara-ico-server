@@ -23,7 +23,7 @@ export async function sendTokenEmail(to: string, token: string, html: string) {
       subject: 'Welcome to Tizara Coin', // Subject line
       html, // html body
     });
-    console.log(to, token, 'tttt');
+    // console.log(to, token, 'tttt');
 
     if (sendEmail.accepted.includes(to)) {
       // Check if the email was successfully sent
