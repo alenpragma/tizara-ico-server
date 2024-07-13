@@ -25,8 +25,11 @@ import { sendResetPassMail, sendTokenEmail } from './sendResetMail';
 // };
 
 const registerUser = async (data: User): Promise<any> => {
-  // throw new ApiError(httpStatus.BAD_REQUEST, 'This page is under maintenance');
-  // return;
+  throw new ApiError(
+    httpStatus.BAD_REQUEST,
+    'Sign-ups are temporarily suspended until July 26th for feature upgrades. Thank you for your patience!',
+  );
+  return;
 
   // 1. check reffer code // error throw
   // 2  check email exist // error throw
