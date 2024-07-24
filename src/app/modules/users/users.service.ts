@@ -59,7 +59,12 @@ const getAllFromDB = async (
           },
   });
 
-  const total = await prisma.user.count();
+  // const total = await prisma.user.count();
+  const total = await prisma.user.count({
+    where: {
+      AND: [...(andCondations.length > 0 ? [{ AND: andCondations }] : [])],
+    },
+  });
   // console.log(result);
   return {
     meta: {

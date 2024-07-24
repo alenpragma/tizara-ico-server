@@ -30,7 +30,7 @@ const create = async (data: StakeBonusLevel): Promise<StakeBonusLevel> => {
 };
 
 /**
- * Create a new StakeBonusLevel record in the database.
+ * get StakeBonusLevel record from database.
  *
  * @param data - The data to be used for creating the StakeBonusLevel record.
  * @returns A promise that resolves to the created StakeBonusLevel record.

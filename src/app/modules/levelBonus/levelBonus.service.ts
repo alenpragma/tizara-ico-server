@@ -31,8 +31,9 @@ const getAllFromDB = async (
   },
   options: IPaginationOptions,
   user: JwtPayload | null,
-): Promise<StakeBonusHistory[]> => {
-  // eslint-disable-next-line no-unused-vars
+): Promise<IGenericResponse<StakeBonusHistory[]>> => {
+  const { page, limit, skip } = paginationHelpers.calculatePagination(options);
+
   // eslint-disable-next-line @typescript-eslint/no-unused-vars, no-unused-vars
   const { searchTerm, ...filterData } = filters;
 
@@ -54,6 +55,8 @@ const getAllFromDB = async (
 
   const result = await prisma.stakeBonusHistory.findMany({
     where: whereConditions,
+    skip,
+    take: limit,
     orderBy:
       options.sortBy && options.sortOrder
         ? { [options.sortBy]: options.sortOrder }
@@ -61,7 +64,20 @@ const getAllFromDB = async (
             createdAt: 'desc',
           },
   });
-  return result;
+  const total = await prisma.stakeBonusHistory.count({
+    where: {
+      userId: user!.id,
+    },
+  });
+
+  return {
+    meta: {
+      total,
+      page,
+      limit,
+    },
+    data: result,
+  };
 };
 
 const getAllForAdmin = async (

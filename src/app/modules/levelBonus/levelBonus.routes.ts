@@ -16,6 +16,6 @@ router.get(
   Controller.getAllFromDBForAdmin,
 );
 
-router.patch('/:id', auth(ENUM_USER_ROLE.ADMIN), Controller.updateOneInDB);
+// router.patch('/:id', auth(ENUM_USER_ROLE.ADMIN), Controller.updateOneInDB);
 
 export const LevelBonusRoutes = router;
