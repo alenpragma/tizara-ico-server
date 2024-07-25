@@ -4,7 +4,12 @@ import { IGenericResponse } from '../../../interfaces/common';
 import { IPaginationOptions } from '../../../interfaces/pagination';
 import prisma from '../../../shared/prisma';
 
-const getAllFromDB = async (id: string): Promise<DailyBonus[] | null> => {
+const getAllFromDB = async (
+  id: string,
+  options: IPaginationOptions,
+): Promise<IGenericResponse<DailyBonus[]>> => {
+  const { page, limit, skip } = paginationHelpers.calculatePagination(options);
+
   const result = await prisma.dailyBonus.findMany({
     where: {
       userId: id,
@@ -17,8 +22,31 @@ const getAllFromDB = async (id: string): Promise<DailyBonus[] | null> => {
         },
       },
     },
+    skip,
+    take: limit,
+    orderBy:
+      options.sortBy && options.sortOrder
+        ? {
+            [options.sortBy]: options.sortOrder,
+          }
+        : {
+            createdAt: 'desc',
+          },
   });
-  return result;
+  const total = await prisma.dailyBonus.count({
+    where: {
+      userId: id,
+    },
+  });
+
+  return {
+    meta: {
+      total,
+      page,
+      limit,
+    },
+    data: result,
+  };
 };
 
 const getAllForAdmin = async (
