@@ -2,6 +2,8 @@
 import { Prisma, UserStake } from '@prisma/client';
 import httpStatus from 'http-status';
 import ApiError from '../../../errors/ApiError';
+import { paginationHelpers } from '../../../helpers/paginationHelper';
+import { IGenericResponse } from '../../../interfaces/common';
 import { IPaginationOptions } from '../../../interfaces/pagination';
 import prisma from '../../../shared/prisma';
 import { IFilterRequest } from './usersStake.interface';
@@ -248,13 +250,80 @@ const updateDataById = async (
   return result;
 };
 
-const getAllAdminData = async (): Promise<UserStake[]> => {
+const getAllAdminData = async (
+  filters: {
+    searchTerm?: string;
+  },
+  options: IPaginationOptions,
+): Promise<IGenericResponse<UserStake[]>> => {
+  const { page, limit, skip } = paginationHelpers.calculatePagination(options);
+  const { searchTerm, ...filterData } = filters;
+
+  const andConditons = [];
+
+  if (searchTerm) {
+    andConditons.push({
+      OR: ['email'].map(field => ({
+        [field]: {
+          contains: searchTerm,
+          mode: 'insensitive',
+        },
+      })),
+    });
+  }
+
+  if (Object.keys(filterData).length > 0) {
+    andConditons.push({
+      AND: Object.keys(filterData).map(key => ({
+        [key]: {
+          equals: (filterData as any)[key],
+        },
+      })),
+    });
+  }
+  const whereConditons: Prisma.UserStakeWhereInput =
+    andConditons.length > 0 ? { AND: andConditons } : {};
+
   const result = await prisma.userStake.findMany({
+    where: whereConditons,
     include: {
-      user: true,
+      user: {
+        select: {
+          name: true,
+          email: true,
+        },
+      },
     },
+    skip,
+    take: limit,
+    orderBy:
+      options.sortBy && options.sortOrder
+        ? {
+            [options.sortBy]: options.sortOrder,
+          }
+        : {
+            createdAt: 'desc',
+          },
   });
-  return result;
+
+  const total = await prisma.userStake.count();
+
+  return {
+    meta: {
+      total,
+      page,
+      limit,
+    },
+    data: result,
+  };
+
+  // // console.log(options);
+  // const result = await prisma.userStake.findMany({
+  //   include: {
+  //     user: true,
+  //   },
+  // });
+  // return result;
 };
 
 export const Services = {
