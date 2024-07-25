@@ -2,6 +2,7 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import { BuyCoinHistory, Prisma } from '@prisma/client';
 import httpStatus from 'http-status';
+import { JwtPayload } from 'jsonwebtoken';
 import ApiError from '../../../errors/ApiError';
 import { paginationHelpers } from '../../../helpers/paginationHelper';
 import { IGenericResponse } from '../../../interfaces/common';
@@ -68,14 +69,47 @@ const create = async (
   return result;
 };
 
-const getAllFromDB = async (userId: string): Promise<BuyCoinHistory[]> => {
+const getAllFromDB = async (
+  user: JwtPayload | null,
+  options: IPaginationOptions,
+): Promise<IGenericResponse<BuyCoinHistory[]>> => {
+  // paginations
+  const { page, limit, skip } = paginationHelpers.calculatePagination(options);
+  // search data
+
+  if (!user) {
+    throw new ApiError(httpStatus.NOT_FOUND, 'Required Data not found');
+  }
+
   const result = await prisma.buyCoinHistory.findMany({
     where: {
-      userId: userId,
+      userId: user.id,
+    },
+    skip,
+    take: limit,
+    orderBy:
+      options.sortBy && options.sortOrder
+        ? {
+            [options.sortBy]: options.sortOrder,
+          }
+        : {
+            createdAt: 'desc',
+          },
+  });
+  const total = await prisma.buyCoinHistory.count({
+    where: {
+      userId: user.id,
     },
   });
 
-  return result;
+  return {
+    meta: {
+      total,
+      page,
+      limit,
+    },
+    data: result,
+  };
 };
 
 // const getAllFromDBForAdmin = async (): Promise<BuyCoinHistory[]> => {
@@ -92,7 +126,6 @@ const getAllFromDBForAdmin = async (
   const { page, limit, skip } = paginationHelpers.calculatePagination(options);
   // search data
   const { searchTerm, ...filterData } = filters;
-  // console.log(filterData);
 
   const andCondations = [];
 
@@ -117,7 +150,6 @@ const getAllFromDBForAdmin = async (
       })),
     });
   }
-  // console.log(andCondations);
 
   const whereCondations: Prisma.BuyCoinHistoryWhereInput =
     andCondations.length > 0 ? { AND: andCondations } : {};

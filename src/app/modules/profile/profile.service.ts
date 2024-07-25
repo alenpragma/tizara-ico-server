@@ -1,6 +1,9 @@
 import { User } from '@prisma/client';
 import httpStatus from 'http-status';
 import ApiError from '../../../errors/ApiError';
+import { paginationHelpers } from '../../../helpers/paginationHelper';
+import { IGenericResponse } from '../../../interfaces/common';
+import { IPaginationOptions } from '../../../interfaces/pagination';
 import prisma from '../../../shared/prisma';
 
 type IUser = {
@@ -47,8 +50,15 @@ const getProfile = async (email: string): Promise<IUser | null> => {
   return result;
 };
 
-const getMyTeam = async (email: string): Promise<IUser[]> => {
-  const userId = await prisma.user.findUnique({
+const getMyTeam = async (
+  email: string,
+  options: IPaginationOptions,
+): Promise<IGenericResponse<IUser[]>> => {
+  console.log(options);
+
+  const { page, limit, skip } = paginationHelpers.calculatePagination(options);
+
+  const user = await prisma.user.findUnique({
     where: {
       email: email,
     },
@@ -56,7 +66,7 @@ const getMyTeam = async (email: string): Promise<IUser[]> => {
 
   const result = await prisma.user.findMany({
     where: {
-      referralCode: userId?.myReferralCode,
+      referralCode: user?.myReferralCode,
     },
     select: {
       id: true,
@@ -73,9 +83,27 @@ const getMyTeam = async (email: string): Promise<IUser[]> => {
       createdAt: true,
       updatedAt: true,
     },
+    skip,
+    take: limit,
+    orderBy: {
+      createdAt: 'desc',
+    },
   });
 
-  return result;
+  const total = await prisma.user.count({
+    where: {
+      referralCode: user?.myReferralCode,
+    },
+  });
+
+  return {
+    meta: {
+      total,
+      page,
+      limit,
+    },
+    data: result,
+  };
 };
 
 const updateDataById = async (

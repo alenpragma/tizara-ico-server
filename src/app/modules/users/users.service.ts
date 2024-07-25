@@ -1,4 +1,6 @@
 import { Prisma, User } from '@prisma/client';
+import httpStatus from 'http-status';
+import ApiError from '../../../errors/ApiError';
 import { paginationHelpers } from '../../../helpers/paginationHelper';
 import { IGenericResponse } from '../../../interfaces/common';
 import { IPaginationOptions } from '../../../interfaces/pagination';
@@ -57,7 +59,12 @@ const getAllFromDB = async (
           },
   });
 
-  const total = await prisma.user.count();
+  // const total = await prisma.user.count();
+  const total = await prisma.user.count({
+    where: {
+      AND: [...(andCondations.length > 0 ? [{ AND: andCondations }] : [])],
+    },
+  });
   // console.log(result);
   return {
     meta: {
@@ -274,6 +281,11 @@ const updateDataById = async (
   id: string,
   payload: Partial<User>,
 ): Promise<User> => {
+  console.log(id, payload);
+
+  if (!id) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'id is required');
+  }
   const result = await prisma.user.update({
     where: {
       id,

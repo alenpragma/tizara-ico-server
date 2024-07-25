@@ -52,7 +52,10 @@ const updateOneInDB = catchAsync(async (req: Request, res: Response) => {
 });
 
 const getAllForAdmin = catchAsync(async (req: Request, res: Response) => {
-  const result = await Services.getAllAdminData();
+  const filters = pick(req.query, ['searchTerm', 'email']);
+  const options = pick(req.query, ['limit', 'page', 'sortBy', 'sortOrder']);
+
+  const result = await Services.getAllAdminData(filters, options);
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
