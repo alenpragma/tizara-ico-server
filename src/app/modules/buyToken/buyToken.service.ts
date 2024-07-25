@@ -71,7 +71,12 @@ const create = async (
 
 const getAllFromDB = async (
   user: JwtPayload | null,
-): Promise<BuyCoinHistory[]> => {
+  options: IPaginationOptions,
+): Promise<IGenericResponse<BuyCoinHistory[]>> => {
+  // paginations
+  const { page, limit, skip } = paginationHelpers.calculatePagination(options);
+  // search data
+
   if (!user) {
     throw new ApiError(httpStatus.NOT_FOUND, 'Required Data not found');
   }
@@ -80,9 +85,31 @@ const getAllFromDB = async (
     where: {
       userId: user.id,
     },
+    skip,
+    take: limit,
+    orderBy:
+      options.sortBy && options.sortOrder
+        ? {
+            [options.sortBy]: options.sortOrder,
+          }
+        : {
+            createdAt: 'desc',
+          },
+  });
+  const total = await prisma.buyCoinHistory.count({
+    where: {
+      userId: user.id,
+    },
   });
 
-  return result;
+  return {
+    meta: {
+      total,
+      page,
+      limit,
+    },
+    data: result,
+  };
 };
 
 // const getAllFromDBForAdmin = async (): Promise<BuyCoinHistory[]> => {

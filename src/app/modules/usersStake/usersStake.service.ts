@@ -199,7 +199,9 @@ const getAllFromDB = async (
   filters: IFilterRequest,
   options: IPaginationOptions,
   userId: string,
-): Promise<UserStake[]> => {
+): Promise<IGenericResponse<UserStake[]>> => {
+  const { page, limit, skip } = paginationHelpers.calculatePagination(options);
+
   const { ...filterData } = filters;
   filterData.userId = userId;
   const andCondations = [];
@@ -219,6 +221,8 @@ const getAllFromDB = async (
 
   const result = await prisma.userStake.findMany({
     where: whereConditions,
+    skip,
+    take: limit,
     include: {
       user: {
         select: {
@@ -233,8 +237,20 @@ const getAllFromDB = async (
             createdAt: 'desc',
           },
   });
+  const total = await prisma.userStake.count({
+    where: {
+      userId: userId,
+    },
+  });
 
-  return result;
+  return {
+    meta: {
+      total,
+      page,
+      limit,
+    },
+    data: result,
+  };
 };
 
 const updateDataById = async (
@@ -316,14 +332,6 @@ const getAllAdminData = async (
     },
     data: result,
   };
-
-  // // console.log(options);
-  // const result = await prisma.userStake.findMany({
-  //   include: {
-  //     user: true,
-  //   },
-  // });
-  // return result;
 };
 
 export const Services = {

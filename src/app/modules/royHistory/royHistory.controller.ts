@@ -7,7 +7,9 @@ import { Services } from './royHistory.service';
 
 const getAllFromDB = catchAsync(async (req: Request, res: Response) => {
   const user = req.user;
-  const result = await Services.getAllFromDB(user!.id);
+  const options = pick(req.query, ['limit', 'page', 'sortBy', 'sortOrder']);
+
+  const result = await Services.getAllFromDB(user!.id, options);
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
