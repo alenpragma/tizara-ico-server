@@ -3,6 +3,15 @@ import { User } from '@prisma/client';
 import jwt, { Secret } from 'jsonwebtoken';
 import prisma from '../../../shared/prisma';
 
+export function generateUniqueNumber() {
+  const characters = '0123456789';
+  let code = '';
+  for (let i = 0; i < 6; i++) {
+    code += characters.charAt(Math.floor(Math.random() * characters.length));
+  }
+  return code;
+}
+
 // code generate
 export function generateUniqueCode() {
   const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';

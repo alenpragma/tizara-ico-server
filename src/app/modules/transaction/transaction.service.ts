@@ -11,21 +11,41 @@ const createData = async (data: RcmSetting): Promise<RcmSetting> => {
   return result;
 };
 
-const getAllFromDB = async (email: string): Promise<TransactionHistory[]> => {
+const getAllFromDB = async (
+  email: string,
+  options: IPaginationOptions,
+): Promise<IGenericResponse<TransactionHistory[]>> => {
   const userId = await prisma.user.findUnique({
     where: {
       email: email,
     },
   });
-  // console.log(email, userId);
+  const { page, limit, skip } = paginationHelpers.calculatePagination(options);
 
   const result = await prisma.transactionHistory.findMany({
     where: {
       userId: userId?.id,
     },
+    skip,
+    take: limit,
+    orderBy: {
+      createdAt: 'desc',
+    },
+  });
+  const total = await prisma.transactionHistory.count({
+    where: {
+      userId: userId?.id,
+    },
   });
 
-  return result;
+  return {
+    meta: {
+      total,
+      page,
+      limit,
+    },
+    data: result,
+  };
 };
 
 const getAllFromDBForAdmin = async (

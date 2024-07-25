@@ -14,17 +14,50 @@ import { ILoginUser } from './auth.interface';
 import {
   createToken,
   generateUniqueCode,
+  generateUniqueNumber,
   updateReferrerWalletAndCount,
 } from './auth.utils';
-import { sendEmail } from './sendResetMail';
+import { sendResetPassMail, sendTokenEmail } from './sendResetMail';
 
-type RT = {
-  // user: User;
-  token: string;
-};
-const createMail = async (data: User): Promise<any> => {
-  console.log(data);
-  // Validate email format
+// type RT = {
+//   // user: User;
+//   token: string;
+// };
+
+const registerUser = async (data: User): Promise<any> => {
+  throw new ApiError(
+    httpStatus.BAD_REQUEST,
+    'Sign-ups are temporarily suspended until July 26th for feature upgrades. Thank you for your patience!',
+  );
+  return;
+
+  // 1. check reffer code // error throw
+  // 2  check email exist // error throw
+  // 2   create user and wallet
+  // 3. create token and send email
+
+  if (!validator.isEmail(data?.email)) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'Invalid email format');
+  }
+  const existingUser = await prisma.user.findFirst({
+    where: { email: data?.email },
+  });
+  if (existingUser) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'Already have an account');
+  }
+
+  const existingUserPhone = await prisma.user.findFirst({
+    where: { phone: data?.phone },
+  });
+
+  if (existingUserPhone) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'Phone number already in use');
+  }
+
+  if (data.role == 'ADMIN') {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'Role is not valid');
+  }
+
   let userReffer = null;
   if (data?.referralCode) {
     userReffer = await prisma.user.findUnique({
@@ -32,93 +65,211 @@ const createMail = async (data: User): Promise<any> => {
     });
   }
 
+  if (userReffer?.status == false) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'Reffer user is not valid');
+  }
+
+  if (userReffer?.isVerified == false) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'Reffer user is not Verified');
+  }
+
   if (data.referralCode && !userReffer) {
     throw new ApiError(httpStatus.BAD_REQUEST, 'Invalid Refer Code');
   }
-  if (!validator.isEmail(data.email)) {
-    throw new ApiError(httpStatus.BAD_REQUEST, 'Invalid email format');
+
+  //  1.has password,
+  // 2,default sponsor code,
+  // 3. my unique reffer code
+
+  const salt = bcrypt.genSaltSync(10);
+  data.password = bcrypt.hashSync(data.password, salt);
+  // validation end
+  data.isVerified = false;
+  if (!data.referralCode) {
+    data.referralCode = 'admin$';
   }
-  const existingUser = await prisma.user.findFirst({
-    where: { email: data.email },
+  data.myReferralCode = await generateUniqueReferralCode();
+
+  try {
+    const token = await prisma.$transaction(async transactionClient => {
+      // 1. create wallet
+      const user = await transactionClient.user.create({ data });
+
+      // 2. create wallet
+      await transactionClient.wallet.create({
+        data: {
+          nativeWallet: 0,
+          depositWallet: 0,
+          icoWallet: 0,
+          stakeWallet: 0,
+          userId: user.id,
+        },
+      });
+
+      // Issue token to user
+      const payloadData = {
+        id: user.id,
+        email: user.email,
+        role: user.role,
+        isVerified: user.isVerified,
+      };
+
+      const token = createToken(payloadData, config.secret as string, '1d');
+
+      return { token };
+    });
+
+    const verifyCode = await generateUniqueNumber();
+    await sendTokenEmail(
+      data.email,
+      verifyCode,
+      `<div>
+        <p>Hi, ${data.name}</p>
+        <p>Welcome to Tizara Ecosystem!</p>
+        <p>Your verification code: ${verifyCode}</p>
+      </div>`,
+    );
+
+    return token;
+  } catch (error) {
+    console.error('Transaction failed:', error);
+    throw new ApiError(
+      httpStatus.INTERNAL_SERVER_ERROR,
+      'User creation failed',
+    );
+  }
+};
+
+// register complete
+
+const resendOtp = async (user: JwtPayload | any): Promise<any> => {
+  if (user) {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      'This page is under maintenance',
+    );
+  }
+
+  if (!user) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'Requred data not found');
+  }
+
+  const existingUser = await prisma.user.findUnique({
+    where: { email: user?.email },
   });
-  console.log(existingUser);
-
-  if (existingUser) {
-    throw new ApiError(httpStatus.BAD_REQUEST, 'Email already taken');
+  if (!existingUser) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'Somthing wrong');
   }
 
-  const jwtPayload = {
-    email: data.email,
-    password: data.password,
-    phone: data.phone,
-    name: data.name,
-    referralCode: data?.referralCode,
-  };
+  const verifyCode = await generateUniqueNumber();
 
-  const passResetToken = await jwtHelpers.createResetToken(
-    jwtPayload,
-    config.secret as string,
-    '20m',
-  );
-  const resetLink: string = `http://official.tizaracoin.com/auth/verify?token=${passResetToken}`;
-  await sendEmail(
-    data.email,
-    `
-       <div>
-          <p>Hi, ${data.name}</p>
-         <p>Welcome to Tizara Ecosystem!</p>
-         <p>Please verify your email by clicking on the link: <a href="${resetLink}">Click Here</a> </p>
-       </div> 
-     `,
-    'Welcome to Tizara Coin',
+  await sendTokenEmail(
+    existingUser.email,
+    verifyCode,
+    `<div>
+      <p>Hi, ${existingUser.name}</p>
+      <p>Welcome to Tizara Ecosystem!</p>
+      <p>Your verification code: ${verifyCode}</p>
+    </div>`,
   );
   return {
     message: 'Check your email!',
   };
 };
 
-//  25 -140
+//  verify token and distribute bonus
+const verifyToken = async (
+  data: { token: number },
+  user: any,
+): Promise<any> => {
+  const findUser = await prisma.user.findUnique({
+    where: { email: user?.email },
+  });
+  if (!findUser) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'user not found');
+  }
 
-const create = async (data: User, token: any): Promise<RT> => {
-  // console.log(token, 'asfsfsad');
-  const isVarified = await jwtHelpers.verifyToken(
-    token,
-    config.secret as Secret,
-  );
-  // console.log(isVarified, 'isVarified');
+  if (findUser?.isVerified == true) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'You are already verified');
+  }
 
-  data.email = isVarified?.email;
-  data.name = isVarified?.name;
-  data.phone = isVarified?.phone;
-  data.password = isVarified?.password;
-  data.referralCode = isVarified?.referralCode;
-  data.isVerified = true;
-
-  const existingUser = await prisma.user.findFirst({
-    where: { email: data.email },
+  const findTokenAndEmail = await prisma.isVerifideEmail.findFirst({
+    where: { email: user?.email, status: false },
   });
 
-  if (existingUser) {
-    throw new ApiError(httpStatus.BAD_REQUEST, 'Already have an account');
+  if (!findTokenAndEmail) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'token not found');
+  }
+
+  if (findTokenAndEmail?.status == true) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'Invalid token');
+  }
+
+  const tokenAgeInMinutes =
+    (Date.now() - new Date(findTokenAndEmail.createdAt).getTime()) / 1000 / 60;
+
+  if (tokenAgeInMinutes > 4) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'Token has expired');
+  }
+
+  if (findTokenAndEmail?.email != user.email) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'Email or token is not valid');
+  }
+
+  if (Number(data?.token) != Number(findTokenAndEmail?.token)) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'Token is not valid');
+  }
+
+  const createdAtDate = new Date(findUser.createdAt);
+  // Create a Date object for July 11, 2024
+  // console.log(createdAtDate);
+
+  const comparisonDate = new Date('2024-07-11T14:00:00'); // 2 PM in 24-hour format
+
+  if (createdAtDate < comparisonDate) {
+    // console.log('this user register before 7/11/2024');
+
+    const verify = await prisma.user.update({
+      where: {
+        id: findUser.id,
+      },
+      data: {
+        isVerified: true,
+      },
+    });
+
+    await prisma.isVerifideEmail.update({
+      where: {
+        id: findTokenAndEmail.id,
+      },
+      data: {
+        status: true,
+      },
+    });
+
+    const payloadData = {
+      id: findUser.id,
+      email: findUser.email,
+      role: findUser.role,
+      isVerified: verify.isVerified,
+    };
+
+    const token = createToken(payloadData, config.secret as string, '1d');
+
+    return {
+      token,
+      user: verify,
+    };
+
+    // retrun   from  here if create before 1/11/2024
   }
 
   let userReffer = null;
-  if (data?.referralCode) {
+  if (findUser.referralCode && findUser.referralCode != 'admin$') {
     userReffer = await prisma.user.findUnique({
-      where: { myReferralCode: data.referralCode },
+      where: { myReferralCode: findUser.referralCode },
     });
   }
-
-  if (data.referralCode && !userReffer) {
-    throw new ApiError(httpStatus.BAD_REQUEST, 'Invalid Refer Code');
-  }
-
-  // Encrypt the password
-  const salt = bcrypt.genSaltSync(10);
-  data.password = bcrypt.hashSync(data.password, salt);
-
-  // Generate unique referral code
-  data.myReferralCode = await generateUniqueReferralCode();
 
   // Fetch RCM bonus settings
   const rcm = await prisma.rcmSetting.findFirst({
@@ -131,12 +282,7 @@ const create = async (data: User, token: any): Promise<RT> => {
       'Something went wrong with RCM settings',
     );
   }
-  if (!data.referralCode) {
-    data.referralCode = 'admin$';
-  }
 
-  // 1. create user
-  // 2. create wallet
   // 4  reffer count
   // 3  add bonus on tizara wallet
   // 5 save history
@@ -144,24 +290,41 @@ const create = async (data: User, token: any): Promise<RT> => {
 
   try {
     const token = await prisma.$transaction(async transactionClient => {
-      // 1. create wallet
-      const user = await transactionClient.user.create({ data });
+      // 4 5 Update referrer wallet and referral count if applicable
 
-      // 2. create wallet
-      await transactionClient.wallet.create({
+      const verifiedUser = await transactionClient.user.update({
+        where: {
+          id: user.id,
+        },
         data: {
-          nativeWallet: rcm.freeSignUpBonus,
-          depositWallet: 0,
-          icoWallet: 0,
-          stakeWallet: 0,
-          userId: user.id,
+          isVerified: true,
         },
       });
 
-      // 4 5 Update referrer wallet and referral count if applicable
+      await transactionClient.isVerifideEmail.update({
+        where: {
+          id: findTokenAndEmail.id,
+        },
+        data: {
+          status: true,
+        },
+      });
+
+      await transactionClient.wallet.update({
+        where: {
+          userId: user.id,
+        },
+        data: {
+          nativeWallet: rcm.freeSignUpBonus,
+        },
+      });
 
       if (userReffer) {
-        await updateReferrerWalletAndCount(transactionClient, user, userReffer);
+        await updateReferrerWalletAndCount(
+          transactionClient,
+          findUser,
+          userReffer,
+        );
       }
 
       // Record sign up bonus history
@@ -176,20 +339,26 @@ const create = async (data: User, token: any): Promise<RT> => {
 
       // Issue token to user
       const payloadData = {
-        id: user.id,
-        email: user.email,
-        role: user.role,
+        id: findUser.id,
+        email: findUser.email,
+        role: findUser.role,
+        isVerified: verifiedUser.isVerified,
       };
 
-      const token = createToken(payloadData, config.secret as string, '365d');
-      return { token };
+      const token = createToken(payloadData, config.secret as string, '1d');
+
+      return {
+        token,
+        user: verifiedUser,
+      };
     });
+
     return token;
   } catch (error) {
-    console.error('Transaction failed:', error);
+    // console.error('Transaction failed:', error);
     throw new ApiError(
       httpStatus.INTERNAL_SERVER_ERROR,
-      'User creation failed',
+      'User validations failed',
     );
   }
 };
@@ -209,6 +378,7 @@ const generateUniqueReferralCode = async (): Promise<string> => {
 };
 // register end
 
+// login
 const userLogin = async (data: ILoginUser) => {
   //   * Find user with email
   const findUser = await prisma.user.findUnique({
@@ -216,8 +386,13 @@ const userLogin = async (data: ILoginUser) => {
       email: data.email,
     },
   });
+
   if (!findUser) {
     throw new ApiError(httpStatus.BAD_REQUEST, 'User Not Found');
+  }
+
+  if (findUser.status === false) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'You are Banned!');
   }
 
   if (findUser.role !== 'USER') {
@@ -237,6 +412,7 @@ const userLogin = async (data: ILoginUser) => {
       id: findUser.id,
       email: findUser.email,
       role: findUser.role,
+      isVerified: findUser.isVerified,
     };
 
     const token = createToken(
@@ -244,9 +420,22 @@ const userLogin = async (data: ILoginUser) => {
       config.secret as string,
       config.secret_expires_in as string,
     );
+    if (findUser.isVerified == false) {
+      const verifyCode = await generateUniqueNumber();
 
+      await sendTokenEmail(
+        findUser.email,
+        verifyCode,
+        `<div>
+      <p>Hi, ${findUser.name}</p>
+      <p>Welcome to Tizara Ecosystem!</p>
+      <p>Your verification code: ${verifyCode}</p>
+    </div>`,
+      );
+    }
     return {
       token,
+      user: findUser,
     };
   }
 };
@@ -340,7 +529,7 @@ const changePassword = async (
 
 const forgetPassword = async (userEmail: { email: string }) => {
   // Validate email format
-  console.log(userEmail);
+  // console.log(userEmail);
 
   // console.log(userEmail.email);
   if (!validator.isEmail(userEmail.email)) {
@@ -370,7 +559,7 @@ const forgetPassword = async (userEmail: { email: string }) => {
     '3m',
   );
   const resetLink: string = `${config.resetlink}?token=${passResetToken}`;
-  await sendEmail(
+  await sendResetPassMail(
     userEmail.email,
     `
         <div>
@@ -445,7 +634,7 @@ const resetPassword = async (
     newPassword,
     Number(config.bycrypt_salt_rounds),
   );
-  console.log(password);
+  // console.log(password);
 
   await prisma.user.update({
     where: {
@@ -458,8 +647,10 @@ const resetPassword = async (
 };
 
 export const Services = {
-  createMail,
-  create,
+  registerUser,
+  verifyToken,
+  resendOtp,
+
   userLogin,
   AdminUserLogin,
   changePassword,

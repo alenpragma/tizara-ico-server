@@ -2,6 +2,7 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import { BuyCoinHistory, Prisma } from '@prisma/client';
 import httpStatus from 'http-status';
+import { JwtPayload } from 'jsonwebtoken';
 import ApiError from '../../../errors/ApiError';
 import { paginationHelpers } from '../../../helpers/paginationHelper';
 import { IGenericResponse } from '../../../interfaces/common';
@@ -68,10 +69,16 @@ const create = async (
   return result;
 };
 
-const getAllFromDB = async (userId: string): Promise<BuyCoinHistory[]> => {
+const getAllFromDB = async (
+  user: JwtPayload | null,
+): Promise<BuyCoinHistory[]> => {
+  if (!user) {
+    throw new ApiError(httpStatus.NOT_FOUND, 'Required Data not found');
+  }
+
   const result = await prisma.buyCoinHistory.findMany({
     where: {
-      userId: userId,
+      userId: user.id,
     },
   });
 
@@ -92,7 +99,6 @@ const getAllFromDBForAdmin = async (
   const { page, limit, skip } = paginationHelpers.calculatePagination(options);
   // search data
   const { searchTerm, ...filterData } = filters;
-  // console.log(filterData);
 
   const andCondations = [];
 
@@ -117,7 +123,6 @@ const getAllFromDBForAdmin = async (
       })),
     });
   }
-  // console.log(andCondations);
 
   const whereCondations: Prisma.BuyCoinHistoryWhereInput =
     andCondations.length > 0 ? { AND: andCondations } : {};
