@@ -99,7 +99,6 @@ const getAllFromDBForAdmin = async (
   const { page, limit, skip } = paginationHelpers.calculatePagination(options);
   // search data
   const { searchTerm, ...filterData } = filters;
-  // console.log(filterData);
 
   const andCondations = [];
 
@@ -124,7 +123,6 @@ const getAllFromDBForAdmin = async (
       })),
     });
   }
-  // console.log(andCondations);
 
   const whereCondations: Prisma.BuyCoinHistoryWhereInput =
     andCondations.length > 0 ? { AND: andCondations } : {};

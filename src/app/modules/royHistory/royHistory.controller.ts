@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import httpStatus from 'http-status';
 import catchAsync from '../../../shared/catchAsync';
+import pick from '../../../shared/pick';
 import sendResponse from '../../../shared/sendResponse';
 import { Services } from './royHistory.service';
 
@@ -16,7 +17,10 @@ const getAllFromDB = catchAsync(async (req: Request, res: Response) => {
 });
 
 const getAllForAdmin = catchAsync(async (req: Request, res: Response) => {
-  const result = await Services.getAllForAdmin();
+  const filters = pick(req.query, ['searchTerm', 'email']);
+  const options = pick(req.query, ['limit', 'page', 'sortBy', 'sortOrder']);
+
+  const result = await Services.getAllForAdmin(filters, options);
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
