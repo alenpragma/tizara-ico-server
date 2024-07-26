@@ -78,6 +78,12 @@ const moduleRoutes = [
     path: '/roy-bonus-historys',
     route: RoyBonusHistoryRoutes,
   },
+  //
+  // {
+  //   path: '/nft',
+  //   route: NftRoutes,
+  // },
+
   // {
   //   path: '/corn',
   //   route: distributeDailyRoyalty,

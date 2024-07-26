@@ -240,6 +240,21 @@ model DailyBonus {
   @@map("dailyBonus")
 }
 
+model Nfts {
+  id       String  @id @default(uuid())
+  name     String
+  img      String
+  title    String
+  quantity Int
+  price    Float
+  status   Boolean
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  @@map("nft")
+}
+
 model IsVerifideEmail {
   id String @id @default(uuid())
 
