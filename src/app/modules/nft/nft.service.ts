@@ -1,79 +1,41 @@
-import { DepositMethod, Prisma } from '@prisma/client';
-import { paginationHelpers } from '../../../helpers/paginationHelper';
-import { IGenericResponse } from '../../../interfaces/common';
-import { IPaginationOptions } from '../../../interfaces/pagination';
+import { Nfts } from '@prisma/client';
 import prisma from '../../../shared/prisma';
-import { depositMethodSearchableFields } from './nft.constants';
-import { IDepositMethodFilterRequest } from './nft.interface';
 
-const create = async (data: DepositMethod): Promise<DepositMethod> => {
-  const result = await prisma.depositMethod.create({
+const create = async (data: Nfts): Promise<Nfts> => {
+  const result = await prisma.nfts.create({
     data,
   });
   return result;
 };
 
-const getAllFromDB = async (
-  filters: IDepositMethodFilterRequest,
-  options: IPaginationOptions,
-): Promise<IGenericResponse<DepositMethod[]>> => {
-  const { limit, page, skip } = paginationHelpers.calculatePagination(options);
-  const { searchTerm, ...filterData } = filters;
-
-  const andCondations = [];
-
-  if (searchTerm) {
-    andCondations.push({
-      OR: depositMethodSearchableFields.map(field => ({
-        [field]: {
-          contains: searchTerm,
-          mode: 'insensitive',
-        },
-      })),
-    });
-  }
-  // filter data
-  if (Object.keys(filterData).length > 0) {
-    andCondations.push({
-      AND: Object.keys(filterData).map(key => ({
-        [key]: {
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          equals: (filterData as any)[key],
-        },
-      })),
-    });
-  }
-  const whereConditions: Prisma.DepositMethodWhereInput =
-    andCondations.length > 0 ? { AND: andCondations } : {};
-
-  const result = await prisma.depositMethod.findMany({
-    where: whereConditions,
-    skip,
-    take: limit,
-    orderBy:
-      options.sortBy && options.sortOrder
-        ? { [options.sortBy]: options.sortOrder }
-        : {
-            createdAt: 'desc',
-          },
-  });
-  const total = await prisma.depositMethod.count();
-
-  return {
-    meta: {
-      total,
-      page,
-      limit,
+const getAllFromDB = async (): Promise<Nfts[]> => {
+  const result = await prisma.nfts.findMany({
+    orderBy: {
+      createdAt: 'desc',
     },
-    data: result,
-  };
+  });
+
+  return result;
 };
 
-const updateRoomById = async (
+const getAllActiveFromDB = async (): Promise<Nfts[]> => {
+  const result = await prisma.nfts.findMany({
+    where: {
+      status: 'ACTIVE',
+    },
+    orderBy: {
+      createdAt: 'desc',
+    },
+  });
+
+  return result;
+};
+
+const updateById = async (
   id: string,
-  payload: Partial<DepositMethod>,
-): Promise<DepositMethod> => {
-  const result = await prisma.depositMethod.update({
+  payload: Partial<Nfts>,
+): Promise<Nfts> => {
+  const result = await prisma.nfts.update({
     where: {
       id,
     },
@@ -84,6 +46,7 @@ const updateRoomById = async (
 
 export const Services = {
   create,
+  getAllActiveFromDB,
   getAllFromDB,
-  updateRoomById,
+  updateById,
 };

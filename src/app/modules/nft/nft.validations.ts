@@ -1,12 +1,9 @@
 import { z } from 'zod';
 
 const createNftZodSchema = z.object({
-  body: z.object({
+  data: z.object({
     name: z.string({
       required_error: 'name is required',
-    }),
-    img: z.string({
-      required_error: 'img is required',
     }),
     title: z.string({
       required_error: 'Network is required',
@@ -28,12 +25,7 @@ const updateNftZodSchema = z.object({
     title: z.string().optional(),
     quantity: z.string().optional(),
     price: z.string().optional(),
-    status: z
-      .boolean()
-      .optional()
-      .refine(val => val === true || val === false, {
-        message: "Status must be either 'true' or 'false'",
-      }),
+    status: z.string().optional(),
   }),
 });
 

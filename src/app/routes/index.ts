@@ -5,6 +5,7 @@ import { DepositMethodRoutes } from '../modules/depositMethod/depositMethod.rout
 import { DepositRequestRoutes } from '../modules/depositRequest/depositRequest.route';
 import { GeneralSettingRoute } from '../modules/generalSettings/generalSettings.routes';
 import { LevelBonusRoutes } from '../modules/levelBonus/levelBonus.routes';
+import { NftRoutes } from '../modules/nft/nft.routes';
 import { profileRoutes } from '../modules/profile/profile.routes';
 import { RcmRoutes } from '../modules/rcmSetting/rcm.routes';
 import { RoyBonusHistoryRoutes } from '../modules/royHistory/royHistory.routes';
@@ -78,11 +79,11 @@ const moduleRoutes = [
     path: '/roy-bonus-historys',
     route: RoyBonusHistoryRoutes,
   },
-  //
-  // {
-  //   path: '/nft',
-  //   route: NftRoutes,
-  // },
+  // nft routes
+  {
+    path: '/nft',
+    route: NftRoutes,
+  },
 
   // {
   //   path: '/corn',

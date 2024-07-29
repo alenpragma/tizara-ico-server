@@ -1,28 +1,23 @@
 import { Request, Response } from 'express';
 import httpStatus from 'http-status';
 import catchAsync from '../../../shared/catchAsync';
-import pick from '../../../shared/pick';
 import sendResponse from '../../../shared/sendResponse';
-import { depositMethodFilterAbleFields } from './nft.constants';
 import { Services } from './nft.service';
 
 const createToDb = catchAsync(async (req: Request, res: Response) => {
   const data = req.body;
   const file = req?.file;
-  console.log(file);
 
-  // return;
-  // Construct the image URL
   if (file) {
     const baseUrl = `${req.protocol}://${req.get('host')}`;
     const imageUrl = `${baseUrl}/uploads/${file!.filename}`;
 
-    data.profileImage = imageUrl;
+    data.data.img = imageUrl;
   }
-  console.log(data, 'datas');
+  data.data.price = parseInt(data.data.price);
+  data.data.quantity = parseInt(data.data.quantity);
 
-  return;
-  const result = await Services.create(req.body);
+  const result = await Services.create(data.data);
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
@@ -33,10 +28,7 @@ const createToDb = catchAsync(async (req: Request, res: Response) => {
 });
 
 const getAllFromDB = catchAsync(async (req: Request, res: Response) => {
-  const filters = pick(req.query, depositMethodFilterAbleFields);
-  const options = pick(req.query, ['limit', 'page', 'sortOrder', 'sortBy']);
-
-  const result = await Services.getAllFromDB(filters, options);
+  const result = await Services.getAllFromDB();
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
@@ -45,9 +37,36 @@ const getAllFromDB = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const getAllActiveFromDB = catchAsync(async (req: Request, res: Response) => {
+  const result = await Services.getAllActiveFromDB();
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: 'Active Nfts get successfully',
+    data: result,
+  });
+});
+
 const updateOneInDB = catchAsync(async (req: Request, res: Response) => {
   const { id } = req.params;
-  const result = await Services.updateRoomById(id, req.body);
+  console.log(id);
+  console.log(req.body);
+
+  const data = req.body;
+  const file = req?.file;
+
+  if (file) {
+    const baseUrl = `${req.protocol}://${req.get('host')}`;
+    const imageUrl = `${baseUrl}/uploads/${file!.filename}`;
+
+    data.data.img = imageUrl;
+  }
+  data.data.price = parseInt(data.data.price);
+  data.data.quantity = parseInt(data.data.quantity);
+  console.log(id);
+  console.log(data);
+
+  const result = await Services.updateById(id, data.data);
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
@@ -59,5 +78,6 @@ const updateOneInDB = catchAsync(async (req: Request, res: Response) => {
 export const Controller = {
   createToDb,
   getAllFromDB,
+  getAllActiveFromDB,
   updateOneInDB,
 };
