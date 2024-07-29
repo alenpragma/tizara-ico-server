@@ -14,6 +14,9 @@ const createToDb = catchAsync(async (req: Request, res: Response) => {
 
     data.data.img = imageUrl;
   }
+  data.data.dailyRoi = parseInt(data.data.dailyRoi);
+  data.data.duration = parseInt(data.data.duration);
+
   data.data.price = parseInt(data.data.price);
   data.data.quantity = parseInt(data.data.quantity);
 
@@ -61,10 +64,10 @@ const updateOneInDB = catchAsync(async (req: Request, res: Response) => {
 
     data.data.img = imageUrl;
   }
+  data.data.dailyRoi = parseInt(data.data.dailyRoi);
+  data.data.duration = parseInt(data.data.duration);
   data.data.price = parseInt(data.data.price);
   data.data.quantity = parseInt(data.data.quantity);
-  console.log(id);
-  console.log(data);
 
   const result = await Services.updateById(id, data.data);
   sendResponse(res, {

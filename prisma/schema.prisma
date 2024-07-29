@@ -247,12 +247,32 @@ model Nfts {
   title    String
   quantity Int
   price    Float
-  status   Status @default(ACTIVE)
+
+  dailyRoi Int?
+  duration Int?
+
+  status Status @default(ACTIVE)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now())
 
   @@map("nft")
+}
+
+model NftBonusLevel {
+  id String @id @default(uuid())
+
+  levelOne   Float
+  levelTwo   Float
+  levelThree Float
+  levelFour  Float
+  levelFive  Float
+  levelSix   Float
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  @@map("nftBonusLevel")
 }
 
 model IsVerifideEmail {

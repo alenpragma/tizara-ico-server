@@ -14,6 +14,13 @@ const createNftZodSchema = z.object({
     price: z.string({
       required_error: 'price is required',
     }),
+
+    dailyRoi: z.string({
+      required_error: 'dailyRoi is required',
+    }),
+    duration: z.string({
+      required_error: 'duration is required',
+    }),
     status: z.string({}).optional(),
   }),
 });

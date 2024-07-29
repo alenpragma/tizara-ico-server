@@ -1,5 +1,7 @@
 import express, { NextFunction, Request, Response } from 'express';
+import { ENUM_USER_ROLE } from '../../../enums/user';
 import { FileUploadHelper } from '../../../helpers/fileUploderHelper';
+import auth from '../../middlewares/auth';
 import { Controller } from './nft.controller';
 import { NftValidation } from './nft.validations';
 const router = express();
@@ -8,7 +10,6 @@ router.post(
   '/',
   FileUploadHelper.upload.single('file'),
   (req: Request, res: Response, next: NextFunction) => {
-    console.log(req.body.data, 'dddd');
     req.body = NftValidation.createNftZodSchema.parse(
       JSON.parse(req.body.data),
     );
@@ -18,10 +19,12 @@ router.post(
 );
 
 router.get(
-  '/',
-  // auth(ENUM_USER_ROLE.ADMIN),
-  Controller.getAllFromDB,
+  '/active-nft',
+  auth(ENUM_USER_ROLE.USER),
+  Controller.getAllActiveFromDB,
 );
+
+router.get('/', auth(ENUM_USER_ROLE.ADMIN), Controller.getAllFromDB);
 
 router.patch(
   '/:id',
