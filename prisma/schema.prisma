@@ -241,12 +241,13 @@ model DailyBonus {
 }
 
 model Nfts {
-  id       String @id @default(uuid())
-  name     String
-  img      String
-  title    String
-  quantity Int
-  price    Float
+  id         String  @id @default(uuid())
+  name       String
+  img        String
+  title      String
+  walletName String?
+  quantity   Int
+  price      Float
 
   dailyRoi Int?
   duration Int?
@@ -273,6 +274,33 @@ model NftBonusLevel {
   updatedAt DateTime @default(now())
 
   @@map("nftBonusLevel")
+}
+
+model NftWallet {
+  id String @id @default(uuid())
+
+  dome                Int   @default(0)
+  domePrice           Float @default(0)
+  wagon               Int   @default(0)
+  wagonPrice          Float @default(0)
+  hotelAndResort      Int   @default(0)
+  hotelAndResortPrice Float @default(0)
+  land                Int   @default(0)
+  landPrice           Float @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  @@map("nftWallet")
+}
+
+model NftPurchesHistory {
+  id String @id @default(uuid())
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  @@map("nftPurchesHistory")
 }
 
 model IsVerifideEmail {
