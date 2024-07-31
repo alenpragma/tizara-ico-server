@@ -38,6 +38,8 @@ model User {
   userStake          UserStake[]
   stakeBonusHistory  StakeBonusHistory[]
   dailyBonus         DailyBonus[]
+  nftPurchesHistory  NftPurchesHistory[]
+  nftWallet          NftWallet?
 
   @@map("users")
 }
@@ -288,6 +290,9 @@ model NftWallet {
   land                Int   @default(0)
   landPrice           Float @default(0)
 
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id])
+
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now())
 
@@ -296,6 +301,17 @@ model NftWallet {
 
 model NftPurchesHistory {
   id String @id @default(uuid())
+
+  name     String
+  title    String
+  quantity Int
+  price    Float
+  dailyRoi Float
+  duration Int
+  status   Status @default(ACTIVE)
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
 
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now())

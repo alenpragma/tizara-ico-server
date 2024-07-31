@@ -5,17 +5,6 @@ import pick from '../../../shared/pick';
 import sendResponse from '../../../shared/sendResponse';
 import { Services } from './transaction.service';
 
-const createToDb = catchAsync(async (req: Request, res: Response) => {
-  const result = await Services.createData(req.body);
-
-  sendResponse(res, {
-    statusCode: httpStatus.OK,
-    success: true,
-    message: 'Rcm Settings created successfully',
-    data: result,
-  });
-});
-
 const getAllFromDB = catchAsync(async (req: Request, res: Response) => {
   const user = req.user;
   const options = pick(req.query, ['limit', 'page', 'sortBy', 'sortOrder']);
@@ -42,20 +31,7 @@ const getAllFromDBForAdmin = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
-const updateOneInDB = catchAsync(async (req: Request, res: Response) => {
-  const { id } = req.params;
-  const result = await Services.updateDataById(id, req.body);
-  sendResponse(res, {
-    statusCode: httpStatus.OK,
-    success: true,
-    message: 'successfully updated',
-    data: result,
-  });
-});
-
 export const Controller = {
-  createToDb,
   getAllFromDB,
-  updateOneInDB,
   getAllFromDBForAdmin,
 };
