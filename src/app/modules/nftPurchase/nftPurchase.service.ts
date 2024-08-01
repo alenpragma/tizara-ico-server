@@ -2,6 +2,7 @@ import httpStatus from 'http-status';
 import { JwtPayload } from 'jsonwebtoken';
 import ApiError from '../../../errors/ApiError';
 import prisma from '../../../shared/prisma';
+import { distributedNFTLevelBonus } from './nftPurchase.utils';
 
 type WalletData = {
   id: string;
@@ -31,7 +32,7 @@ const create = async (
 
   return prisma.$transaction(async transactionClient => {
     // Fetch necessary data in parallel
-    const [findUser, nft, nftLevelSettings, findNftWallet, wallet] =
+    const [findUser, nft, nftBonusLevelSettings, findNftWallet, wallet] =
       await Promise.all([
         transactionClient.user.findUnique({ where: { id: user.id } }),
         transactionClient.nfts.findFirst({ where: { id: data.id } }),
@@ -46,8 +47,8 @@ const create = async (
     }
 
     // Validate that the NFT bonus level settings exist
-    if (!nftLevelSettings) {
-      throw new ApiError(httpStatus.BAD_REQUEST, 'NFT Bonus setting not found');
+    if (!nftBonusLevelSettings) {
+      throw new ApiError(httpStatus.BAD_REQUEST, 'NFT Bonus not found');
     }
 
     // Validate that the wallet exists
@@ -117,6 +118,15 @@ const create = async (
         },
       },
     });
+
+    if (findUser.referralCode && findUser.referralCode != 'admin$') {
+      await distributedNFTLevelBonus(
+        transactionClient,
+        findUser,
+        nftBonusLevelSettings,
+        nft,
+      );
+    }
 
     // Create purchase history entry, excluding walletName
     // eslint-disable-next-line no-unused-vars, @typescript-eslint/no-unused-vars

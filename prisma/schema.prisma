@@ -31,15 +31,16 @@ model User {
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now())
 
-  transactionHistory TransactionHistory[]
-  deposit            DepositRequest[]
-  wallet             Wallet?
-  buyCoinHistory     BuyCoinHistory[]
-  userStake          UserStake[]
-  stakeBonusHistory  StakeBonusHistory[]
-  dailyBonus         DailyBonus[]
-  nftPurchesHistory  NftPurchesHistory[]
-  nftWallet          NftWallet?
+  transactionHistory           TransactionHistory[]
+  deposit                      DepositRequest[]
+  wallet                       Wallet?
+  buyCoinHistory               BuyCoinHistory[]
+  userStake                    UserStake[]
+  stakeBonusHistory            StakeBonusHistory[]
+  dailyBonus                   DailyBonus[]
+  nftPurchesHistory            NftPurchesHistory[]
+  nftWallet                    NftWallet?
+  nftPurchaseLevelBonusHistory NftPurchaseLevelBonusHistory[]
 
   @@map("users")
 }
@@ -317,6 +318,22 @@ model NftPurchesHistory {
   updatedAt DateTime @default(now())
 
   @@map("nftPurchesHistory")
+}
+
+model NftPurchaseLevelBonusHistory {
+  id String @id @default(uuid())
+
+  bonusAmount Float
+  email       String
+  level       String
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  @@map("nftPurchaseLevelBonusHistory")
 }
 
 model IsVerifideEmail {
