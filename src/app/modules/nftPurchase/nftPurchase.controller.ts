@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import httpStatus from 'http-status';
 import catchAsync from '../../../shared/catchAsync';
+import pick from '../../../shared/pick';
 import sendResponse from '../../../shared/sendResponse';
 import { Services } from './nftPurchase.service';
 
@@ -17,22 +18,26 @@ const createToDb = catchAsync(async (req: Request, res: Response) => {
 });
 
 const getAllFromDB = catchAsync(async (req: Request, res: Response) => {
-  const result = await Services.getAllFromDB();
+  const user = req.user;
+  const options = pick(req.query, ['limit', 'page', 'sortBy', 'sortOrder']);
+
+  const result = await Services.getAllFromDB(user, options);
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
-    message: 'NFT Bonus Settings get successfully',
+    message: 'My Nft Purchased data get successfully',
     data: result,
   });
 });
 
-const updateOneInDB = catchAsync(async (req: Request, res: Response) => {
-  const { id } = req.params;
-  const result = await Services.updateRoomById(id, req.body);
+const getAllAdminFromDB = catchAsync(async (req: Request, res: Response) => {
+  const options = pick(req.query, ['limit', 'page', 'sortBy', 'sortOrder']);
+
+  const result = await Services.getAllFromDBForAdmin(options);
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
-    message: 'NFT Bonus Settings update successfully',
+    message: 'My Nft Purchased data get successfully',
     data: result,
   });
 });
@@ -40,5 +45,5 @@ const updateOneInDB = catchAsync(async (req: Request, res: Response) => {
 export const Controller = {
   createToDb,
   getAllFromDB,
-  updateOneInDB,
+  getAllAdminFromDB,
 };

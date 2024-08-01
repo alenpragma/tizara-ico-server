@@ -6,12 +6,12 @@ const router = express();
 
 router.post('/', auth(ENUM_USER_ROLE.USER), Controller.createToDb);
 
-router.get(
-  '/',
-  // auth(ENUM_USER_ROLE.ADMIN),
-  Controller.getAllFromDB,
-);
+router.get('/history', auth(ENUM_USER_ROLE.USER), Controller.getAllFromDB);
 
-router.patch('/:id', auth(ENUM_USER_ROLE.ADMIN), Controller.updateOneInDB);
+router.get(
+  '/all-purchase-history-admin',
+  auth(ENUM_USER_ROLE.ADMIN),
+  Controller.getAllAdminFromDB,
+);
 
 export const NftPurchaseRoutes = router;

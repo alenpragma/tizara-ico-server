@@ -1,6 +1,9 @@
 import httpStatus from 'http-status';
 import { JwtPayload } from 'jsonwebtoken';
 import ApiError from '../../../errors/ApiError';
+import { paginationHelpers } from '../../../helpers/paginationHelper';
+import { IGenericResponse } from '../../../interfaces/common';
+import { IPaginationOptions } from '../../../interfaces/pagination';
 import prisma from '../../../shared/prisma';
 import { distributedNFTLevelBonus } from './nftPurchase.utils';
 
@@ -139,26 +142,87 @@ const create = async (
     return nftPurches;
   });
 };
-const getAllFromDB = async (): Promise<NftPurchesHistory[]> => {
-  const result = await prisma.nftPurchesHistory.findMany({});
-  return result;
+
+// const getAllFromDB = async (): Promise<NftPurchesHistory[]> => {
+//   const result = await prisma.nftPurchesHistory.findMany({});
+//   return result;
+// };
+
+const getAllFromDB = async (
+  user: JwtPayload | null,
+  options: IPaginationOptions,
+): Promise<IGenericResponse<NftPurchesHistory[]>> => {
+  if (!user) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'user not found');
+  }
+
+  const userId = await prisma.user.findUnique({
+    where: {
+      id: user.id,
+    },
+  });
+  const { page, limit, skip } = paginationHelpers.calculatePagination(options);
+
+  const result = await prisma.nftPurchesHistory.findMany({
+    where: {
+      userId: userId?.id,
+    },
+    skip,
+    take: limit,
+    orderBy: {
+      createdAt: 'desc',
+    },
+  });
+  const total = await prisma.nftPurchesHistory.count({
+    where: {
+      userId: userId?.id,
+    },
+  });
+
+  return {
+    meta: {
+      total,
+      page,
+      limit,
+    },
+    data: result,
+  };
 };
 
-const updateRoomById = async (
-  id: string,
-  payload: Partial<NftPurchesHistory>,
-): Promise<NftPurchesHistory> => {
-  const result = await prisma.nftPurchesHistory.update({
-    where: {
-      id,
+const getAllFromDBForAdmin = async (
+  options: IPaginationOptions,
+): Promise<IGenericResponse<NftPurchesHistory[]>> => {
+  const { page, limit, skip } = paginationHelpers.calculatePagination(options);
+
+  const result = await prisma.nftPurchesHistory.findMany({
+    include: {
+      user: {
+        select: {
+          name: true,
+          email: true,
+        },
+      },
     },
-    data: payload,
+    skip,
+    take: limit,
+    orderBy: {
+      createdAt: 'desc',
+    },
   });
-  return result;
+  const total = await prisma.nftPurchesHistory.count({});
+
+  return {
+    meta: {
+      total,
+      page,
+      limit,
+    },
+    data: result,
+  };
 };
 
 export const Services = {
   create,
   getAllFromDB,
-  updateRoomById,
+  getAllFromDBForAdmin,
 };
