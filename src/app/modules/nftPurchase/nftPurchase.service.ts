@@ -122,6 +122,16 @@ const create = async (
       },
     });
 
+    // decrement nft quantiti
+    await transactionClient.nfts.update({
+      where: { id: nft.id },
+      data: {
+        quantity: {
+          decrement: 1,
+        },
+      },
+    });
+
     if (findUser.referralCode && findUser.referralCode != 'admin$') {
       await distributedNFTLevelBonus(
         transactionClient,

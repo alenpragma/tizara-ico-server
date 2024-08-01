@@ -7,6 +7,8 @@ import { Services } from './nftPurchase.service';
 
 const createToDb = catchAsync(async (req: Request, res: Response) => {
   const user = req.user;
+  console.log(req.body);
+
   const result = await Services.create(req.body, user);
 
   sendResponse(res, {

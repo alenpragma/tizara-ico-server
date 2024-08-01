@@ -9,6 +9,7 @@ import { NftRoutes } from '../modules/nft/nft.routes';
 import { NFTBonusSettingsRoutes } from '../modules/nftBonusSetting/nftBonusSetting.routes';
 import { NftLevelBonusRoutes } from '../modules/nftLevelBonus/nftLevelBonus.routes';
 import { NftPurchaseRoutes } from '../modules/nftPurchase/nftPurchase.routes';
+import { NFTWalletRoutes } from '../modules/nftWallet/nftWallet.routes';
 import { profileRoutes } from '../modules/profile/profile.routes';
 import { RcmRoutes } from '../modules/rcmSetting/rcm.routes';
 import { RoyBonusHistoryRoutes } from '../modules/royHistory/royHistory.routes';
@@ -100,6 +101,11 @@ const moduleRoutes = [
   {
     path: '/nft-bonus-settings',
     route: NFTBonusSettingsRoutes,
+  },
+
+  {
+    path: '/nft-wallets',
+    route: NFTWalletRoutes,
   },
 
   // {
