@@ -41,6 +41,7 @@ model User {
   nftPurchesHistory            NftPurchesHistory[]
   nftWallet                    NftWallet?
   nftPurchaseLevelBonusHistory NftPurchaseLevelBonusHistory[]
+  nftDailyRoiHistory           NftDailyRoiHistory[]
 
   @@map("users")
 }
@@ -314,8 +315,9 @@ model NftPurchesHistory {
   userId String
   user   User   @relation(fields: [userId], references: [id])
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @default(now())
+  createdAt          DateTime             @default(now())
+  updatedAt          DateTime             @default(now())
+  nftDailyRoiHistory NftDailyRoiHistory[]
 
   @@map("nftPurchesHistory")
 }
@@ -334,6 +336,23 @@ model NftPurchaseLevelBonusHistory {
   updatedAt DateTime @default(now())
 
   @@map("nftPurchaseLevelBonusHistory")
+}
+
+model NftDailyRoiHistory {
+  id String @id @default(uuid())
+
+  dailyRoi Float
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  myNftId String
+  myNft   NftPurchesHistory @relation(fields: [myNftId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  @@map("nftDailyRoiHistory")
 }
 
 model IsVerifideEmail {

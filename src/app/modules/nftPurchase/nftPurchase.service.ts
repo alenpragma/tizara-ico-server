@@ -112,7 +112,7 @@ const create = async (
       data: updateNFtWalletData,
     });
 
-    // Reduce the deposit wallet balance
+    // Reduce the users deposit wallet balance
     await transactionClient.wallet.update({
       where: { userId: user.id },
       data: {
@@ -122,7 +122,7 @@ const create = async (
       },
     });
 
-    // decrement nft quantiti
+    // decrement nft quantity
     await transactionClient.nfts.update({
       where: { id: nft.id },
       data: {

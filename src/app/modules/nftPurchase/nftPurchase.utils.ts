@@ -75,7 +75,7 @@ export const distributedNFTLevelBonus = async (
       // update native wallet
       transactionClient.wallet.update({
         where: { userId: userId },
-        data: { nativeWallet: { increment: bonusAmount } },
+        data: { depositWallet: { increment: bonusAmount } },
       }),
 
       transactionClient.nftPurchaseLevelBonusHistory.create({

@@ -7,6 +7,7 @@ import { GeneralSettingRoute } from '../modules/generalSettings/generalSettings.
 import { LevelBonusRoutes } from '../modules/levelBonus/levelBonus.routes';
 import { NftRoutes } from '../modules/nft/nft.routes';
 import { NFTBonusSettingsRoutes } from '../modules/nftBonusSetting/nftBonusSetting.routes';
+import { NftDailyRoiBonusHistoryRoutes } from '../modules/nftDailyRoiBonusHistory/nftDailyRoiBonusHistory.routes';
 import { NftLevelBonusRoutes } from '../modules/nftLevelBonus/nftLevelBonus.routes';
 import { NftPurchaseRoutes } from '../modules/nftPurchase/nftPurchase.routes';
 import { NFTWalletRoutes } from '../modules/nftWallet/nftWallet.routes';
@@ -102,10 +103,13 @@ const moduleRoutes = [
     path: '/nft-bonus-settings',
     route: NFTBonusSettingsRoutes,
   },
-
   {
     path: '/nft-wallets',
     route: NFTWalletRoutes,
+  },
+  {
+    path: '/nft-daily-roi-history',
+    route: NftDailyRoiBonusHistoryRoutes,
   },
 
   // {
