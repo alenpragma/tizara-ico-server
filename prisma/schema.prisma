@@ -253,8 +253,8 @@ model Nfts {
   quantity   Int
   price      Float
 
-  dailyRoi Int?
-  duration Int?
+  dailyRoi Int
+  duration Int
 
   status Status @default(ACTIVE)
 
@@ -309,8 +309,15 @@ model NftPurchesHistory {
   quantity Int
   price    Float
   dailyRoi Float
-  duration Int
-  status   Status @default(ACTIVE)
+
+  totalRoi   Float
+  monthlyRoi Float
+  duration   Int
+  status     Status @default(ACTIVE)
+
+  nftId                String
+  startDate            DateTime  @default(now())
+  lastDistributionDate DateTime?
 
   userId String
   user   User   @relation(fields: [userId], references: [id])

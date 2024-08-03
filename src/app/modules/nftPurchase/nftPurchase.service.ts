@@ -8,7 +8,7 @@ import prisma from '../../../shared/prisma';
 import { distributedNFTLevelBonus } from './nftPurchase.utils';
 
 type WalletData = {
-  id: string;
+  nftId: string;
   name: string;
   title: string;
   walletName: 'dome' | 'wagon' | 'hotelAndResort' | 'land';
@@ -17,6 +17,8 @@ type WalletData = {
   dailyRoi: number;
   duration: number;
   userId: string;
+  totalRoi: number;
+  monthlyRoi: number;
 };
 
 type NftPurchesHistory = {
@@ -38,7 +40,7 @@ const create = async (
     const [findUser, nft, nftBonusLevelSettings, findNftWallet, wallet] =
       await Promise.all([
         transactionClient.user.findUnique({ where: { id: user.id } }),
-        transactionClient.nfts.findFirst({ where: { id: data.id } }),
+        transactionClient.nfts.findFirst({ where: { id: data.nftId } }),
         transactionClient.nftBonusLevel.findFirst(),
         transactionClient.nftWallet.findUnique({ where: { userId: user.id } }),
         transactionClient.wallet.findUnique({ where: { userId: user.id } }),
@@ -141,9 +143,18 @@ const create = async (
       );
     }
 
+    data.totalRoi = (nft.price / 100) * data.dailyRoi;
+
+    data.monthlyRoi = Number((data.totalRoi / data.duration).toFixed(2));
+    if (Number.isNaN(data.monthlyRoi)) {
+      data.monthlyRoi = 0;
+    }
+
+    console.log(data.monthlyRoi, 'data.monthlyRoi');
+
     // Create purchase history entry, excluding walletName
     // eslint-disable-next-line no-unused-vars, @typescript-eslint/no-unused-vars
-    const { walletName, id, ...purchaseData } = data;
+    const { walletName, ...purchaseData } = data;
 
     const nftPurches = await transactionClient.nftPurchesHistory.create({
       data: purchaseData,

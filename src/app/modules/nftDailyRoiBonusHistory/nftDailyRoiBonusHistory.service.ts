@@ -29,6 +29,7 @@ const getAllFromDB = async (
           phone: true,
         },
       },
+      myNft: true,
     },
     skip,
     take: limit,
