@@ -16,13 +16,15 @@ const distributeMonthlyNFTRoi = async (req: Request, res: Response) => {
       const lastDistributionDate = nft.lastDistributionDate
         ? new Date(nft.lastDistributionDate)
         : startDate;
+
       const endDate = new Date(startDate);
       endDate.setMonth(startDate.getMonth() + nft.duration);
-      console.log(startDate.toLocaleString());
-      console.log(endDate.toLocaleString());
 
       // Check if the end date has passed
+      console.log(now, endDate, 'now, endDate');
       if (now >= endDate) {
+        console.log('to inactive');
+
         // Update the status of the expired NFT to 'INACTIVE'
         await prisma.nftPurchesHistory.update({
           where: { id: nft.id },
@@ -34,9 +36,11 @@ const distributeMonthlyNFTRoi = async (req: Request, res: Response) => {
       // Calculate the time difference in milliseconds
       const diffTime = now.getTime() - lastDistributionDate.getTime();
       // Convert milliseconds to days
-      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+      const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
 
       if (diffDays >= 30) {
+        console.log(diffDays, 'diffDays in');
+
         // Update the user's deposit wallet with the monthly ROI if applicable
         if (nft.monthlyRoi > 0) {
           await prisma.wallet.update({

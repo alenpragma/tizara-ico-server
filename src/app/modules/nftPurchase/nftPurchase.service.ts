@@ -47,6 +47,7 @@ const create = async (
       ]);
 
     // Validate that the user exists
+
     if (!findUser) {
       throw new ApiError(httpStatus.BAD_REQUEST, 'User not found');
     }
@@ -64,6 +65,10 @@ const create = async (
     // Validate that the NFT exists
     if (!nft) {
       throw new ApiError(httpStatus.BAD_REQUEST, 'NFT not found');
+    }
+
+    if (nft?.quantity == 0 || nft?.quantity <= 0) {
+      throw new ApiError(httpStatus.BAD_REQUEST, 'NFT is not available');
     }
 
     // Validate the NFT price is not higher than the user's deposit wallet balance
