@@ -12,6 +12,8 @@ const create = async (
   data: DepositRequest,
   user: any,
 ): Promise<DepositRequest> => {
+  console.log(data);
+
   data.userId = user.id;
 
   const depositMethod = await prisma.depositMethod.findUnique({
@@ -37,21 +39,6 @@ const getAllDataFromDB = async (id: string): Promise<DepositRequest[]> => {
   const result = await prisma.depositRequest.findMany({
     where: {
       userId: id,
-    },
-    include: {
-      depositMethod: {
-        select: {
-          paymentMethod: true,
-          network: true,
-          walletNo: true,
-        },
-      },
-      user: {
-        select: {
-          email: true,
-          name: true,
-        },
-      },
     },
   });
 

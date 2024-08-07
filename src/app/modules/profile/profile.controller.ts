@@ -34,6 +34,7 @@ const getMyTeamFromDb = catchAsync(async (req: Request, res: Response) => {
 const updateOneInDB = catchAsync(async (req: Request, res: Response) => {
   const { id } = req.params;
   const data = req.body;
+
   // const file = req?.file;
   // console.log(file);
 
@@ -55,8 +56,22 @@ const updateOneInDB = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const updateAddressOneInDB = catchAsync(async (req: Request, res: Response) => {
+  const { id } = req.params;
+  const data = req.body;
+
+  const result = await Services.updateAddressById(id, data);
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: 'Address updated successfully',
+    data: result,
+  });
+});
+
 export const ProfileController = {
   getProfile,
   updateOneInDB,
   getMyTeamFromDb,
+  updateAddressOneInDB,
 };

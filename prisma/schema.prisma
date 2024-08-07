@@ -17,10 +17,13 @@ model User {
   phone        String
   password     String
   referralCode String
-  isActive     Boolean @default(false)
-  isRcm        Boolean @default(false)
-  isVerified   Boolean @default(false)
-  status       Boolean @default(true)
+  privateKey   String?
+  address      String?
+
+  isActive   Boolean @default(false)
+  isRcm      Boolean @default(false)
+  isVerified Boolean @default(false)
+  status     Boolean @default(true)
 
   role         RoleType @default(USER)
   profileImage String?
@@ -117,8 +120,9 @@ model DepositMethod {
 model DepositRequest {
   id String @id @default(uuid())
 
-  amount String
-  trxId  String
+  amount  String // value
+  trxId   String // hash
+  address String // address
 
   userId          String
   user            User          @relation(fields: [userId], references: [id])

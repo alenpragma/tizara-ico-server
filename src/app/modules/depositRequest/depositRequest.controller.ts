@@ -36,6 +36,8 @@ const updateOneInDB = catchAsync(async (req: Request, res: Response) => {
   const { id } = req.params;
 
   const result = await Services.updateOneInDB(id, req.body);
+  console.log(result);
+
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,

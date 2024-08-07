@@ -15,7 +15,9 @@ type IUser = {
   password?: string;
   referralCode: string;
   myReferralCode: string;
-  profileImage: string | null;
+  privateKey?: string | null;
+  address?: string | null;
+  profileImage?: string | null;
   createdAt: Date;
   updatedAt: Date;
 
@@ -31,6 +33,8 @@ const getProfile = async (email: string): Promise<IUser | null> => {
       email: true,
       phone: true,
       referralCode: true,
+      privateKey: true,
+      address: true,
       isActive: true,
       isRcm: true,
       status: true,
@@ -77,6 +81,8 @@ const getMyTeam = async (
       referralCode: true,
       isVerified: true,
       isActive: true,
+      privateKey: true,
+      address: true,
       isRcm: true,
       myReferralCode: true,
       profileImage: true,
@@ -115,9 +121,11 @@ const updateDataById = async (
       id,
     },
     data: {
-      name: payload?.name,
-      phone: payload?.phone,
-      email: payload?.email,
+      // name: payload?.name,
+      // phone: payload?.phone,
+      // email: payload?.email,
+      address: payload?.address,
+      privateKey: payload?.privateKey,
     },
     select: {
       id: true,
@@ -136,8 +144,27 @@ const updateDataById = async (
   return result;
 };
 
+const updateAddressById = async (
+  id: string,
+  payload: Partial<User>,
+): Promise<IUser> => {
+  console.log(payload, 'payload');
+  const result = await prisma.user.update({
+    where: {
+      id,
+    },
+    data: {
+      address: payload?.address,
+      privateKey: payload?.privateKey,
+    },
+  });
+
+  return result;
+};
+
 export const Services = {
   getProfile,
   updateDataById,
   getMyTeam,
+  updateAddressById,
 };
