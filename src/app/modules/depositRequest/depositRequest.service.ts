@@ -12,31 +12,34 @@ import { IAcademicSemesterFilterRequest } from './depositRequest.interface';
 const create = async (data: any, user: any): Promise<DepositRequest> => {
   data.userId = user.id;
   data.amount = data.amount.toString();
-  data.status = 'APPROVE';
+
+  if (data.amount >= 10) {
+    data.status = 'APPROVE';
+  }
   const result = await prisma.depositRequest.create({
     data: data,
   });
 
-  const wallet = await prisma.wallet.findUnique({
-    where: {
-      userId: user.id,
-    },
-  });
+  if (data.amount >= 10) {
+    const wallet = await prisma.wallet.findUnique({
+      where: {
+        userId: user.id,
+      },
+    });
 
-  if (!wallet) {
-    throw new Error(`Wallet not found for userId: ${user.id}`);
+    if (!wallet) {
+      throw new Error(`Wallet not found for userId: ${user.id}`);
+    }
+    const depositBalance = wallet.depositWallet + toFloat(data.amount);
+    await prisma.wallet.update({
+      where: {
+        userId: user.id,
+      },
+      data: {
+        depositWallet: depositBalance,
+      },
+    });
   }
-
-  const depositBalance = wallet.depositWallet + toFloat(data.amount);
-
-  await prisma.wallet.update({
-    where: {
-      userId: user.id,
-    },
-    data: {
-      depositWallet: depositBalance,
-    },
-  });
 
   return result;
 };
@@ -142,13 +145,13 @@ const getAllDataFromDBAdmin = async (
   const result = await prisma.depositRequest.findMany({
     where: whereCondations,
     include: {
-      depositMethod: {
-        select: {
-          paymentMethod: true,
-          network: true,
-          walletNo: true,
-        },
-      },
+      // depositMethod: {
+      //   select: {
+      //     paymentMethod: true,
+      //     network: true,
+      //     walletNo: true,
+      //   },
+      // },
       user: {
         select: {
           email: true,
