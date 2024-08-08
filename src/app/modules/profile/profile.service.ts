@@ -121,11 +121,9 @@ const updateDataById = async (
       id,
     },
     data: {
-      // name: payload?.name,
-      // phone: payload?.phone,
-      // email: payload?.email,
-      address: payload?.address,
-      privateKey: payload?.privateKey,
+      name: payload?.name,
+      phone: payload?.phone,
+      email: payload?.email,
     },
     select: {
       id: true,

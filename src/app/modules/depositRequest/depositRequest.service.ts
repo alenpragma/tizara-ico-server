@@ -1,5 +1,6 @@
 import { DepositRequest, Prisma } from '@prisma/client';
 import httpStatus from 'http-status';
+import { toFloat } from 'validator';
 import ApiError from '../../../errors/ApiError';
 import { paginationHelpers } from '../../../helpers/paginationHelper';
 import { IGenericResponse } from '../../../interfaces/common';
@@ -8,28 +9,33 @@ import prisma from '../../../shared/prisma';
 import { AcademicSemesterSearchableField } from './depositRequest.constance';
 import { IAcademicSemesterFilterRequest } from './depositRequest.interface';
 
-const create = async (
-  data: DepositRequest,
-  user: any,
-): Promise<DepositRequest> => {
-  console.log(data);
-
+const create = async (data: any, user: any): Promise<DepositRequest> => {
   data.userId = user.id;
+  data.amount = data.amount.toString();
+  data.status = 'APPROVE';
+  const result = await prisma.depositRequest.create({
+    data: data,
+  });
 
-  const depositMethod = await prisma.depositMethod.findUnique({
+  const wallet = await prisma.wallet.findUnique({
     where: {
-      id: data.depositMethodId,
+      userId: user.id,
     },
   });
 
-  if (Number(data?.amount) > Number(depositMethod?.maximum)) {
-    throw new ApiError(httpStatus.BAD_REQUEST, 'Amount is too high');
+  if (!wallet) {
+    throw new Error(`Wallet not found for userId: ${user.id}`);
   }
-  if (Number(data?.amount) < Number(depositMethod?.minimum)) {
-    throw new ApiError(httpStatus.BAD_REQUEST, 'Amount is too Low');
-  }
-  const result = await prisma.depositRequest.create({
-    data: data,
+
+  const depositBalance = wallet.depositWallet + toFloat(data.amount);
+
+  await prisma.wallet.update({
+    where: {
+      userId: user.id,
+    },
+    data: {
+      depositWallet: depositBalance,
+    },
   });
 
   return result;

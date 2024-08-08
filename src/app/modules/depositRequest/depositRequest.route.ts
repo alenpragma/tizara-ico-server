@@ -30,7 +30,7 @@ router.patch(
 router.post(
   '/',
   auth(ENUM_USER_ROLE.USER),
-  validateRequest(DepositRequestValidation.create),
+  // validateRequest(DepositRequestValidation.create),
   Controller.create,
 );
 
