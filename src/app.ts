@@ -6,7 +6,7 @@ import globalErrorHandler from './app/middlewares/globalErrorHandler';
 import routes from './app/routes';
 
 import cookieParser from 'cookie-parser';
-import distributeDailyNFTRoi from './app/cron/nftRoiCorn';
+import allTransaction from './app/cron/transactionPaymentCorn';
 
 const app: Application = express();
 
@@ -34,8 +34,11 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 app.use('/api/v1', routes);
-app.use('/api/nftcron', distributeDailyNFTRoi);
+
+app.use('/api/send-transaction', allTransaction);
+// app.use('/api/nftcron', distributeDailyNFTRoi);
 // app.use('/api/cron', distributeDailyRoyalty);
+
 app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 
 // cron.schedule('*/2 * * * *', distributeDailyRoyalty, {

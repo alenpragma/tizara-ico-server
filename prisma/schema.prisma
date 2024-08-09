@@ -122,16 +122,18 @@ model DepositRequest {
 
   amount  String // value
   trxId   String // hash
-  address String // address
+  address String?
 
   userId          String
   user            User          @relation(fields: [userId], references: [id])
   depositMethodId String
   depositMethod   DepositMethod @relation(fields: [depositMethodId], references: [id])
 
-  status    DepositRequestStatus @default(PENDING)
-  createdAt DateTime             @default(now())
-  updatedAt DateTime             @default(now())
+  status        DepositRequestStatus @default(PENDING)
+  isAdminUpdate Boolean              @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
 
   @@map("depositRequests")
 }
