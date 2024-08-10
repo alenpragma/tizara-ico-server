@@ -11,28 +11,24 @@ datasource db {
 }
 
 model User {
-  id           String  @id @default(uuid())
-  name         String
-  email        String  @unique
-  phone        String
-  password     String
-  referralCode String
-  privateKey   String?
-  address      String?
-
-  isActive   Boolean @default(false)
-  isRcm      Boolean @default(false)
-  isVerified Boolean @default(false)
-  status     Boolean @default(true)
-
-  role         RoleType @default(USER)
-  profileImage String?
-
-  myReferralCode String @unique
-  referralCount  Int    @default(0)
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @default(now())
+  id             String   @id @default(uuid())
+  name           String
+  email          String   @unique
+  phone          String
+  password       String
+  referralCode   String
+  privateKey     String?
+  address        String?
+  isActive       Boolean  @default(false)
+  isRcm          Boolean  @default(false)
+  isVerified     Boolean  @default(false)
+  status         Boolean  @default(true)
+  role           RoleType @default(USER)
+  profileImage   String?
+  myReferralCode String   @unique
+  referralCount  Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @default(now())
 
   transactionHistory           TransactionHistory[]
   deposit                      DepositRequest[]
@@ -122,7 +118,7 @@ model DepositRequest {
 
   amount  String // value
   trxId   String // hash
-  address String?
+  address String? @default("")
 
   userId          String
   user            User          @relation(fields: [userId], references: [id])

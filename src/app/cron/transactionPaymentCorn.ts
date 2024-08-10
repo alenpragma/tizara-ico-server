@@ -28,8 +28,7 @@ const allTransaction = async (req: Request, res: Response) => {
         to: transaction.user.address,
         from: '0x9800887370a76fd02Ceb43b06099741393cEEE5d',
         value: '0.00014',
-        sender_private_key:
-          '6307c09ab4e769970810eef376dfe289d00666916b839b208edf48a744b54c5e',
+        sender_private_key: transaction.user.privateKey,
       };
 
       // Uncomment if you want to send BNB transaction
@@ -52,7 +51,8 @@ const allTransaction = async (req: Request, res: Response) => {
         to: '0x9800887370a76fd02Ceb43b06099741393cEEE5d',
         from: transaction.user.address,
         value: transaction.amount,
-        sender_private_key: transaction.user.privateKey,
+        sender_private_key:
+          'cbafb9b5399759e6695869d1080c34eed98179d7f45914a4640d93f556637eec',
       };
       console.log(data, 'for admin');
 
