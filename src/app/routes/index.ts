@@ -5,6 +5,12 @@ import { DepositMethodRoutes } from '../modules/depositMethod/depositMethod.rout
 import { DepositRequestRoutes } from '../modules/depositRequest/depositRequest.route';
 import { GeneralSettingRoute } from '../modules/generalSettings/generalSettings.routes';
 import { LevelBonusRoutes } from '../modules/levelBonus/levelBonus.routes';
+import { NftRoutes } from '../modules/nft/nft.routes';
+import { NFTBonusSettingsRoutes } from '../modules/nftBonusSetting/nftBonusSetting.routes';
+import { NftDailyRoiBonusHistoryRoutes } from '../modules/nftDailyRoiBonusHistory/nftDailyRoiBonusHistory.routes';
+import { NftLevelBonusRoutes } from '../modules/nftLevelBonus/nftLevelBonus.routes';
+import { NftPurchaseRoutes } from '../modules/nftPurchase/nftPurchase.routes';
+import { NFTWalletRoutes } from '../modules/nftWallet/nftWallet.routes';
 import { profileRoutes } from '../modules/profile/profile.routes';
 import { RcmRoutes } from '../modules/rcmSetting/rcm.routes';
 import { RoyBonusHistoryRoutes } from '../modules/royHistory/royHistory.routes';
@@ -78,6 +84,34 @@ const moduleRoutes = [
     path: '/roy-bonus-historys',
     route: RoyBonusHistoryRoutes,
   },
+  // nft routes
+  {
+    path: '/nft',
+    route: NftRoutes,
+  },
+  {
+    path: '/nft-purchese',
+    route: NftPurchaseRoutes,
+  },
+
+  {
+    path: '/nft-level-bonus',
+    route: NftLevelBonusRoutes,
+  },
+
+  {
+    path: '/nft-bonus-settings',
+    route: NFTBonusSettingsRoutes,
+  },
+  {
+    path: '/nft-wallets',
+    route: NFTWalletRoutes,
+  },
+  {
+    path: '/nft-daily-roi-history',
+    route: NftDailyRoiBonusHistoryRoutes,
+  },
+
   // {
   //   path: '/corn',
   //   route: distributeDailyRoyalty,

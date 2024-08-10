@@ -11,33 +11,36 @@ datasource db {
 }
 
 model User {
-  id           String  @id @default(uuid())
-  name         String
-  email        String  @unique
-  phone        String
-  password     String
-  referralCode String
-  isActive     Boolean @default(false)
-  isRcm        Boolean @default(false)
-  isVerified   Boolean @default(false)
-  status       Boolean @default(true)
+  id             String   @id @default(uuid())
+  name           String
+  email          String   @unique
+  phone          String
+  password       String
+  referralCode   String
+  privateKey     String?
+  address        String?
+  isActive       Boolean  @default(false)
+  isRcm          Boolean  @default(false)
+  isVerified     Boolean  @default(false)
+  status         Boolean  @default(true)
+  role           RoleType @default(USER)
+  profileImage   String?
+  myReferralCode String   @unique
+  referralCount  Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @default(now())
 
-  role         RoleType @default(USER)
-  profileImage String?
-
-  myReferralCode String @unique
-  referralCount  Int    @default(0)
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @default(now())
-
-  transactionHistory TransactionHistory[]
-  deposit            DepositRequest[]
-  wallet             Wallet?
-  buyCoinHistory     BuyCoinHistory[]
-  userStake          UserStake[]
-  stakeBonusHistory  StakeBonusHistory[]
-  dailyBonus         DailyBonus[]
+  transactionHistory           TransactionHistory[]
+  deposit                      DepositRequest[]
+  wallet                       Wallet?
+  buyCoinHistory               BuyCoinHistory[]
+  userStake                    UserStake[]
+  stakeBonusHistory            StakeBonusHistory[]
+  dailyBonus                   DailyBonus[]
+  nftPurchesHistory            NftPurchesHistory[]
+  nftWallet                    NftWallet?
+  nftPurchaseLevelBonusHistory NftPurchaseLevelBonusHistory[]
+  nftDailyRoiHistory           NftDailyRoiHistory[]
 
   @@map("users")
 }
@@ -113,17 +116,20 @@ model DepositMethod {
 model DepositRequest {
   id String @id @default(uuid())
 
-  amount String
-  trxId  String
+  amount  String // value
+  trxId   String // hash
+  address String? @default("")
 
   userId          String
   user            User          @relation(fields: [userId], references: [id])
   depositMethodId String
   depositMethod   DepositMethod @relation(fields: [depositMethodId], references: [id])
 
-  status    DepositRequestStatus @default(PENDING)
-  createdAt DateTime             @default(now())
-  updatedAt DateTime             @default(now())
+  status        DepositRequestStatus @default(PENDING)
+  isAdminUpdate Boolean              @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
 
   @@map("depositRequests")
 }
@@ -238,6 +244,124 @@ model DailyBonus {
   updatedAt DateTime @default(now())
 
   @@map("dailyBonus")
+}
+
+model Nfts {
+  id         String  @id @default(uuid())
+  name       String
+  img        String
+  title      String
+  walletName String?
+  quantity   Int
+  price      Float
+
+  dailyRoi Int
+  duration Int
+
+  status Status @default(ACTIVE)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  @@map("nft")
+}
+
+model NftBonusLevel {
+  id String @id @default(uuid())
+
+  levelOne   Float
+  levelTwo   Float
+  levelThree Float
+  levelFour  Float
+  levelFive  Float
+  levelSix   Float
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  @@map("nftBonusLevel")
+}
+
+model NftWallet {
+  id String @id @default(uuid())
+
+  dome                Int   @default(0)
+  domePrice           Float @default(0)
+  wagon               Int   @default(0)
+  wagonPrice          Float @default(0)
+  hotelAndResort      Int   @default(0)
+  hotelAndResortPrice Float @default(0)
+  land                Int   @default(0)
+  landPrice           Float @default(0)
+
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  @@map("nftWallet")
+}
+
+model NftPurchesHistory {
+  id String @id @default(uuid())
+
+  name     String
+  title    String
+  quantity Int
+  price    Float
+  dailyRoi Float
+
+  totalRoi   Float
+  monthlyRoi Float
+  duration   Int
+  status     Status @default(ACTIVE)
+
+  nftId                String
+  startDate            DateTime  @default(now())
+  lastDistributionDate DateTime?
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  createdAt          DateTime             @default(now())
+  updatedAt          DateTime             @default(now())
+  nftDailyRoiHistory NftDailyRoiHistory[]
+
+  @@map("nftPurchesHistory")
+}
+
+model NftPurchaseLevelBonusHistory {
+  id String @id @default(uuid())
+
+  bonusAmount Float
+  email       String
+  level       String
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  @@map("nftPurchaseLevelBonusHistory")
+}
+
+model NftDailyRoiHistory {
+  id String @id @default(uuid())
+
+  dailyRoi Float
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  myNftId String
+  myNft   NftPurchesHistory @relation(fields: [myNftId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  @@map("nftDailyRoiHistory")
 }
 
 model IsVerifideEmail {

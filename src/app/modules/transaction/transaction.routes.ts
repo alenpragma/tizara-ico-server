@@ -12,8 +12,4 @@ router.get(
 
 router.get('/', auth(ENUM_USER_ROLE.USER), Controller.getAllFromDB);
 
-router.post('/', auth(ENUM_USER_ROLE.USER), Controller.createToDb);
-
-router.patch('/:id', auth(ENUM_USER_ROLE.USER), Controller.updateOneInDB);
-
 export const TransactionHistory = router;

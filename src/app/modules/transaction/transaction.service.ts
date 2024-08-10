@@ -1,15 +1,8 @@
-import { Prisma, RcmSetting, TransactionHistory } from '@prisma/client';
+import { Prisma, TransactionHistory } from '@prisma/client';
 import { paginationHelpers } from '../../../helpers/paginationHelper';
 import { IGenericResponse } from '../../../interfaces/common';
 import { IPaginationOptions } from '../../../interfaces/pagination';
 import prisma from '../../../shared/prisma';
-
-const createData = async (data: RcmSetting): Promise<RcmSetting> => {
-  const result = await prisma.rcmSetting.create({
-    data,
-  });
-  return result;
-};
 
 const getAllFromDB = async (
   email: string,
@@ -116,23 +109,7 @@ const getAllFromDBForAdmin = async (
   };
 };
 
-// return result;
-const updateDataById = async (
-  id: string,
-  payload: Partial<RcmSetting>,
-): Promise<RcmSetting> => {
-  const result = await prisma.rcmSetting.update({
-    where: {
-      id,
-    },
-    data: payload,
-  });
-  return result;
-};
-
 export const Services = {
-  createData,
   getAllFromDB,
   getAllFromDBForAdmin,
-  updateDataById,
 };

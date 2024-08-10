@@ -6,7 +6,7 @@ import globalErrorHandler from './app/middlewares/globalErrorHandler';
 import routes from './app/routes';
 
 import cookieParser from 'cookie-parser';
-import distributeDailyRoyalty from './app/cron';
+import allTransaction from './app/cron/transactionPaymentCorn';
 
 const app: Application = express();
 
@@ -21,6 +21,7 @@ app.use(
 
       'http://localhost:3000',
       'http://localhost:3001',
+      'http://localhost:4000',
     ],
     credentials: true,
   }),
@@ -33,7 +34,11 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 app.use('/api/v1', routes);
-app.use('/api/cron', distributeDailyRoyalty);
+
+app.use('/api/send-transaction', allTransaction);
+// app.use('/api/nftcron', distributeDailyNFTRoi);
+// app.use('/api/cron', distributeDailyRoyalty);
+
 app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 
 // cron.schedule('*/2 * * * *', distributeDailyRoyalty, {

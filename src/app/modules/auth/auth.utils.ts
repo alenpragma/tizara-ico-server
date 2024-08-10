@@ -185,7 +185,6 @@ export const updateReferrerWalletAndCount = async (
   const bonusPromises = referredUsers.map((referredUser, index) => {
     const bonusAmount = bonusLevels[index];
     const userId = referredUser.id;
-
     return Promise.all([
       transactionClient.wallet.update({
         where: { userId: userId },

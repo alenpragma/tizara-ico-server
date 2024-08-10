@@ -1,4 +1,0 @@
--- AlterTable
-ALTER TABLE "stakeBonusLevel" ALTER COLUMN "levelFive" DROP DEFAULT,
-ALTER COLUMN "levelFour" DROP DEFAULT,
-ALTER COLUMN "levelSix" DROP DEFAULT;
