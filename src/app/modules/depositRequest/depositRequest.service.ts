@@ -13,6 +13,14 @@ const create = async (data: any, user: any): Promise<DepositRequest> => {
   data.userId = user.id;
   data.amount = data.amount.toString();
 
+  const depositMethod = await prisma.depositMethod.findFirst({});
+
+  if (!depositMethod) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'Deposit method not found');
+  }
+  data.depositMethodId = depositMethod.id;
+  console.log(data);
+
   if (data.amount >= 10) {
     data.status = 'APPROVE';
   }
@@ -28,7 +36,7 @@ const create = async (data: any, user: any): Promise<DepositRequest> => {
     });
 
     if (!wallet) {
-      throw new Error(`Wallet not found for userId: ${user.id}`);
+      throw new ApiError(httpStatus.BAD_GATEWAY, `Wallet not found`);
     }
     const depositBalance = wallet.depositWallet + toFloat(data.amount);
     await prisma.wallet.update({
