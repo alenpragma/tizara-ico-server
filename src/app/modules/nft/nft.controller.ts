@@ -60,8 +60,8 @@ const updateOneInDB = catchAsync(async (req: Request, res: Response) => {
   const file = req?.file;
 
   if (file) {
-    const baseUrl = `${req.protocol}://${req.get('host')}`;
-    const imageUrl = `${baseUrl}/uploads/${file!.filename}`;
+    // const baseUrl = `${req.protocol}://${req.get('host')}`;
+    const imageUrl = `https://api.tizara.co/uploads/${file!.filename}`;
 
     data.data.img = imageUrl;
   }
