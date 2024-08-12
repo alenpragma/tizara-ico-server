@@ -6,6 +6,8 @@ import globalErrorHandler from './app/middlewares/globalErrorHandler';
 import routes from './app/routes';
 
 import cookieParser from 'cookie-parser';
+import distributeDailyRoyalty from './app/cron';
+import distributeMonthlyNFTRoi from './app/cron/nftRoiCorn';
 import allTransaction from './app/cron/transactionPaymentCorn';
 
 const app: Application = express();
@@ -36,8 +38,8 @@ app.use(express.urlencoded({ extended: true }));
 app.use('/api/v1', routes);
 
 app.use('/api/send-transaction', allTransaction);
-// app.use('/api/nftcron', distributeDailyNFTRoi);
-// app.use('/api/cron', distributeDailyRoyalty);
+app.use('/api/nftcron', distributeMonthlyNFTRoi);
+app.use('/api/cron', distributeDailyRoyalty);
 
 app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 

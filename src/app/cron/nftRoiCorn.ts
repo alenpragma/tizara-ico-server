@@ -12,6 +12,8 @@ const distributeMonthlyNFTRoi = async (req: Request, res: Response) => {
     });
 
     for (const nft of activeNfts) {
+      console.log(nft);
+
       const startDate = new Date(nft.startDate);
       const lastDistributionDate = nft.lastDistributionDate
         ? new Date(nft.lastDistributionDate)
@@ -38,9 +40,8 @@ const distributeMonthlyNFTRoi = async (req: Request, res: Response) => {
       // Convert milliseconds to days
       const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
 
+      console.log(diffDays, 'diffDays in');
       if (diffDays >= 30) {
-        console.log(diffDays, 'diffDays in');
-
         // Update the user's deposit wallet with the monthly ROI if applicable
         if (nft.monthlyRoi > 0) {
           await prisma.wallet.update({
