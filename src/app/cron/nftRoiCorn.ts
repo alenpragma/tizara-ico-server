@@ -1,12 +1,12 @@
-import { Request, Response } from 'express';
+import { errorlogger, logger } from '../../shared/logger';
 import prisma from '../../shared/prisma';
 
-const distributeMonthlyNFTRoi = async (req: Request, res: Response) => {
-  console.log('Start cron job');
+const distributeMonthlyNFTRoi = async () => {
+  logger.info('Start cron job');
   try {
     const now = new Date();
     // Simulate the current date to be 2 months after the start date for testing
-    // const now = new Date('2025-03-09T04:45:16.580Z'); // Adjust as needed
+    // const now = new Date('2024-09-13T04:45:16.580Z'); // Adjust as needed
 
     const activeNfts = await prisma.nftPurchesHistory.findMany({
       where: { status: 'ACTIVE' },
@@ -46,7 +46,7 @@ const distributeMonthlyNFTRoi = async (req: Request, res: Response) => {
               where: { userId: nft.userId },
               data: {
                 depositWallet: {
-                  increment: nft.monthlyRoi,
+                  increment: parseFloat(nft.monthlyRoi.toFixed(2)),
                 },
               },
             }),
@@ -65,17 +65,15 @@ const distributeMonthlyNFTRoi = async (req: Request, res: Response) => {
             }),
           ]);
 
-          console.log(`Distributed monthly ROI for NFT ID: ${nft.id}`);
+          logger.info(`Distributed monthly ROI for NFT ID: ${nft.id}`);
         } catch (error) {
-          console.error(`Error processing NFT ID: ${nft.id}`, error);
+          errorlogger.info(`Error processing NFT ID: ${nft.id}`, error);
         }
       }
     }
-
-    res.status(200).send('NFT royalty distribution completed.');
+    return;
   } catch (error) {
     console.error('Error distributing monthly ROI:', error);
-    res.status(500).send('Error distributing monthly ROI');
   }
 };
 

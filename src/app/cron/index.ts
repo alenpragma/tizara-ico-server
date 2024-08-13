@@ -1,8 +1,7 @@
-import { Request, Response } from 'express';
 import prisma from '../../shared/prisma';
 
 // Function to calculate daily royalty and update wallets
-const distributeDailyRoyalty = async (req: Request, res: Response) => {
+const distributeDailyRoyalty = async () => {
   console.log('start corn');
   try {
     const now = new Date();
@@ -13,6 +12,8 @@ const distributeDailyRoyalty = async (req: Request, res: Response) => {
     });
 
     for (const stake of activeStakes) {
+      console.log(stake, 'u stake');
+
       const startDate = new Date(stake.createdAt);
       const endDate = new Date(startDate);
       endDate.setDate(startDate.getDate() + parseInt(stake.duration, 10));
@@ -56,9 +57,8 @@ const distributeDailyRoyalty = async (req: Request, res: Response) => {
           userStakeId: stake.id,
         },
       });
-      // console.log(royHistory, 'royHistory ');
+      console.log('royHistory ');
     }
-    res.status(200).send('Daily royalty distribution completed.');
   } catch (error) {
     console.error('Error distributing daily royalty:', error);
   }
