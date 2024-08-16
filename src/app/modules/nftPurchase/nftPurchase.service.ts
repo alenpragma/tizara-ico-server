@@ -54,7 +54,7 @@ const create = async (
 
     // Validate that the NFT bonus level settings exist
     if (!nftBonusLevelSettings) {
-      throw new ApiError(httpStatus.BAD_REQUEST, 'NFT Bonus not found');
+      throw new ApiError(httpStatus.BAD_REQUEST, 'NFT level Bonus  not found');
     }
 
     // Validate that the wallet exists
@@ -150,7 +150,8 @@ const create = async (
 
     data.totalRoi = (nft.price / 100) * data.dailyRoi;
 
-    data.monthlyRoi = Number((data.totalRoi / data.duration).toFixed(2));
+    data.monthlyRoi = Number((data.totalRoi / 12).toFixed(2));
+
     if (Number.isNaN(data.monthlyRoi)) {
       data.monthlyRoi = 0;
     }

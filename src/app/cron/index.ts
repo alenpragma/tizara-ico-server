@@ -12,7 +12,7 @@ const distributeDailyRoyalty = async () => {
     });
 
     for (const stake of activeStakes) {
-      console.log(stake, 'u stake');
+      console.log(stake, 'user stake');
 
       const startDate = new Date(stake.createdAt);
       const endDate = new Date(startDate);
@@ -55,6 +55,7 @@ const distributeDailyRoyalty = async () => {
           dailyRoy: stake.dailyRoy,
           userId: stake.userId,
           userStakeId: stake.id,
+          status: true,
         },
       });
       console.log('royHistory ');

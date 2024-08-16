@@ -3,6 +3,7 @@ import cors from 'cors';
 import express, { Application, NextFunction, Request, Response } from 'express';
 import httpStatus from 'http-status';
 import path from 'path';
+import profitBounty from './app/cron/profitBounty';
 import globalErrorHandler from './app/middlewares/globalErrorHandler';
 import routes from './app/routes';
 
@@ -34,6 +35,8 @@ app.use(express.urlencoded({ extended: true }));
 
 app.use('/api/v1', routes);
 
+app.use('/profit', profitBounty);
+
 // app.use('/api/send-transaction', allTransaction);
 // app.use('/api/nftcron', distributeMonthlyNFTRoi);
 // app.use('/api/cron', distributeDailyRoyalty);
@@ -53,7 +56,7 @@ app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 // });
 
 // Schedule the distributeDailyRoyalty function to run daily at a specific time (e.g., 3:30 AM)
-// cron.schedule('*/2 * * * *', distributeDailyRoyalty, {
+// cron.schedule('*/1 * * * *', distributeDailyRoyalty, {
 //   scheduled: true,
 //   timezone: 'UTC',
 // });
