@@ -7,7 +7,11 @@ const profitBounty = async (req: Request, res: Response) => {
     const allBonuses = await prisma.dailyBonus.findMany({
       where: { status: true },
       include: {
-        user: true,
+        user: {
+          select: {
+            id: true,
+          },
+        },
       },
     });
     console.log(allBonuses);
