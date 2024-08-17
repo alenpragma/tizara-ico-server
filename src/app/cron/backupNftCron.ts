@@ -1,8 +1,7 @@
-import { Request, Response } from 'express';
 import { errorlogger, logger } from '../../shared/logger';
 import prisma from '../../shared/prisma';
 
-const distributeMonthlyNFTRoi = async (req: Request, res: Response) => {
+const distributeMonthlyNFTRoi = async () => {
   logger.info('Start cron job');
   try {
     const now = new Date();
@@ -72,11 +71,8 @@ const distributeMonthlyNFTRoi = async (req: Request, res: Response) => {
         }
       }
     }
-
-    res.status(200).send('NFT royalty distribution completed.');
   } catch (error) {
-    console.error('Error distributing monthly ROI:', error);
-    res.status(500).send('Error distributing monthly ROI');
+    errorlogger.error('Error distributing monthly ROI:', error);
   }
 };
 

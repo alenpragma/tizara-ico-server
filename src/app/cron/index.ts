@@ -58,7 +58,6 @@ const distributeDailyRoyalty = async () => {
           status: true,
         },
       });
-      console.log('royHistory ');
     }
   } catch (error) {
     console.error('Error distributing daily royalty:', error);

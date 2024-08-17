@@ -1,8 +1,7 @@
-import { Request, Response } from 'express';
 import { logger } from '../../shared/logger';
 import prisma from '../../shared/prisma';
 
-const profitBounty = async (req: Request, res: Response) => {
+const profitBounty = async () => {
   console.log('Start profit bounty cron');
   try {
     const allBonuses = await prisma.dailyBonus.findMany({
@@ -107,11 +106,9 @@ const profitBounty = async (req: Request, res: Response) => {
         data: { status: false },
       });
     }
-    console.log('end profit bounty cron');
-    res.status(200).send('Profit bounty distribution completed.');
+    logger.info('Profit bounty distribution completed.');
   } catch (error) {
-    console.error('Error distributing Profit bounty:', error);
-    res.status(500).send('Error distributing Profit bounty');
+    logger.error('Error distributing Profit bounty');
   }
 };
 

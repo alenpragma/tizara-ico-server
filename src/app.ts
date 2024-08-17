@@ -3,9 +3,14 @@ import cors from 'cors';
 import express, { Application, NextFunction, Request, Response } from 'express';
 import httpStatus from 'http-status';
 import path from 'path';
+import distributeDailyRoyalty from './app/cron';
+import distributeMonthlyNFTRoi from './app/cron/backupNftCron';
 import profitBounty from './app/cron/profitBounty';
+import allTransaction from './app/cron/transactionPaymentCorn';
 import globalErrorHandler from './app/middlewares/globalErrorHandler';
 import routes from './app/routes';
+
+import cron from 'node-cron';
 
 const app: Application = express();
 
@@ -35,31 +40,37 @@ app.use(express.urlencoded({ extended: true }));
 
 app.use('/api/v1', routes);
 
-app.use('/profit', profitBounty);
-
+// app.use('/profit', profitBounty);
 // app.use('/api/send-transaction', allTransaction);
 // app.use('/api/nftcron', distributeMonthlyNFTRoi);
 // app.use('/api/cron', distributeDailyRoyalty);
 
 app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 
-// Schedule the allTransaction function to run daily at a specific time (e.g., 3:00 AM)
-// cron.schedule('0 3 * * *', allTransaction, {
-//   scheduled: true,
-//   timezone: 'UTC',
-// });
+cron.schedule('0 4 * * *', profitBounty, {
+  scheduled: true,
+  timezone: 'UTC',
+});
 
-// Schedule the distributeMonthlyNFTRoi function to run daily at a specific time (e.g., 3:15 AM)
-// cron.schedule('15 3 * * *', distributeMonthlyNFTRoi, {
-//   scheduled: true,
-//   timezone: 'UTC',
-// });
+cron.schedule('0 5 * * *', allTransaction, {
+  scheduled: true,
+  timezone: 'UTC',
+});
 
-// Schedule the distributeDailyRoyalty function to run daily at a specific time (e.g., 3:30 AM)
-// cron.schedule('*/1 * * * *', distributeDailyRoyalty, {
-//   scheduled: true,
-//   timezone: 'UTC',
-// });
+cron.schedule('0 6 * * *', distributeMonthlyNFTRoi, {
+  scheduled: true,
+  timezone: 'UTC',
+});
+
+cron.schedule('0 7 * * *', distributeDailyRoyalty, {
+  scheduled: true,
+  timezone: 'UTC',
+});
+
+cron.schedule('0 8 * * *', profitBounty, {
+  scheduled: true,
+  timezone: 'UTC',
+});
 
 //global error handler
 app.use(globalErrorHandler);

@@ -1,8 +1,8 @@
-import { Request, Response } from 'express';
 import config from '../../config';
+import { errorlogger, logger } from '../../shared/logger';
 import prisma from '../../shared/prisma';
 
-const allTransaction = async (req: Request, res: Response) => {
+const allTransaction = async () => {
   // console.log(req.body);
 
   try {
@@ -48,7 +48,7 @@ const allTransaction = async (req: Request, res: Response) => {
       // console.log(sendBnb.status, 'sendBnb');
 
       if (sendBnb.status != 200) {
-        res.status(201).send('Faield');
+        errorlogger.error('faield');
 
         return;
       }
@@ -89,11 +89,9 @@ const allTransaction = async (req: Request, res: Response) => {
         );
       }
     }
-
-    res.status(200).send('Transactions processed successfully.');
+    logger.info('Transactions processed successfully');
   } catch (error) {
-    console.error('Error processing transactions:', error);
-    res.status(500).send('Internal Server Error');
+    logger.error('Error processing transactions:', error);
   }
 };
 
