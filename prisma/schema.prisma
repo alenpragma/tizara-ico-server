@@ -41,6 +41,7 @@ model User {
   nftWallet                    NftWallet?
   nftPurchaseLevelBonusHistory NftPurchaseLevelBonusHistory[]
   nftDailyRoiHistory           NftDailyRoiHistory[]
+  profitBountyHistory          ProfitBountyHistory[]
 
   @@map("users")
 }
@@ -213,6 +214,7 @@ model StakeBonusLevel {
   @@map("stakeBonusLevel")
 }
 
+// 6 level bonus hostory
 model StakeBonusHistory {
   id String @id @default(uuid())
 
@@ -240,9 +242,11 @@ model DailyBonus {
   userStakeId String
   userStake   UserStake @relation(fields: [userStakeId], references: [id])
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @default(now())
-  status    Boolean  @default(false)
+  status Boolean @default(false)
+
+  createdAt           DateTime              @default(now())
+  updatedAt           DateTime              @default(now())
+  profitBountyHistory ProfitBountyHistory[]
 
   @@map("dailyBonus")
 }
@@ -363,6 +367,41 @@ model NftDailyRoiHistory {
   updatedAt DateTime @default(now())
 
   @@map("nftDailyRoiHistory")
+}
+
+model ProfitBountyHistory {
+  id String @id @default(uuid())
+
+  profit Float
+  level  String
+
+  bonusId    String
+  dailyBonus DailyBonus @relation(fields: [bonusId], references: [id])
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  @@map("profitBountyHistorys")
+}
+
+//  ProfitBountyBonusLevel settings
+model ProfitBountyBonusLevel {
+  id String @id @default(uuid())
+
+  levelOne   Float
+  levelTwo   Float
+  levelThree Float
+  levelFour  Float
+  levelFive  Float
+  levelSix   Float
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  @@map("profitBountyBonusLevel")
 }
 
 model IsVerifideEmail {

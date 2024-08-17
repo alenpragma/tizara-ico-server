@@ -72,23 +72,16 @@ const profitBounty = async (req: Request, res: Response) => {
             where: { userId: userId },
             data: { icoWallet: { increment: bonusAmount } },
           }),
-          console.log(
-            userId,
-            bonusAmount,
-            index + 1,
-            bonus.id,
-            'bonus history',
-          ),
 
           // Save profit history
-          // prisma.profitHistory.create({
-          //   data: {
-          // userId: userId,
-          // amount: bonusAmount,
-          // level: index + 1,
-          // bonusId: bonus.id,
-          //   },
-          // }),
+          prisma.profitBountyHistory.create({
+            data: {
+              userId: userId,
+              profit: bonusAmount,
+              level: (index + 1).toString(),
+              bonusId: bonus.id,
+            },
+          }),
         ]);
       });
 

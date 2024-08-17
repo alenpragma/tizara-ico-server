@@ -12,6 +12,7 @@ import { NftLevelBonusRoutes } from '../modules/nftLevelBonus/nftLevelBonus.rout
 import { NftPurchaseRoutes } from '../modules/nftPurchase/nftPurchase.routes';
 import { NFTWalletRoutes } from '../modules/nftWallet/nftWallet.routes';
 import { profileRoutes } from '../modules/profile/profile.routes';
+import { ProfitBountySettingsRoutes } from '../modules/profitBountyBonus/profitBountySettings.routes';
 import { RcmRoutes } from '../modules/rcmSetting/rcm.routes';
 import { RoyBonusHistoryRoutes } from '../modules/royHistory/royHistory.routes';
 import { StackCoinSettingsRoutes } from '../modules/stackCoinSettings/stakeCoinSettings.routes';
@@ -110,6 +111,11 @@ const moduleRoutes = [
   {
     path: '/nft-daily-roi-history',
     route: NftDailyRoiBonusHistoryRoutes,
+  },
+
+  {
+    path: '/profit-bounty',
+    route: ProfitBountySettingsRoutes,
   },
 
   // {
