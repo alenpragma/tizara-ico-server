@@ -46,7 +46,7 @@ const getAllHisotrysFromDB = catchAsync(async (req: Request, res: Response) => {
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
-    message: 'All Profit bountys get successfully',
+    message: 'My Profit bounty historys get successfully',
     data: result,
   });
 });

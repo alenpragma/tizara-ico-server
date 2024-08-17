@@ -37,3 +37,5 @@ land
 "duration": "4"
 }
 }
+
+1 . profit bounty bonus increment with ico wallet

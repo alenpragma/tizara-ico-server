@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+import { logger } from '../../shared/logger';
 import prisma from '../../shared/prisma';
 
 const profitBounty = async (req: Request, res: Response) => {
@@ -15,7 +16,10 @@ const profitBounty = async (req: Request, res: Response) => {
       },
     });
     console.log(allBonuses);
-
+    const profitBountyBonus = await prisma.profitBountyBonusLevel.findFirst({});
+    if (!profitBountyBonus) {
+      logger.info('profitBountyBonusLevel not found');
+    }
     for (const bonus of allBonuses) {
       const referredUsers: any[] = [];
       let currentUserId = bonus.user.id;
@@ -60,24 +64,34 @@ const profitBounty = async (req: Request, res: Response) => {
       console.log(referredUsers, '6 users');
 
       // Calculate and distribute bonuses
-      const bonusLevels = [15, 5, 4, 3, 2, 1];
+      // const profitBountyBonus = [15, 5, 4, 3, 2, 1];
+      const profitBountyBonusLevel = [
+        profitBountyBonus?.levelOne,
+        profitBountyBonus?.levelTwo,
+        profitBountyBonus?.levelThree,
+        profitBountyBonus?.levelFour,
+        profitBountyBonus?.levelFive,
+        profitBountyBonus?.levelSix,
+      ];
+
       const bonusPromises = referredUsers.map(async (referredUser, index) => {
-        // const bonusAmount = bonus.dailyRoy * (bonusLevels[index] / 100); // Assuming dailyRoy is the base bonus amount
-        const bonusAmount = bonus.dailyRoy + bonusLevels[index];
+        const bonusAmount =
+          (bonus.dailyRoy / 100) * (profitBountyBonusLevel[index] ?? 0); // Assuming dailyRoy is the base bonus amount
+        // const bonusAmount = bonus.dailyRoy + bonusLevels[index];
 
         const userId = referredUser.id;
 
         return Promise.all([
           prisma.wallet.update({
             where: { userId: userId },
-            data: { icoWallet: { increment: bonusAmount } },
+            data: { icoWallet: { increment: Number(bonusAmount.toFixed(2)) } },
           }),
 
           // Save profit history
           prisma.profitBountyHistory.create({
             data: {
               userId: userId,
-              profit: bonusAmount,
+              profit: Number(bonusAmount.toFixed(2)),
               level: (index + 1).toString(),
               bonusId: bonus.id,
             },
