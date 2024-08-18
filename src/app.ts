@@ -47,27 +47,27 @@ app.use('/api/v1', routes);
 
 app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 
+cron.schedule('0 1 * * *', profitBounty, {
+  scheduled: true,
+  timezone: 'UTC',
+});
+
+cron.schedule('*/10 * * * *', allTransaction, {
+  scheduled: true,
+  timezone: 'UTC',
+});
+
+cron.schedule('0 2 * * *', distributeMonthlyNFTRoi, {
+  scheduled: true,
+  timezone: 'UTC',
+});
+
+cron.schedule('0 3 * * *', distributeDailyRoyalty, {
+  scheduled: true,
+  timezone: 'UTC',
+});
+
 cron.schedule('0 4 * * *', profitBounty, {
-  scheduled: true,
-  timezone: 'UTC',
-});
-
-cron.schedule('0 5 * * *', allTransaction, {
-  scheduled: true,
-  timezone: 'UTC',
-});
-
-cron.schedule('0 6 * * *', distributeMonthlyNFTRoi, {
-  scheduled: true,
-  timezone: 'UTC',
-});
-
-cron.schedule('0 7 * * *', distributeDailyRoyalty, {
-  scheduled: true,
-  timezone: 'UTC',
-});
-
-cron.schedule('0 8 * * *', profitBounty, {
   scheduled: true,
   timezone: 'UTC',
 });

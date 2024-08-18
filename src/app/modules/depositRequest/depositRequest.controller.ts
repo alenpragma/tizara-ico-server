@@ -57,7 +57,7 @@ const getAllFromDBForAdmin = catchAsync(async (req: Request, res: Response) => {
     statusCode: httpStatus.OK,
     success: true,
     message: 'All  Deposit Request',
-    data: result.data,
+    data: result,
   });
 });
 
