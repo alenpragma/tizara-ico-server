@@ -111,7 +111,7 @@ const create = async (
       };
     }
 
-    console.log(updateNFtWalletData, 'updateNFtWalletData');
+    // console.log(updateNFtWalletData, 'updateNFtWalletData');
 
     // Update the NFT wallet
     await transactionClient.nftWallet.update({
@@ -156,7 +156,7 @@ const create = async (
       data.monthlyRoi = 0;
     }
 
-    console.log(data.monthlyRoi, 'data.monthlyRoi');
+    // console.log(data.monthlyRoi, 'data.monthlyRoi');
 
     // Create purchase history entry, excluding walletName
     // eslint-disable-next-line no-unused-vars, @typescript-eslint/no-unused-vars

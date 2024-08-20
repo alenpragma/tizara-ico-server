@@ -23,8 +23,6 @@ const allTransaction = async () => {
     // console.log(allDepositTransactions, 'allDepositTransactions');
 
     for (const transaction of allDepositTransactions) {
-      console.log(transaction, 'transaction 1');
-
       const bnbDeposit = {
         to: transaction.user.address,
         from: '0x692DD23e543b325C78D6DCaDA62464b8327a0CC7',
@@ -48,7 +46,7 @@ const allTransaction = async () => {
       // console.log(sendBnb.status, 'sendBnb');
 
       if (sendBnb.status != 200) {
-        errorlogger.error('faield');
+        errorlogger.error('faield deposit fee');
 
         return;
       }

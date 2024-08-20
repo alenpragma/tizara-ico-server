@@ -71,6 +71,11 @@ const profitBounty = async () => {
         profitBountyBonus?.levelFour,
         profitBountyBonus?.levelFive,
         profitBountyBonus?.levelSix,
+
+        profitBountyBonus?.levelSeven,
+        profitBountyBonus?.levelEight,
+        profitBountyBonus?.levelNine,
+        profitBountyBonus?.levelTen,
       ];
 
       const bonusPromises = referredUsers.map(async (referredUser, index) => {

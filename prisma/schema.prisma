@@ -208,6 +208,11 @@ model StakeBonusLevel {
   levelFive  Float
   levelSix   Float
 
+  levelSeven Float @default(0)
+  levelEight Float @default(0)
+  levelNine  Float @default(0)
+  levelTen   Float @default(0)
+
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now())
 
@@ -280,6 +285,11 @@ model NftBonusLevel {
   levelFour  Float
   levelFive  Float
   levelSix   Float
+
+  levelSeven Float @default(0)
+  levelEight Float @default(0)
+  levelNine  Float @default(0)
+  levelTen   Float @default(0)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now())
@@ -397,6 +407,11 @@ model ProfitBountyBonusLevel {
   levelFour  Float
   levelFive  Float
   levelSix   Float
+
+  levelSeven Float @default(0)
+  levelEight Float @default(0)
+  levelNine  Float @default(0)
+  levelTen   Float @default(0)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now())

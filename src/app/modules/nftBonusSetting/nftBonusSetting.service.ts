@@ -26,6 +26,8 @@ const updateRoomById = async (
   id: string,
   payload: Partial<NftBonusLevel>,
 ): Promise<NftBonusLevel> => {
+  console.log(payload);
+
   const result = await prisma.nftBonusLevel.update({
     where: {
       id,

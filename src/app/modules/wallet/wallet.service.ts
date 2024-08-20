@@ -1,5 +1,8 @@
 import { Wallet } from '@prisma/client';
+import httpStatus from 'http-status';
+import ApiError from '../../../errors/ApiError';
 import prisma from '../../../shared/prisma';
+import { generateUniqueEightDGCode } from '../auth/auth.utils';
 
 const getWalletById = async (id: string): Promise<Wallet | null> => {
   const result = await prisma.wallet.findFirst({
@@ -7,6 +10,87 @@ const getWalletById = async (id: string): Promise<Wallet | null> => {
       userId: id,
     },
   });
+  return result;
+};
+
+const updateWalletById = async (
+  id: string,
+  payload: Wallet,
+): Promise<Wallet | null> => {
+  const currentWallet = await prisma.wallet.findUnique({
+    where: { userId: id },
+  });
+
+  if (!currentWallet) {
+    throw new ApiError(httpStatus.NOT_FOUND, 'This user is not found!');
+  }
+
+  //  validation
+  if (
+    (payload.depositWallet !== undefined &&
+      currentWallet.depositWallet + payload.depositWallet < 0) ||
+    (payload.icoWallet !== undefined &&
+      currentWallet.icoWallet + payload.icoWallet < 0) ||
+    (payload.nativeWallet !== undefined &&
+      currentWallet.nativeWallet + payload.nativeWallet < 0)
+  ) {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      'Wallet balance cannot be negative!',
+    );
+  }
+
+  const updateData: Record<string, any> = {};
+
+  if (payload.depositWallet !== undefined) {
+    updateData.depositWallet = {
+      increment: payload.depositWallet, // Use a - value to decrement
+    };
+  }
+  if (payload.icoWallet !== undefined) {
+    updateData.icoWallet = {
+      increment: payload.icoWallet,
+    };
+  }
+  if (payload.nativeWallet !== undefined) {
+    updateData.nativeWallet = {
+      increment: payload.nativeWallet,
+    };
+  }
+
+  const result = await prisma.wallet.update({
+    where: {
+      userId: id,
+    },
+    data: updateData,
+  });
+
+  const depositMethod = await prisma.depositMethod.findFirst({});
+
+  if (!depositMethod) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'Deposit method not found');
+  }
+
+  const dynamicKey = Object.keys(updateData)[0];
+
+  const amountValue = updateData[dynamicKey]?.increment;
+  const trxId = generateUniqueEightDGCode();
+
+  const depositData: any = {
+    userId: id,
+    depositMethodId: depositMethod.id,
+    isAdminUpdate: true,
+    amount: amountValue.toString(),
+    address: `Processed by admin to ${dynamicKey.toLowerCase()}`,
+    trxId: trxId,
+  };
+
+  depositData.status = 'APPROVE';
+
+  await prisma.depositRequest.create({
+    data: depositData,
+  });
+
   return result;
 };
 
@@ -26,4 +110,5 @@ const getWalleCount = async (): Promise<any> => {
 export const Services = {
   getWalletById,
   getWalleCount,
+  updateWalletById,
 };

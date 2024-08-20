@@ -71,7 +71,7 @@ const create = async (data: any, user: any): Promise<any> => {
 
   // Loop to find up to six levels of referred users.
 
-  for (let level = 0; level < 6; level++) {
+  for (let level = 0; level < 10; level++) {
     const currentUser = await prisma.user.findUnique({
       where: { id: currentUserId },
       select: {
@@ -108,7 +108,7 @@ const create = async (data: any, user: any): Promise<any> => {
     }
   }
 
-  // Find up to 6 levels of referred users  *end
+  // Find up to 6 levels of referred users  *end => now 10 level
 
   // Calculate and distribute bonuses
   const bonusLevels = [
@@ -118,6 +118,10 @@ const create = async (data: any, user: any): Promise<any> => {
     userLevelBonus?.levelFour,
     userLevelBonus?.levelFive,
     userLevelBonus?.levelSix,
+    userLevelBonus?.levelSeven,
+    userLevelBonus?.levelEight,
+    userLevelBonus?.levelNine,
+    userLevelBonus?.levelTen,
   ];
 
   // Perform all database operations in a transaction

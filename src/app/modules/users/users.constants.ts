@@ -11,4 +11,5 @@ export const userSearchableFields: string[] = [
   'referralCode',
   'myReferralCode',
   'phone',
+  'address',
 ];

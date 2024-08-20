@@ -19,7 +19,6 @@ const create = async (data: any, user: any): Promise<DepositRequest> => {
     throw new ApiError(httpStatus.BAD_REQUEST, 'Deposit method not found');
   }
   data.depositMethodId = depositMethod.id;
-  console.log(data);
 
   if (data.amount >= 10) {
     data.status = 'APPROVE';

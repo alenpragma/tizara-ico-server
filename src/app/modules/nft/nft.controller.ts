@@ -12,7 +12,7 @@ const createToDb = catchAsync(async (req: Request, res: Response) => {
   if (file) {
     // const baseUrl = `${req.protocol}://${req.get('host')}`;
     const imageUrl = `https://api.tizara.co/uploads/${file!.filename}`;
-    console.log(imageUrl);
+    // console.log(imageUrl);
 
     data.data.img = imageUrl;
   }
@@ -54,8 +54,8 @@ const getAllActiveFromDB = catchAsync(async (req: Request, res: Response) => {
 
 const updateOneInDB = catchAsync(async (req: Request, res: Response) => {
   const { id } = req.params;
-  console.log(id);
-  console.log(req.body);
+  // console.log(id);
+  // console.log(req.body);
 
   const data = req.body;
   const file = req?.file;

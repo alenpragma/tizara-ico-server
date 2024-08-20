@@ -20,7 +20,7 @@ const globalErrorHandler: ErrorRequestHandler = (
   next: NextFunction,
 ) => {
   config.env === 'development'
-    ? errorlogger.error(`globalErrorHandler ~~`, error)
+    ? errorlogger.error(`globalErrorHandler ~~~`, error)
     : errorlogger.error(`globalErrorHandler ~~`, error);
 
   let statusCode = 500;

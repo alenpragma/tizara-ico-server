@@ -12,7 +12,7 @@ export const distributedNFTLevelBonus = async (
 
   // Loop to find up to six levels of referred users.
 
-  for (let level = 0; level < 6; level++) {
+  for (let level = 0; level < 10; level++) {
     const currentUser = await transactionClient.user.findUnique({
       where: { id: currentUserId },
       select: {
@@ -60,8 +60,12 @@ export const distributedNFTLevelBonus = async (
     nftBonusLevelSettings?.levelFour,
     nftBonusLevelSettings?.levelFive,
     nftBonusLevelSettings?.levelSix,
+
+    nftBonusLevelSettings?.levelSeven,
+    nftBonusLevelSettings?.levelEight,
+    nftBonusLevelSettings?.levelNine,
+    nftBonusLevelSettings?.levelTen,
   ];
-  // console.log(bonusLevels);
 
   const bonusPromises = referredUsers.map((referredUser: any, index: any) => {
     // console.log(nft.price, 'nft.price');

@@ -19,7 +19,7 @@ const registerRequest = catchAsync(async (req: Request, res: Response) => {
 const sendOtp = catchAsync(async (req: Request, res: Response) => {
   const user = req.user;
   const result = await Services.resendOtp(user);
-  console.log(result, 'res');
+  // console.log(result, 'res');
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
