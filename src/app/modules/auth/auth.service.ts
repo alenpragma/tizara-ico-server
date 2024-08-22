@@ -90,6 +90,8 @@ const registerUser = async (data: User): Promise<any> => {
   }
   data.myReferralCode = await generateUniqueReferralCode();
 
+
+  // start
   try {
     const token = await prisma.$transaction(async transactionClient => {
       // 1. create wallet

@@ -4,6 +4,7 @@ import { BuyTokenRoute } from '../modules/buyToken/buyToken.routes';
 import { DepositMethodRoutes } from '../modules/depositMethod/depositMethod.routes';
 import { DepositRequestRoutes } from '../modules/depositRequest/depositRequest.route';
 import { GeneralSettingRoute } from '../modules/generalSettings/generalSettings.routes';
+import { HomeRoutes } from '../modules/home/home.routes';
 import { LevelBonusRoutes } from '../modules/levelBonus/levelBonus.routes';
 import { NftRoutes } from '../modules/nft/nft.routes';
 import { NFTBonusSettingsRoutes } from '../modules/nftBonusSetting/nftBonusSetting.routes';
@@ -117,11 +118,10 @@ const moduleRoutes = [
     path: '/profit-bounty',
     route: ProfitBountySettingsRoutes,
   },
-
-  // {
-  //   path: '/corn',
-  //   route: distributeDailyRoyalty,
-  // },
+  {
+    path: '/home',
+    route: HomeRoutes,
+  },
 ];
 
 moduleRoutes.forEach(route => router.use(route.path, route.route));

@@ -10,7 +10,6 @@ import cron from 'node-cron';
 import distributeDailyRoyalty from './app/cron';
 import distributeMonthlyNFTRoi from './app/cron/backupNftCron';
 import profitBounty from './app/cron/profitBounty';
-import allTransaction from './app/cron/transactionPaymentCorn';
 
 const app: Application = express();
 
@@ -25,6 +24,7 @@ app.use(
       'http://localhost:3000',
       'http://localhost:3001',
       'http://localhost:4000',
+      'http://localhost:4001',
       'https://tizara-admin-theta.vercel.app',
       'https://tizara-ico-user-ten.vercel.app',
     ],
@@ -40,11 +40,6 @@ app.use(express.urlencoded({ extended: true }));
 
 app.use('/api/v1', routes);
 
-// app.use('/profit', profitBounty);
-// app.use('/api/send-transaction', allTransaction);
-// app.use('/api/nftcron', distributeMonthlyNFTRoi);
-// app.use('/api/cron', distributeDailyRoyalty);
-
 app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 
 // 1 am utc time
@@ -54,10 +49,10 @@ cron.schedule('0 1 * * *', profitBounty, {
 });
 
 // run every 10 min
-cron.schedule('*/10 * * * *', allTransaction, {
-  scheduled: true,
-  timezone: 'UTC',
-});
+// cron.schedule('*/10 * * * *', allTransaction, {
+//   scheduled: true,
+//   timezone: 'UTC',
+// });
 
 cron.schedule('0 2 * * *', distributeMonthlyNFTRoi, {
   scheduled: true,
