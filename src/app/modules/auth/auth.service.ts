@@ -90,7 +90,6 @@ const registerUser = async (data: User): Promise<any> => {
   }
   data.myReferralCode = await generateUniqueReferralCode();
 
-
   // start
   try {
     const token = await prisma.$transaction(async transactionClient => {
@@ -145,12 +144,12 @@ const registerUser = async (data: User): Promise<any> => {
 // register complete
 
 const resendOtp = async (user: JwtPayload | any): Promise<any> => {
-  if (user) {
-    throw new ApiError(
-      httpStatus.BAD_REQUEST,
-      'This page is under maintenance',
-    );
-  }
+  // if (user) {
+  //   throw new ApiError(
+  //     httpStatus.BAD_REQUEST,
+  //     'This page is under maintenance',
+  //   );
+  // }
 
   if (!user) {
     throw new ApiError(httpStatus.BAD_REQUEST, 'Requred data not found');
