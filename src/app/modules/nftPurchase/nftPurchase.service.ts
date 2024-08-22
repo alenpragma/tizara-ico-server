@@ -150,7 +150,7 @@ const create = async (
 
     data.totalRoi = (nft.price / 100) * data.dailyRoi;
 
-    data.monthlyRoi = Number((data.totalRoi / 12).toFixed(2));
+    data.monthlyRoi = Number((data.totalRoi / data.duration).toFixed(2));
 
     if (Number.isNaN(data.monthlyRoi)) {
       data.monthlyRoi = 0;
