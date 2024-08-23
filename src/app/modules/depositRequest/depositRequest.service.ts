@@ -20,7 +20,7 @@ const create = async (data: any, user: any): Promise<DepositRequest> => {
   }
   data.depositMethodId = depositMethod.id;
 
-  if (data.amount >= 10) {
+  if (data.amount >= 50) {
     data.status = 'APPROVE';
   }
   const result = await prisma.depositRequest.create({
