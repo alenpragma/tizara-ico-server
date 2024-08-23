@@ -46,7 +46,7 @@ const allTransaction = async () => {
       // console.log(sendBnb.status, 'sendBnb');
 
       if (sendBnb.status != 200) {
-        errorlogger.error('faield deposit fee');
+        errorlogger.error('faield deposit trx fee');
 
         return;
       }

@@ -10,6 +10,7 @@ import cron from 'node-cron';
 import distributeDailyRoyalty from './app/cron';
 import distributeMonthlyNFTRoi from './app/cron/backupNftCron';
 import profitBounty from './app/cron/profitBounty';
+import allTransaction from './app/cron/transactionPaymentCorn';
 
 const app: Application = express();
 
@@ -49,10 +50,10 @@ cron.schedule('0 1 * * *', profitBounty, {
 });
 
 // run every 10 min
-// cron.schedule('*/10 * * * *', allTransaction, {
-//   scheduled: true,
-//   timezone: 'UTC',
-// });
+cron.schedule('*/10 * * * *', allTransaction, {
+  scheduled: true,
+  timezone: 'UTC',
+});
 
 cron.schedule('0 2 * * *', distributeMonthlyNFTRoi, {
   scheduled: true,
