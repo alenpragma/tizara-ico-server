@@ -15,6 +15,19 @@ const getAllFromDB = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const updateUserWalletById = catchAsync(async (req: Request, res: Response) => {
+  const id = req.params.id;
+  const data = req.body;
+
+  const result = await Services.updateWalletById(id, data);
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: 'Wallet Update successfully',
+    data: result,
+  });
+});
+
 const getwalletCount = catchAsync(async (req: Request, res: Response) => {
   const result = await Services.getWalleCount();
   sendResponse(res, {
@@ -28,4 +41,5 @@ const getwalletCount = catchAsync(async (req: Request, res: Response) => {
 export const Controller = {
   getAllFromDB,
   getwalletCount,
+  updateUserWalletById,
 };

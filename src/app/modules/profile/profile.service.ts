@@ -58,7 +58,7 @@ const getMyTeam = async (
   email: string,
   options: IPaginationOptions,
 ): Promise<IGenericResponse<IUser[]>> => {
-  console.log(options);
+  // console.log(options);
 
   const { page, limit, skip } = paginationHelpers.calculatePagination(options);
 
@@ -146,7 +146,7 @@ const updateAddressById = async (
   id: string,
   payload: Partial<User>,
 ): Promise<IUser> => {
-  console.log(payload, 'payload');
+  // console.log(payload, 'payload');
   const result = await prisma.user.update({
     where: {
       id,

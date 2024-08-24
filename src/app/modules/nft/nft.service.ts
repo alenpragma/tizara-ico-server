@@ -18,6 +18,12 @@ const getAllFromDB = async (): Promise<Nfts[]> => {
   return result;
 };
 
+const getDataById = async (id: string): Promise<Nfts | null> => {
+  return await prisma.nfts.findUnique({
+    where: { id },
+  });
+};
+
 const getAllActiveFromDB = async (): Promise<Nfts[]> => {
   const result = await prisma.nfts.findMany({
     where: {
@@ -49,4 +55,5 @@ export const Services = {
   getAllActiveFromDB,
   getAllFromDB,
   updateById,
+  getDataById,
 };

@@ -54,7 +54,7 @@ const create = async (
 
     // Validate that the NFT bonus level settings exist
     if (!nftBonusLevelSettings) {
-      throw new ApiError(httpStatus.BAD_REQUEST, 'NFT Bonus not found');
+      throw new ApiError(httpStatus.BAD_REQUEST, 'NFT level Bonus  not found');
     }
 
     // Validate that the wallet exists
@@ -111,7 +111,7 @@ const create = async (
       };
     }
 
-    console.log(updateNFtWalletData, 'updateNFtWalletData');
+    // console.log(updateNFtWalletData, 'updateNFtWalletData');
 
     // Update the NFT wallet
     await transactionClient.nftWallet.update({
@@ -151,11 +151,12 @@ const create = async (
     data.totalRoi = (nft.price / 100) * data.dailyRoi;
 
     data.monthlyRoi = Number((data.totalRoi / data.duration).toFixed(2));
+
     if (Number.isNaN(data.monthlyRoi)) {
       data.monthlyRoi = 0;
     }
 
-    console.log(data.monthlyRoi, 'data.monthlyRoi');
+    // console.log(data.monthlyRoi, 'data.monthlyRoi');
 
     // Create purchase history entry, excluding walletName
     // eslint-disable-next-line no-unused-vars, @typescript-eslint/no-unused-vars

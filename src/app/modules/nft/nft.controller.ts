@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import httpStatus from 'http-status';
+import { deleteImage } from '../../../helpers/fileDelete';
 import catchAsync from '../../../shared/catchAsync';
 import sendResponse from '../../../shared/sendResponse';
 import { Services } from './nft.service';
@@ -9,8 +10,9 @@ const createToDb = catchAsync(async (req: Request, res: Response) => {
   const file = req?.file;
 
   if (file) {
-    const baseUrl = `${req.protocol}://${req.get('host')}`;
-    const imageUrl = `${baseUrl}/uploads/${file!.filename}`;
+    // const baseUrl = `${req.protocol}://${req.get('host')}`;
+    const imageUrl = `https://api.tizara.co/uploads/${file!.filename}`;
+    // console.log(imageUrl);
 
     data.data.img = imageUrl;
   }
@@ -52,15 +54,22 @@ const getAllActiveFromDB = catchAsync(async (req: Request, res: Response) => {
 
 const updateOneInDB = catchAsync(async (req: Request, res: Response) => {
   const { id } = req.params;
-  console.log(id);
-  console.log(req.body);
+  // console.log(id);
+  // console.log(req.body);
 
   const data = req.body;
   const file = req?.file;
 
   if (file) {
-    const baseUrl = `${req.protocol}://${req.get('host')}`;
-    const imageUrl = `${baseUrl}/uploads/${file!.filename}`;
+    // Fetch the existing record to get the current image URL
+    const existingRecord = await Services.getDataById(id);
+    const oldImageUrl = existingRecord?.img;
+    if (oldImageUrl) {
+      deleteImage(oldImageUrl);
+    }
+    // const baseUrl = `${req.protocol}://${req.get('host')}`;
+    const imageUrl = `https://api.tizara.co/uploads/${file!.filename}`;
+    // const imageUrl = `http://localhost:5000/uploads/${file!.filename}`;
 
     data.data.img = imageUrl;
   }

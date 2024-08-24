@@ -25,11 +25,11 @@ import { sendResetPassMail, sendTokenEmail } from './sendResetMail';
 // };
 
 const registerUser = async (data: User): Promise<any> => {
-  throw new ApiError(
-    httpStatus.BAD_REQUEST,
-    'Sign-ups are temporarily suspended until July 26th for feature upgrades. Thank you for your patience!',
-  );
-  return;
+  // throw new ApiError(
+  //   httpStatus.BAD_REQUEST,
+  //   'Sign-ups are temporarily suspended until July 26th for feature upgrades. Thank you for your patience!',
+  // );
+  // return;
 
   // 1. check reffer code // error throw
   // 2  check email exist // error throw
@@ -90,6 +90,7 @@ const registerUser = async (data: User): Promise<any> => {
   }
   data.myReferralCode = await generateUniqueReferralCode();
 
+  // start
   try {
     const token = await prisma.$transaction(async transactionClient => {
       // 1. create wallet
@@ -143,12 +144,12 @@ const registerUser = async (data: User): Promise<any> => {
 // register complete
 
 const resendOtp = async (user: JwtPayload | any): Promise<any> => {
-  if (user) {
-    throw new ApiError(
-      httpStatus.BAD_REQUEST,
-      'This page is under maintenance',
-    );
-  }
+  // if (user) {
+  //   throw new ApiError(
+  //     httpStatus.BAD_REQUEST,
+  //     'This page is under maintenance',
+  //   );
+  // }
 
   if (!user) {
     throw new ApiError(httpStatus.BAD_REQUEST, 'Requred data not found');

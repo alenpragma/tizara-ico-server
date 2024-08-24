@@ -4,6 +4,7 @@ import { BuyTokenRoute } from '../modules/buyToken/buyToken.routes';
 import { DepositMethodRoutes } from '../modules/depositMethod/depositMethod.routes';
 import { DepositRequestRoutes } from '../modules/depositRequest/depositRequest.route';
 import { GeneralSettingRoute } from '../modules/generalSettings/generalSettings.routes';
+import { HomeRoutes } from '../modules/home/home.routes';
 import { LevelBonusRoutes } from '../modules/levelBonus/levelBonus.routes';
 import { NftRoutes } from '../modules/nft/nft.routes';
 import { NFTBonusSettingsRoutes } from '../modules/nftBonusSetting/nftBonusSetting.routes';
@@ -12,6 +13,7 @@ import { NftLevelBonusRoutes } from '../modules/nftLevelBonus/nftLevelBonus.rout
 import { NftPurchaseRoutes } from '../modules/nftPurchase/nftPurchase.routes';
 import { NFTWalletRoutes } from '../modules/nftWallet/nftWallet.routes';
 import { profileRoutes } from '../modules/profile/profile.routes';
+import { ProfitBountySettingsRoutes } from '../modules/profitBountyBonus/profitBountySettings.routes';
 import { RcmRoutes } from '../modules/rcmSetting/rcm.routes';
 import { RoyBonusHistoryRoutes } from '../modules/royHistory/royHistory.routes';
 import { StackCoinSettingsRoutes } from '../modules/stackCoinSettings/stakeCoinSettings.routes';
@@ -112,10 +114,14 @@ const moduleRoutes = [
     route: NftDailyRoiBonusHistoryRoutes,
   },
 
-  // {
-  //   path: '/corn',
-  //   route: distributeDailyRoyalty,
-  // },
+  {
+    path: '/profit-bounty',
+    route: ProfitBountySettingsRoutes,
+  },
+  {
+    path: '/home',
+    route: HomeRoutes,
+  },
 ];
 
 moduleRoutes.forEach(route => router.use(route.path, route.route));

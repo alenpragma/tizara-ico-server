@@ -1,17 +1,20 @@
-import { Request, Response } from 'express';
+import { errorlogger, logger } from '../../shared/logger';
 import prisma from '../../shared/prisma';
 
-// distribute  monthlyRoi and update deposit  wallets
-
-const distributeMonthlyNFTRoi = async (req: Request, res: Response) => {
-  console.log('Start cron job');
+const distributeMonthlyNFTRoi = async () => {
+  logger.info('Start cron job');
   try {
     const now = new Date();
+    // Simulate the current date to be 2 months after the start date for testing
+    // const now = new Date('2024-09-13T04:45:16.580Z'); // Adjust as needed
+
     const activeNfts = await prisma.nftPurchesHistory.findMany({
       where: { status: 'ACTIVE' },
     });
 
     for (const nft of activeNfts) {
+      // console.log(nft);
+
       const startDate = new Date(nft.startDate);
       const lastDistributionDate = nft.lastDistributionDate
         ? new Date(nft.lastDistributionDate)
@@ -20,63 +23,57 @@ const distributeMonthlyNFTRoi = async (req: Request, res: Response) => {
       const endDate = new Date(startDate);
       endDate.setMonth(startDate.getMonth() + nft.duration);
 
-      // Check if the end date has passed
-      console.log(now, endDate, 'now, endDate');
+      // If the duration has expired, deactivate the NFT
       if (now >= endDate) {
-        console.log('to inactive');
-
-        // Update the status of the expired NFT to 'INACTIVE'
+        console.log('Deactivating expired NFT');
         await prisma.nftPurchesHistory.update({
           where: { id: nft.id },
           data: { status: 'INACTIVE' },
         });
-        continue; // Skip to the next NFT
+        continue;
       }
 
-      // Calculate the time difference in milliseconds
+      // Calculate the number of days since the last distribution
       const diffTime = now.getTime() - lastDistributionDate.getTime();
-      // Convert milliseconds to days
       const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
 
-      if (diffDays >= 30) {
-        console.log(diffDays, 'diffDays in');
-
-        // Update the user's deposit wallet with the monthly ROI if applicable
-        if (nft.monthlyRoi > 0) {
-          await prisma.wallet.update({
-            where: { userId: nft.userId },
-            data: {
-              depositWallet: {
-                increment: nft.monthlyRoi,
+      console.log(diffDays, 'days since last distribution');
+      if (diffDays >= 30 && nft.monthlyRoi > 0) {
+        try {
+          // Update the user's deposit wallet and create an ROI history entry
+          await prisma.$transaction([
+            prisma.wallet.update({
+              where: { userId: nft.userId },
+              data: {
+                depositWallet: {
+                  increment: parseFloat(nft.monthlyRoi.toFixed(2)),
+                },
               },
-            },
-          });
+            }),
+            prisma.nftDailyRoiHistory.create({
+              data: {
+                dailyRoi: nft.monthlyRoi, // Adjust the field name as needed
+                userId: nft.userId,
+                myNftId: nft.id,
+              },
+            }),
+            prisma.nftPurchesHistory.update({
+              where: { id: nft.id },
+              data: {
+                lastDistributionDate: now,
+              },
+            }),
+          ]);
 
-          // Save the monthly ROI history
-          await prisma.nftDailyRoiHistory.create({
-            data: {
-              dailyRoi: nft.monthlyRoi, // Adjust the field name as needed
-              userId: nft.userId,
-              myNftId: nft.id,
-            },
-          });
+          logger.info(`Distributed monthly ROI for NFT ID: ${nft.id}`);
+        } catch (error) {
+          errorlogger.info(`Error processing NFT ID: ${nft.id}`, error);
         }
-
-        // Update the last distribution date
-        await prisma.nftPurchesHistory.update({
-          where: { id: nft.id },
-          data: {
-            lastDistributionDate: now,
-          },
-        });
-
-        console.log(`Distributed monthly ROI for NFT ID: ${nft.id}`);
       }
     }
-    res.status(200).send('NFT royalty distribution completed.');
+    return;
   } catch (error) {
     console.error('Error distributing monthly ROI:', error);
-    res.status(500).send('Error distributing monthly ROI');
   }
 };
 
