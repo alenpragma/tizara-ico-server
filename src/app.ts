@@ -16,19 +16,26 @@ const app: Application = express();
 
 // app.use(cors());
 
+// app.use(
+//   cors({
+//     origin: [
+//       'https://official.tizaracoin.com',
+//       'https://tizara-ico-admin-sigma.vercel.app',
+
+//       'http://localhost:3000',
+//       'http://localhost:3001',
+//       'http://localhost:4000',
+//       'http://localhost:4001',
+//       'https://tizara-admin-theta.vercel.app',
+//       'https://tizara-ico-user-ten.vercel.app',
+//     ],
+//     credentials: true,
+//   }),
+// );
+
 app.use(
   cors({
-    origin: [
-      'https://official.tizaracoin.com',
-      'https://tizara-ico-admin-sigma.vercel.app',
-
-      'http://localhost:3000',
-      'http://localhost:3001',
-      'http://localhost:4000',
-      'http://localhost:4001',
-      'https://tizara-admin-theta.vercel.app',
-      'https://tizara-ico-user-ten.vercel.app',
-    ],
+    origin: ['*'],
     credentials: true,
   }),
 );
@@ -49,7 +56,7 @@ cron.schedule('0 1 * * *', profitBounty, {
   timezone: 'UTC',
 });
 
-// run every 10 min
+// // run every 10 min
 cron.schedule('*/10 * * * *', allTransaction, {
   scheduled: true,
   timezone: 'UTC',
