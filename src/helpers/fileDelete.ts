@@ -12,7 +12,7 @@ export const deleteImage = (fileUrl: string) => {
     console.log('Relative image path:', imagePublicPath);
 
     // Resolve the correct upload directory path
-    const uploadDirPath = path.join(__dirname, '../../uploads/users'); // Path to 'uploads' folder
+    const uploadDirPath = path.join(__dirname, '../../uploads'); // Path to 'uploads' folder
     const imagePathInServer = path.join(uploadDirPath, imagePublicPath); // Full path to image on server
 
     console.log('Full image path on server:', imagePathInServer);
@@ -35,8 +35,7 @@ export const deleteProfile = (fileUrl: string) => {
   console.log('File URL:', fileUrl);
 
   // Extract the path after 'uploads/users/' to get the relative path
-  const splitIndex =
-    fileUrl.indexOf('uploads/users/') + 'uploads/users/'.length;
+  const splitIndex = fileUrl.indexOf('uploads/') + 'uploads/'.length;
 
   if (splitIndex) {
     const relativeImagePath = fileUrl.substring(splitIndex); // Path relative to the 'uploads/users' folder
