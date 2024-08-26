@@ -14,8 +14,7 @@ import allTransaction from './app/cron/transactionPaymentCorn';
 
 const app: Application = express();
 
-// app.use(cors());
-
+app.use(cors());
 // app.use(
 //   cors({
 //     origin: [
