@@ -8,7 +8,16 @@ function randomIntFromInterval(min: number, max: number): number {
 
 const storage = multer.diskStorage({
   destination: function (req, file, cb) {
-    cb(null, 'uploads/');
+    let folderPath = 'uploads/';
+
+    if (
+      file.fieldname === 'nidPassFront' ||
+      file.fieldname === 'nidPassback' ||
+      file.fieldname === 'profile'
+    ) {
+      folderPath = 'uploads/users/';
+    }
+    cb(null, folderPath);
   },
   filename: function (req, file, cb) {
     const randomString = randomIntFromInterval(100, 999).toString();

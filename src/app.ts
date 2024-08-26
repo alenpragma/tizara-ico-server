@@ -56,7 +56,7 @@ cron.schedule('0 1 * * *', profitBounty, {
   timezone: 'UTC',
 });
 
-// // run every 10 min
+// run every 10 min
 cron.schedule('*/10 * * * *', allTransaction, {
   scheduled: true,
   timezone: 'UTC',

@@ -123,7 +123,7 @@ const updateDataById = async (
     data: {
       name: payload?.name,
       phone: payload?.phone,
-      email: payload?.email,
+      profileImage: payload?.profileImage,
     },
     select: {
       id: true,
@@ -160,9 +160,38 @@ const updateAddressById = async (
   return result;
 };
 
+const getProfileById = async (id: string): Promise<any> => {
+  const result = await prisma.user.findUnique({
+    where: { id },
+    select: {
+      id: true,
+      email: true,
+      referralCode: true,
+      privateKey: true,
+      address: true,
+      isActive: true,
+      isRcm: true,
+      status: true,
+      role: true,
+      profileImage: true,
+      isVerified: true,
+      myReferralCode: true,
+      referralCount: true,
+      createdAt: true,
+      updatedAt: true,
+    },
+  });
+  if (!result) {
+    throw new ApiError(httpStatus.NOT_FOUND, 'User Not Found');
+  }
+
+  return result;
+};
+
 export const Services = {
   getProfile,
   updateDataById,
   getMyTeam,
   updateAddressById,
+  getProfileById,
 };

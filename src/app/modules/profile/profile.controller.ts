@@ -1,5 +1,7 @@
+/* eslint-disable no-undef */
 import { Request, Response } from 'express';
 import httpStatus from 'http-status';
+import { deleteProfile } from '../../../helpers/fileDelete';
 import catchAsync from '../../../shared/catchAsync';
 import pick from '../../../shared/pick';
 import sendResponse from '../../../shared/sendResponse';
@@ -31,27 +33,57 @@ const getMyTeamFromDb = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+type MulterRequest = {
+  files?: {
+    [fieldname: string]: Express.Multer.File[];
+  };
+} & Request;
+
 const updateOneInDB = catchAsync(async (req: Request, res: Response) => {
-  const { id } = req.params;
-  const data = req.body;
+  const multerReq = req as MulterRequest;
+  const { id } = multerReq.params;
 
-  // const file = req?.file;
-  // console.log(file);
+  const data = multerReq.body;
+  const files = multerReq.files;
 
-  // // return;
-  // // Construct the image URL
-  // if (file) {
-  //   const baseUrl = `${req.protocol}://${req.get('host')}`;
-  //   const imageUrl = `${baseUrl}/uploads/${file!.filename}`;
+  const baseUrl = `${multerReq.protocol}://${multerReq.get('host')}`;
 
-  //   data.profileImage = imageUrl;
-  // }
+  const processFile = async (fileKey: string, dataKey: string) => {
+    const file = files?.[fileKey]?.[0];
+    if (file) {
+      data[dataKey] = `${baseUrl}/uploads/users/${file.filename}`;
 
-  const result = await Services.updateDataById(id, data);
+      const existingRecord = await Services.getProfileById(id);
+      const oldImageUrl = existingRecord?.[dataKey];
+      // const oldPassUrl = existingRecord?.[dataKey];
+
+      if (oldImageUrl) {
+        deleteProfile(oldImageUrl);
+      }
+      // if (oldPassUrl) {
+      //   deleteProfile(oldPassUrl);
+      // }
+    }
+  };
+
+  await processFile('profile', 'profileImage');
+  await processFile('nidPassFront', 'nidPassFront');
+  await processFile('nidPassback', 'nidPassback');
+
+  console.log(data, 'profile');
+  const newData = {
+    ...data.data,
+    profileImage: data.profileImage,
+    nidPassFront: data.nidPassFront,
+  };
+  console.log(newData);
+
+  const result = await Services.updateDataById(id, newData);
+
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
-    message: 'Profle updated successfully',
+    message: 'Profile updated successfully',
     data: result,
   });
 });
