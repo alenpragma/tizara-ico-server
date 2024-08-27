@@ -316,7 +316,7 @@ const verifyToken = async (
           userId: user.id,
         },
         data: {
-          nativeWallet: rcm.freeSignUpBonus,
+          newIcoWallet: rcm.freeSignUpBonus,
         },
       });
 

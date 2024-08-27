@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE "wallets" ADD COLUMN     "newIcoWallet" DOUBLE PRECISION NOT NULL DEFAULT 0;

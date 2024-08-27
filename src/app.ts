@@ -6,11 +6,11 @@ import path from 'path';
 import globalErrorHandler from './app/middlewares/globalErrorHandler';
 import routes from './app/routes';
 
-// import cron from 'node-cron';
-// import distributeDailyRoyalty from './app/cron';
-// import distributeMonthlyNFTRoi from './app/cron/backupNftCron';
-// import profitBounty from './app/cron/profitBounty';
-// import allTransaction from './app/cron/transactionPaymentCorn';
+import cron from 'node-cron';
+import distributeDailyRoyalty from './app/cron';
+import distributeMonthlyNFTRoi from './app/cron/backupNftCron';
+import profitBounty from './app/cron/profitBounty';
+import allTransaction from './app/cron/transactionPaymentCorn';
 
 const app: Application = express();
 
@@ -32,12 +32,12 @@ app.use(cors());
 //   }),
 // );
 
-app.use(
-  cors({
-    origin: ['*'],
-    credentials: true,
-  }),
-);
+// app.use(
+//   cors({
+//     origin: ['*'],
+//     credentials: true,
+//   }),
+// );
 
 app.use(cookieParser());
 
@@ -49,32 +49,27 @@ app.use('/api/v1', routes);
 
 app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 
-// // 1 am utc time
-// cron.schedule('0 1 * * *', profitBounty, {
-//   scheduled: true,
-//   timezone: 'UTC',
-// });
+// 1 am utc time
+cron.schedule('0 1 * * *', profitBounty, {
+  scheduled: true,
+  timezone: 'UTC',
+});
 
-// // run every 10 min
-// cron.schedule('*/10 * * * *', allTransaction, {
-//   scheduled: true,
-//   timezone: 'UTC',
-// });
+// run every 10 min
+cron.schedule('*/10 * * * *', allTransaction, {
+  scheduled: true,
+  timezone: 'UTC',
+});
 
-// cron.schedule('0 2 * * *', distributeMonthlyNFTRoi, {
-//   scheduled: true,
-//   timezone: 'UTC',
-// });
+cron.schedule('0 2 * * *', distributeMonthlyNFTRoi, {
+  scheduled: true,
+  timezone: 'UTC',
+});
 
-// cron.schedule('0 3 * * *', distributeDailyRoyalty, {
-//   scheduled: true,
-//   timezone: 'UTC',
-// });
-
-// cron.schedule('0 4 * * *', profitBounty, {
-//   scheduled: true,
-//   timezone: 'UTC',
-// });
+cron.schedule('0 3 * * *', distributeDailyRoyalty, {
+  scheduled: true,
+  timezone: 'UTC',
+});
 
 //global error handler
 app.use(globalErrorHandler);
@@ -95,3 +90,8 @@ app.use((req: Request, res: Response, next: NextFunction) => {
 });
 
 export default app;
+
+// cron.schedule('0 4 * * *', profitBounty, {
+//   scheduled: true,
+//   timezone: 'UTC',
+// });

@@ -42,7 +42,6 @@ type MulterRequest = {
 const updateOneInDB = catchAsync(async (req: Request, res: Response) => {
   const multerReq = req as MulterRequest;
   const { id } = multerReq.params;
-
   const data = multerReq.body;
   const files = multerReq.files;
 
@@ -55,8 +54,6 @@ const updateOneInDB = catchAsync(async (req: Request, res: Response) => {
 
       const existingRecord = await Services.getProfileById(id);
       const oldImageUrl = existingRecord?.[dataKey];
-      console.log(oldImageUrl, 'oldImageUrl');
-
       if (oldImageUrl) {
         deleteUserImage(oldImageUrl);
       }
@@ -73,10 +70,7 @@ const updateOneInDB = catchAsync(async (req: Request, res: Response) => {
     nidPassFront: data.nidPassFront,
     nidPassback: data.nidPassback,
   };
-  // console.log(newData);
-
   const result = await Services.updateDataById(id, newData);
-
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,

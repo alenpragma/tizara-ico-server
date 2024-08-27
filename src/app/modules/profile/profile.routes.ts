@@ -61,11 +61,11 @@ router.patch(
 //   ProfileController.updateOneInDB,
 // );
 
-// router.patch(
-//   '/create-address/:id',
-//   auth(ENUM_USER_ROLE.ADMIN, ENUM_USER_ROLE.USER),
-//   ProfileController.updateAddressOneInDB,
-// );
+router.patch(
+  '/create-address/:id',
+  auth(ENUM_USER_ROLE.ADMIN, ENUM_USER_ROLE.USER),
+  ProfileController.updateAddressOneInDB,
+);
 
 export const profileRoutes = router;
 
