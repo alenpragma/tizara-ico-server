@@ -11,9 +11,9 @@ const storage = multer.diskStorage({
     let folderPath = 'uploads/';
 
     if (
+      file.fieldname === 'profileImage' ||
       file.fieldname === 'nidPassFront' ||
-      file.fieldname === 'nidPassback' ||
-      file.fieldname === 'profile'
+      file.fieldname === 'nidPassback'
     ) {
       folderPath = 'uploads/users/';
     }

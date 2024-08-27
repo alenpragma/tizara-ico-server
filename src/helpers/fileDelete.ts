@@ -31,22 +31,23 @@ export const deleteImage = (fileUrl: string) => {
   return false; // Return false if the path couldn't be constructed
 };
 
-export const deleteProfile = (fileUrl: string) => {
+export const deleteUserImage = (fileUrl: string) => {
+  console.log('File URL:', fileUrl);
   console.log('File URL:', fileUrl);
 
-  // Extract the path after 'uploads/users/' to get the relative path
-  const splitIndex = fileUrl.indexOf('uploads/') + 'uploads/'.length;
+  // Extract the path after 'uploads/users/'
+  const splitIndex = fileUrl.indexOf('uploads/users') + 'uploads/users'.length;
 
   if (splitIndex) {
-    const relativeImagePath = fileUrl.substring(splitIndex); // Path relative to the 'uploads/users' folder
-    console.log('Relative image path:', relativeImagePath);
+    const imagePublicPath = fileUrl
+      .substring(splitIndex)
+      .replace(/\\/g, '/')
+      .replace(/^\/+/, ''); // Clean the path
+    console.log('Relative image path:', imagePublicPath);
 
     // Resolve the correct upload directory path
-    const imagePathInServer = path.join(
-      __dirname,
-      '../../uploads/users',
-      relativeImagePath,
-    ); // Full path to image on server
+    const uploadDirPath = path.join(__dirname, '../../uploads/users'); // Path to 'uploads/users' folder
+    const imagePathInServer = path.join(uploadDirPath, imagePublicPath); // Full path to image on server
 
     console.log('Full image path on server:', imagePathInServer);
 
@@ -56,13 +57,15 @@ export const deleteProfile = (fileUrl: string) => {
       try {
         unlinkSync(imagePathInServer);
         console.log('File deleted successfully');
+        return true;
       } catch (err) {
         console.error('Error deleting file:', err);
+        return false;
       }
     } else {
       console.log('File does not exist:', imagePathInServer);
+      return false;
     }
-    return true;
   }
 
   return false; // Return false if the path couldn't be constructed

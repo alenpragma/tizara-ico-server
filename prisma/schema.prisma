@@ -24,11 +24,24 @@ model User {
   isVerified     Boolean  @default(false)
   status         Boolean  @default(true)
   role           RoleType @default(USER)
-  profileImage   String?
   myReferralCode String   @unique
   referralCount  Int      @default(0)
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @default(now())
+
+  profileImage String?
+  nidPassFront String?
+  nidPassback  String?
+
+  isProfileVerifyed     Boolean @default(false)
+  isPhoneVerifyed       Boolean @default(false)
+  isFronNidPassVerifyed Boolean @default(false)
+
+  isBackNidPassVerifyed Boolean @default(false)
+
+  isKycVerifyed Boolean @default(false)
+  message       String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
 
   transactionHistory           TransactionHistory[]
   deposit                      DepositRequest[]

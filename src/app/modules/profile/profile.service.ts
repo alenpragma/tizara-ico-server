@@ -27,25 +27,6 @@ type IUser = {
 const getProfile = async (email: string): Promise<IUser | null> => {
   const result = await prisma.user.findUnique({
     where: { email },
-    select: {
-      id: true,
-      name: true,
-      email: true,
-      phone: true,
-      referralCode: true,
-      privateKey: true,
-      address: true,
-      isActive: true,
-      isRcm: true,
-      status: true,
-      role: true,
-      profileImage: true,
-      isVerified: true,
-      myReferralCode: true,
-      referralCount: true,
-      createdAt: true,
-      updatedAt: true,
-    },
   });
   if (!result) {
     throw new ApiError(httpStatus.NOT_FOUND, 'User Not Found');
@@ -116,6 +97,8 @@ const updateDataById = async (
   id: string,
   payload: Partial<User>,
 ): Promise<IUser> => {
+  // console.log(payload, 'payload');
+
   const result = await prisma.user.update({
     where: {
       id,
@@ -124,6 +107,8 @@ const updateDataById = async (
       name: payload?.name,
       phone: payload?.phone,
       profileImage: payload?.profileImage,
+      nidPassFront: payload?.nidPassFront,
+      nidPassback: payload?.nidPassback,
     },
     select: {
       id: true,
@@ -163,23 +148,6 @@ const updateAddressById = async (
 const getProfileById = async (id: string): Promise<any> => {
   const result = await prisma.user.findUnique({
     where: { id },
-    select: {
-      id: true,
-      email: true,
-      referralCode: true,
-      privateKey: true,
-      address: true,
-      isActive: true,
-      isRcm: true,
-      status: true,
-      role: true,
-      profileImage: true,
-      isVerified: true,
-      myReferralCode: true,
-      referralCount: true,
-      createdAt: true,
-      updatedAt: true,
-    },
   });
   if (!result) {
     throw new ApiError(httpStatus.NOT_FOUND, 'User Not Found');

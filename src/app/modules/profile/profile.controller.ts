@@ -1,7 +1,7 @@
 /* eslint-disable no-undef */
 import { Request, Response } from 'express';
 import httpStatus from 'http-status';
-import { deleteProfile } from '../../../helpers/fileDelete';
+import { deleteUserImage } from '../../../helpers/fileDelete';
 import catchAsync from '../../../shared/catchAsync';
 import pick from '../../../shared/pick';
 import sendResponse from '../../../shared/sendResponse';
@@ -55,28 +55,25 @@ const updateOneInDB = catchAsync(async (req: Request, res: Response) => {
 
       const existingRecord = await Services.getProfileById(id);
       const oldImageUrl = existingRecord?.[dataKey];
-      // const oldPassUrl = existingRecord?.[dataKey];
+      console.log(oldImageUrl, 'oldImageUrl');
 
       if (oldImageUrl) {
-        deleteProfile(oldImageUrl);
+        deleteUserImage(oldImageUrl);
       }
-      // if (oldPassUrl) {
-      //   deleteProfile(oldPassUrl);
-      // }
     }
   };
 
-  await processFile('profile', 'profileImage');
+  await processFile('profileImage', 'profileImage');
   await processFile('nidPassFront', 'nidPassFront');
   await processFile('nidPassback', 'nidPassback');
 
-  console.log(data, 'profile');
   const newData = {
     ...data.data,
     profileImage: data.profileImage,
     nidPassFront: data.nidPassFront,
+    nidPassback: data.nidPassback,
   };
-  console.log(newData);
+  // console.log(newData);
 
   const result = await Services.updateDataById(id, newData);
 
