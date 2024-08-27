@@ -6,6 +6,7 @@ import path from 'path';
 import globalErrorHandler from './app/middlewares/globalErrorHandler';
 import routes from './app/routes';
 
+import rateLimit from 'express-rate-limit';
 import cron from 'node-cron';
 import distributeDailyRoyalty from './app/cron';
 import distributeMonthlyNFTRoi from './app/cron/backupNftCron';
@@ -44,6 +45,17 @@ app.use(cookieParser());
 //parser
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+const limiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 15,
+  message: 'Too many requests, please try again later.',
+  headers: true, // Send custom rate limit header with limit and remaining
+});
+
+app.use('/api/v1/limit', limiter);
+
+app.use('/api/v1/limit', routes);
 
 app.use('/api/v1', routes);
 

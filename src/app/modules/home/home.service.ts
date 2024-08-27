@@ -60,6 +60,7 @@ const getAdminPanelCounts = async (): Promise<any> => {
         icoWallet: true,
         nativeWallet: true,
         stakeWallet: true,
+        newIcoWallet: true,
       },
     }),
   ]);
