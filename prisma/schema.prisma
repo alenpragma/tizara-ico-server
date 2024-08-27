@@ -468,7 +468,7 @@ enum DepositRequestStatus {
 }
 
 // npx prisma generate
-// npx prisma migrate dev --name changes
+// npx prisma migrate dev --name wallet-and-kyc
 
 // npx prisma studio
 
