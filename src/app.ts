@@ -47,8 +47,8 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 const limiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: 15,
+  windowMs: 20 * 60 * 1000,
+  max: 10,
   message: 'Too many requests, please try again later.',
   headers: true, // Send custom rate limit header with limit and remaining
 });
@@ -102,8 +102,3 @@ app.use((req: Request, res: Response, next: NextFunction) => {
 });
 
 export default app;
-
-// cron.schedule('0 4 * * *', profitBounty, {
-//   scheduled: true,
-//   timezone: 'UTC',
-// });
