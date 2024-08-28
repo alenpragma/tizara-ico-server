@@ -1,6 +1,7 @@
 /* eslint-disable no-undef */
 import { Request, Response } from 'express';
 import httpStatus from 'http-status';
+import { baseUrl } from '../../../config/constant';
 import { deleteUserImage } from '../../../helpers/fileDelete';
 import catchAsync from '../../../shared/catchAsync';
 import pick from '../../../shared/pick';
@@ -44,8 +45,6 @@ const updateOneInDB = catchAsync(async (req: Request, res: Response) => {
   const { id } = multerReq.params;
   const data = multerReq.body;
   const files = multerReq.files;
-
-  const baseUrl = `${multerReq.protocol}://${multerReq.get('host')}`;
 
   const processFile = async (fileKey: string, dataKey: string) => {
     const file = files?.[fileKey]?.[0];
