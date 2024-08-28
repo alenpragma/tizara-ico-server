@@ -66,6 +66,7 @@ model Wallet {
   nativeWallet  Float
   stakeWallet   Float
   newIcoWallet  Float  @default(0)
+  nftWallet     Float  @default(0)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now())
@@ -468,7 +469,7 @@ enum DepositRequestStatus {
 }
 
 // npx prisma generate
-// npx prisma migrate dev --name wallet-and-kyc
+// npx prisma migrate dev --name NFT-Wallet 
 
 // npx prisma studio
 

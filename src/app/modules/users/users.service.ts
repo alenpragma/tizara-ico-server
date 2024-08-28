@@ -283,6 +283,16 @@ const updateDataById = async (
 ): Promise<User> => {
   console.log(id, payload);
 
+  const existingUser = await prisma.user.findFirst({
+    where: { email: payload?.email },
+  });
+
+  if (existingUser && existingUser.email == payload.email) {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      'Already have an account using this Email',
+    );
+  }
   if (!id) {
     throw new ApiError(httpStatus.BAD_REQUEST, 'id is required');
   }

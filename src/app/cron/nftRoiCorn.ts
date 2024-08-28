@@ -45,7 +45,7 @@ const distributeMonthlyNFTRoi = async () => {
             prisma.wallet.update({
               where: { userId: nft.userId },
               data: {
-                depositWallet: {
+                nftWallet: {
                   increment: parseFloat(nft.monthlyRoi.toFixed(2)),
                 },
               },

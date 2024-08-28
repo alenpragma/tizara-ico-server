@@ -20,6 +20,7 @@ const getWalleCount = async (): Promise<any> => {
       nativeWallet: true,
       stakeWallet: true,
       newIcoWallet: true,
+      nftWallet: true,
     },
   });
 
@@ -61,6 +62,7 @@ const getAdminPanelCounts = async (): Promise<any> => {
         nativeWallet: true,
         stakeWallet: true,
         newIcoWallet: true,
+        nftWallet: true,
       },
     }),
   ]);

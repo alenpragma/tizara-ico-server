@@ -24,7 +24,7 @@ const profitBounty = async () => {
       let currentUserId = bonus.user.id;
 
       // Find up to 6 levels of referred users
-      for (let level = 0; level < 6; level++) {
+      for (let level = 0; level < 10; level++) {
         const currentUser = await prisma.user.findUnique({
           where: { id: currentUserId },
           select: {
