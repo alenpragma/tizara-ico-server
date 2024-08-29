@@ -2,9 +2,9 @@ import { errorlogger, logger } from '../../shared/logger';
 import prisma from '../../shared/prisma';
 
 const distributeMonthlyNFTRoi = async () => {
-  logger.info('Start cron job');
+  logger.info('Start Monthly Corn  job');
   try {
-    const now = new Date();
+    const now = new Date('2024-09-30T05:10:36.367Z');
     // Simulate the current date to be 2 months after the start date for testing
     // const now = new Date('2024-09-13T04:45:16.580Z'); // Adjust as needed
 
@@ -55,6 +55,7 @@ const distributeMonthlyNFTRoi = async () => {
                 dailyRoi: nft.monthlyRoi, // Adjust the field name as needed
                 userId: nft.userId,
                 myNftId: nft.id,
+                bountyStatus: true,
               },
             }),
             prisma.nftPurchesHistory.update({

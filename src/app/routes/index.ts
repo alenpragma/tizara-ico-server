@@ -110,10 +110,9 @@ const moduleRoutes = [
     route: NFTWalletRoutes,
   },
   {
-    path: '/nft-daily-roi-history',
+    path: '/nft-monthly-roi-history',
     route: NftDailyRoiBonusHistoryRoutes,
   },
-
   {
     path: '/profit-bounty',
     route: ProfitBountySettingsRoutes,

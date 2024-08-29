@@ -1,4 +1,10 @@
-import { NftDailyRoiHistory, Prisma } from '@prisma/client';
+import {
+  NftDailyRoiHistory,
+  NftProfitBountyHistory,
+  Prisma,
+} from '@prisma/client';
+import httpStatus from 'http-status';
+import ApiError from '../../../errors/ApiError';
 import { paginationHelpers } from '../../../helpers/paginationHelper';
 import { IGenericResponse } from '../../../interfaces/common';
 import { IPaginationOptions } from '../../../interfaces/pagination';
@@ -125,7 +131,102 @@ const getAllFromDBForAdmin = async (
   };
 };
 
+const myProfitBountyHistorys = async (
+  id: string,
+  options: IPaginationOptions,
+): Promise<IGenericResponse<NftProfitBountyHistory[]>> => {
+  if (!id) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'user not founr');
+  }
+  const { page, limit, skip } = paginationHelpers.calculatePagination(options);
+
+  const result = await prisma.nftProfitBountyHistory.findMany({
+    where: {
+      userId: id,
+    },
+    include: {
+      nftDailyRoiHistory: {
+        include: {
+          myNft: true,
+          user: {
+            select: {
+              email: true,
+            },
+          },
+        },
+      },
+      // user: true,
+    },
+    skip,
+    take: limit,
+    orderBy: {
+      createdAt: 'desc',
+    },
+  });
+
+  const total = await prisma.nftProfitBountyHistory.count({
+    where: {
+      userId: id,
+    },
+  });
+  return {
+    meta: {
+      total,
+      page,
+      limit,
+    },
+    data: result,
+  };
+};
+
+const adminProfitBountyHistorys = async (
+  id: string,
+  options: IPaginationOptions,
+): Promise<IGenericResponse<NftProfitBountyHistory[]>> => {
+  // if (!id) {
+  //   throw new ApiError(httpStatus.BAD_REQUEST, 'user not founr');
+  // }
+  const { page, limit, skip } = paginationHelpers.calculatePagination(options);
+
+  const result = await prisma.nftProfitBountyHistory.findMany({
+    include: {
+      nftDailyRoiHistory: {
+        include: {
+          myNft: true,
+          user: {
+            select: {
+              email: true,
+            },
+          },
+        },
+      },
+      // user: true,
+    },
+    skip,
+    take: limit,
+    orderBy: {
+      createdAt: 'desc',
+    },
+  });
+
+  const total = await prisma.nftProfitBountyHistory.count({
+    where: {
+      userId: id,
+    },
+  });
+  return {
+    meta: {
+      total,
+      page,
+      limit,
+    },
+    data: result,
+  };
+};
+
 export const Services = {
   getAllFromDB,
   getAllFromDBForAdmin,
+  myProfitBountyHistorys,
+  adminProfitBountyHistorys,
 };

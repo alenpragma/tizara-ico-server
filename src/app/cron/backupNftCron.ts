@@ -1,8 +1,7 @@
 import { errorlogger, logger } from '../../shared/logger';
 import prisma from '../../shared/prisma';
 
-const distributeMonthlyNFTRoi = async () => {
-  logger.info('Start cron job');
+const backup = async () => {
   try {
     const now = new Date();
     // Simulate the current date to be 2 months after the start date for testing
@@ -76,4 +75,4 @@ const distributeMonthlyNFTRoi = async () => {
   }
 };
 
-export default distributeMonthlyNFTRoi;
+export default backup;

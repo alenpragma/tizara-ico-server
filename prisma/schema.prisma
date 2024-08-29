@@ -55,6 +55,7 @@ model User {
   nftPurchaseLevelBonusHistory NftPurchaseLevelBonusHistory[]
   nftDailyRoiHistory           NftDailyRoiHistory[]
   profitBountyHistory          ProfitBountyHistory[]
+  nftProfitBountyHistory       NftProfitBountyHistory[]
 
   @@map("users")
 }
@@ -374,9 +375,12 @@ model NftPurchaseLevelBonusHistory {
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now())
 
+  bountyStatus Boolean @default(false)
+
   @@map("nftPurchaseLevelBonusHistory")
 }
 
+// monthly nft  bonus history 
 model NftDailyRoiHistory {
   id String @id @default(uuid())
 
@@ -390,6 +394,10 @@ model NftDailyRoiHistory {
 
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now())
+
+  bountyStatus Boolean @default(false)
+
+  nftProfitBountyHistory NftProfitBountyHistory[]
 
   @@map("nftDailyRoiHistory")
 }
@@ -434,6 +442,24 @@ model ProfitBountyBonusLevel {
   @@map("profitBountyBonusLevel")
 }
 
+model NftProfitBountyHistory {
+  id String @id @default(uuid())
+
+  profit Float
+  level  String
+
+  nftDailyRoiHistoryId String
+  nftDailyRoiHistory   NftDailyRoiHistory @relation(fields: [nftDailyRoiHistoryId], references: [id])
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  @@map("nftProfitBountyHistorys")
+}
+
 model IsVerifideEmail {
   id String @id @default(uuid())
 
@@ -469,7 +495,7 @@ enum DepositRequestStatus {
 }
 
 // npx prisma generate
-// npx prisma migrate dev --name NFT-Wallet 
+// npx prisma migrate dev --name NFT-Wallet
 
 // npx prisma studio
 
