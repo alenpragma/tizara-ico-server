@@ -97,7 +97,15 @@ const updateDataById = async (
   id: string,
   payload: Partial<User>,
 ): Promise<IUser> => {
-  // console.log(payload, 'payload');
+  if (payload.nidPassFront) {
+    payload.isFronNidPassVerifyed = true;
+  }
+  if (payload.nidPassFront) {
+    payload.isBackNidPassVerifyed = true;
+  }
+  if (payload.profileImage) {
+    payload.isProfileVerifyed = true;
+  }
 
   const result = await prisma.user.update({
     where: {
