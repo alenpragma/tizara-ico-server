@@ -1,8 +1,8 @@
-import { logger } from '../../shared/logger';
+import { errorlogger, logger } from '../../shared/logger';
 import prisma from '../../shared/prisma';
 
 const profitBounty = async () => {
-  console.log('Start profit bounty cron');
+  logger.info('Start stake bonus profit bounty cron');
   try {
     const allBonuses = await prisma.dailyBonus.findMany({
       where: { status: true },
@@ -14,7 +14,7 @@ const profitBounty = async () => {
         },
       },
     });
-    console.log(allBonuses);
+    // console.log(allBonuses);
     const profitBountyBonus = await prisma.profitBountyBonusLevel.findFirst({});
     if (!profitBountyBonus) {
       logger.info('profitBountyBonusLevel not found');
@@ -60,7 +60,7 @@ const profitBounty = async () => {
           break;
         }
       }
-      console.log(referredUsers, '6 users');
+      // console.log(referredUsers, '6 users');
 
       // Calculate and distribute bonuses
       // const profitBountyBonus = [15, 5, 4, 3, 2, 1];
@@ -111,9 +111,9 @@ const profitBounty = async () => {
         data: { status: false },
       });
     }
-    logger.info('Profit bounty distribution completed.');
+    logger.info('stake reword Profit bounty distribution completed.');
   } catch (error) {
-    logger.error('Error distributing Profit bounty');
+    errorlogger.error('Error distributing Profit bounty');
   }
 };
 

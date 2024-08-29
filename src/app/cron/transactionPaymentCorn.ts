@@ -89,7 +89,7 @@ const allTransaction = async () => {
           },
         });
       } else {
-        console.error(
+        errorlogger.error(
           `Failed to send transaction ID ${transaction.id}. Status: ${response.status}`,
         );
       }
