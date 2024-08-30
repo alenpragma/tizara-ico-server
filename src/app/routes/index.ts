@@ -3,6 +3,7 @@ import { authRoutes } from '../modules/auth/auth.routes';
 import { BuyTokenRoute } from '../modules/buyToken/buyToken.routes';
 import { DepositMethodRoutes } from '../modules/depositMethod/depositMethod.routes';
 import { DepositRequestRoutes } from '../modules/depositRequest/depositRequest.route';
+import { ExchagneAndConvartRoutes } from '../modules/exchangeAndConvart/exchangeAndConvart.routes';
 import { GeneralSettingRoute } from '../modules/generalSettings/generalSettings.routes';
 import { HomeRoutes } from '../modules/home/home.routes';
 import { LevelBonusRoutes } from '../modules/levelBonus/levelBonus.routes';
@@ -10,6 +11,7 @@ import { NftRoutes } from '../modules/nft/nft.routes';
 import { NFTBonusSettingsRoutes } from '../modules/nftBonusSetting/nftBonusSetting.routes';
 import { NftDailyRoiBonusHistoryRoutes } from '../modules/nftDailyRoiBonusHistory/nftDailyRoiBonusHistory.routes';
 import { NftLevelBonusRoutes } from '../modules/nftLevelBonus/nftLevelBonus.routes';
+import { NftProfitBountySettingsRoutes } from '../modules/nftProfitBountyBonusSettings/profitBountySettings.routes';
 import { NftPurchaseRoutes } from '../modules/nftPurchase/nftPurchase.routes';
 import { NFTWalletRoutes } from '../modules/nftWallet/nftWallet.routes';
 import { profileRoutes } from '../modules/profile/profile.routes';
@@ -113,10 +115,23 @@ const moduleRoutes = [
     path: '/nft-monthly-roi-history',
     route: NftDailyRoiBonusHistoryRoutes,
   },
+
+  // reward profit bounty
   {
     path: '/profit-bounty',
     route: ProfitBountySettingsRoutes,
   },
+
+  {
+    path: '/nft-profit-bounty',
+    route: NftProfitBountySettingsRoutes,
+  },
+
+  {
+    path: '/tizara-exchagne-and-convart',
+    route: ExchagneAndConvartRoutes,
+  },
+
   {
     path: '/home',
     route: HomeRoutes,

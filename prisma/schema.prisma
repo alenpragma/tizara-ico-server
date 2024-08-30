@@ -56,6 +56,8 @@ model User {
   nftDailyRoiHistory           NftDailyRoiHistory[]
   profitBountyHistory          ProfitBountyHistory[]
   nftProfitBountyHistory       NftProfitBountyHistory[]
+  ExchangeHistory              ExchangeHistory[]
+  ConvartHistory               ConvartHistory[]
 
   @@map("users")
 }
@@ -440,6 +442,76 @@ model ProfitBountyBonusLevel {
   updatedAt DateTime @default(now())
 
   @@map("profitBountyBonusLevel")
+}
+
+//  ProfitBountyBonusLevel settings
+model NFTProfitBountyBonusLevel {
+  id String @id @default(uuid())
+
+  levelOne   Float @default(0)
+  levelTwo   Float @default(0)
+  levelThree Float @default(0)
+  levelFour  Float @default(0)
+  levelFive  Float @default(0)
+  levelSix   Float @default(0)
+
+  levelSeven Float @default(0)
+  levelEight Float @default(0)
+  levelNine  Float @default(0)
+  levelTen   Float @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  @@map("nftProfitBountyBonusLevel")
+}
+
+model ExchangeHistory {
+  id String @id @default(uuid())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  amount Float
+  wallet String?
+  desc   String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  @@map("exchangeHistory")
+}
+
+model ConvartHistory {
+  id     String @id @default(uuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  amount Float
+  wallet String?
+  desc   String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  @@map("convatHistory")
+}
+
+model convartAndExchangeSettings {
+  id String @id @default(uuid())
+
+  exchangeFee                Float?
+  exchangeLimit              Float?
+  exchangeCooldownPeriodDays Int
+
+  convartFee                Float?
+  convartLimit              Float?
+  convartCooldownPeriodDays Int
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  @@map("convartAndExchangeSettings")
 }
 
 model NftProfitBountyHistory {
