@@ -39,9 +39,9 @@ const exchangeToMyWalletService = async (
   //   );
   // }
   const settings = {
-    exchangeLimit: 10,
+    exchangeLimit: 20,
     exchangeFee: 0,
-    exchangeCooldownPeriodDays: 10,
+    exchangeCooldownPeriodDays: 30,
   };
 
   const eligibleAmount = Math.min(
@@ -120,7 +120,123 @@ const exchangeToMyWalletService = async (
     exchangeHistory,
   };
 };
+const convartToMyWalletService = async (user: any, data: any): Promise<any> => {
+  // Check if user exists
+  const findUser = await prisma.user.findUnique({
+    where: {
+      id: user.id,
+    },
+  });
 
+  if (!findUser) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'User Not Found!');
+  }
+
+  // Check if coin settings are available
+  const coinSetting = await prisma.coinSetting.findFirst();
+  console.log(coinSetting);
+
+  if (!coinSetting) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'Tizara Coin price not found');
+  }
+
+  // Calculate total Tizara coins based on the USD value and coin price
+  const totalCoin = data.usd / coinSetting.coinPrice;
+
+  // Ensure KYC verification
+  if (findUser.isKycVerifyed == false) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'You are not KYC Verified');
+  }
+
+  // Check wallet existence
+  const wallet = await prisma.wallet.findUnique({
+    where: {
+      userId: user.id,
+    },
+  });
+  if (!wallet) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'Wallet Not Found!');
+  }
+
+  // Load conversion settings
+  const settings = {
+    convartLimit: 20,
+    convartFee: 0,
+    convartCooldownPeriodDays: 30,
+  };
+
+  // Calculate eligible amount for conversion
+  const eligibleAmount = Math.min(
+    (wallet.nftWallet / 100) * settings.convartLimit,
+    wallet.nftWallet,
+  );
+
+  // Apply conversion fee if applicable
+  const amountAfterFee = settings.convartFee
+    ? parseFloat((data.usd - (data.usd * settings.convartFee) / 100).toFixed(4))
+    : parseFloat(data.usd);
+
+  // Check if the user is trying to convert more than allowed
+  if (data.usd > eligibleAmount) {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      `You can only convert up to ${eligibleAmount.toFixed(2)} USD.`,
+    );
+  }
+
+  // Check if the user has converted within the cooldown period
+  const lastConversion = await prisma.convartHistory.findFirst({
+    where: {
+      userId: user.id,
+    },
+    orderBy: {
+      createdAt: 'desc',
+    },
+  });
+
+  if (
+    lastConversion &&
+    lastConversion.createdAt >
+      new Date(
+        Date.now() - settings.convartCooldownPeriodDays * 24 * 60 * 60 * 1000,
+      )
+  ) {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      `You can only convert once every ${settings.convartCooldownPeriodDays} days.`,
+    );
+  }
+
+  // Update the wallet
+  const updatedWallet = await prisma.wallet.update({
+    where: {
+      id: wallet.id,
+    },
+    data: {
+      nftWallet: {
+        decrement: data.usd,
+      },
+      icoWallet: {
+        increment: totalCoin, // Increase the ICO wallet with converted coins
+      },
+    },
+  });
+
+  // Record the conversion in the history
+  const convartHistory = await prisma.convartHistory.create({
+    data: {
+      userId: user.id,
+      amount: amountAfterFee,
+      desc: totalCoin.toString(),
+      wallet: wallet.id,
+    },
+  });
+
+  return {
+    updatedWallet,
+    convartHistory,
+  };
+};
 const getWalletById = async (id: string): Promise<Wallet | null> => {
   const result = await prisma.wallet.findFirst({
     where: {
@@ -206,6 +322,7 @@ const getAdminPanelCounts = async (): Promise<any> => {
 
 export const Services = {
   exchangeToMyWalletService,
+  convartToMyWalletService,
 
   //
   getWalletById,

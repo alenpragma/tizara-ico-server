@@ -2,7 +2,7 @@ import { logger } from '../../shared/logger';
 import prisma from '../../shared/prisma';
 
 const nftBonsuProfitBounty = async () => {
-  console.log('nft Bonsu ProfitBounty corn start');
+  console.log('nft Bonus ProfitBounty corn start');
 
   try {
     const allNftBonuses = await prisma.nftDailyRoiHistory.findMany({
@@ -15,10 +15,12 @@ const nftBonsuProfitBounty = async () => {
         },
       },
     });
-    console.log(allNftBonuses);
-    const profitBountyBonus = await prisma.profitBountyBonusLevel.findFirst({});
+    const profitBountyBonus =
+      await prisma.nFTProfitBountyBonusLevel.findFirst();
+    console.log(profitBountyBonus, 'profitBountyBonus');
+
     if (!profitBountyBonus) {
-      logger.info('profitBountyBonusLevel not found');
+      logger.info('nft profit Bounty Bonus settings not found');
     }
     for (const bonus of allNftBonuses) {
       const referredUsers: any[] = [];

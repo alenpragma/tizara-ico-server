@@ -18,6 +18,20 @@ const exchangeToMyWallet = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const convartToMyWallet = catchAsync(async (req: Request, res: Response) => {
+  const user = req.user;
+  const data = req.body;
+
+  const result = await Services.convartToMyWalletService(user, data);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: 'successfully Convart to My Wallet',
+    data: result,
+  });
+});
+
 /*
 copy 
 
@@ -55,6 +69,7 @@ const getAdminPanelCount = catchAsync(async (req: Request, res: Response) => {
 
 export const Controller = {
   exchangeToMyWallet,
+  convartToMyWallet,
 
   //
 

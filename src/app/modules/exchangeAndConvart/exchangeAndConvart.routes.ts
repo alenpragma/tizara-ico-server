@@ -11,6 +11,12 @@ router.post(
   Controller.exchangeToMyWallet,
 );
 
+router.post(
+  '/convart-to-my-wallet',
+  auth(ENUM_USER_ROLE.USER),
+  Controller.convartToMyWallet,
+);
+
 // router.get('/', auth(ENUM_USER_ROLE.USER), Controller.getAllFromDB);
 
 // router.get(
