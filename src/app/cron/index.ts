@@ -1,8 +1,9 @@
+import { errorlogger, logger } from '../../shared/logger';
 import prisma from '../../shared/prisma';
 
 // Function to calculate daily royalty and update wallets
 const distributeDailyRoyalty = async () => {
-  console.log('start corn');
+  logger.info('Start user Stake corn');
   try {
     const now = new Date();
     // console.log('start', now.toLocaleString());
@@ -12,7 +13,7 @@ const distributeDailyRoyalty = async () => {
     });
 
     for (const stake of activeStakes) {
-      console.log(stake, 'user stake');
+      // console.log(stake, 'user stake');
 
       const startDate = new Date(stake.createdAt);
       const endDate = new Date(startDate);
@@ -60,7 +61,7 @@ const distributeDailyRoyalty = async () => {
       });
     }
   } catch (error) {
-    console.error('Error distributing daily royalty:', error);
+    errorlogger.error('Error distributing daily stake royalty:', error);
   }
 };
 

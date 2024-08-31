@@ -197,7 +197,7 @@ export const updateReferrerWalletAndCount = async (
     return Promise.all([
       transactionClient.wallet.update({
         where: { userId: userId },
-        data: { nativeWallet: { increment: bonusAmount } },
+        data: { newIcoWallet: { increment: bonusAmount } },
       }),
       transactionClient.transactionHistory.create({
         data: {

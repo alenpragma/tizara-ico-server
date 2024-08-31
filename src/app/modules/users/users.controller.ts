@@ -62,6 +62,19 @@ const getAllRcmUsersFromDB = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const getAllKycUsersFromDB = catchAsync(async (req: Request, res: Response) => {
+  const filters = pick(req.query, UserFilterAbleFields);
+  const options = pick(req.query, ['limit', 'page', 'sortOrder', 'sortBy']);
+
+  const result = await Services.getAllKycUsersFromDB(filters, options);
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: 'All KYC users get successfully',
+    data: result,
+  });
+});
+
 const updateOneInDB = catchAsync(async (req: Request, res: Response) => {
   const { id } = req.params;
 
@@ -80,4 +93,6 @@ export const Controller = {
   getAllInAtivesUsersFromDB,
   getAllRcmUsersFromDB,
   updateOneInDB,
+  //
+  getAllKycUsersFromDB,
 };

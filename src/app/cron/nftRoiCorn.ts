@@ -2,7 +2,7 @@ import { errorlogger, logger } from '../../shared/logger';
 import prisma from '../../shared/prisma';
 
 const distributeMonthlyNFTRoi = async () => {
-  logger.info('Start cron job');
+  logger.info('Start Monthly Corn  job');
   try {
     const now = new Date();
     // Simulate the current date to be 2 months after the start date for testing
@@ -25,7 +25,7 @@ const distributeMonthlyNFTRoi = async () => {
 
       // If the duration has expired, deactivate the NFT
       if (now >= endDate) {
-        console.log('Deactivating expired NFT');
+        // console.log('Deactivating expired NFT');
         await prisma.nftPurchesHistory.update({
           where: { id: nft.id },
           data: { status: 'INACTIVE' },
@@ -37,7 +37,7 @@ const distributeMonthlyNFTRoi = async () => {
       const diffTime = now.getTime() - lastDistributionDate.getTime();
       const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
 
-      console.log(diffDays, 'days since last distribution');
+      // console.log(diffDays, 'days since last distribution');
       if (diffDays >= 30 && nft.monthlyRoi > 0) {
         try {
           // Update the user's deposit wallet and create an ROI history entry
@@ -45,7 +45,7 @@ const distributeMonthlyNFTRoi = async () => {
             prisma.wallet.update({
               where: { userId: nft.userId },
               data: {
-                depositWallet: {
+                nftWallet: {
                   increment: parseFloat(nft.monthlyRoi.toFixed(2)),
                 },
               },
@@ -55,6 +55,7 @@ const distributeMonthlyNFTRoi = async () => {
                 dailyRoi: nft.monthlyRoi, // Adjust the field name as needed
                 userId: nft.userId,
                 myNftId: nft.id,
+                bountyStatus: true,
               },
             }),
             prisma.nftPurchesHistory.update({
@@ -73,7 +74,7 @@ const distributeMonthlyNFTRoi = async () => {
     }
     return;
   } catch (error) {
-    console.error('Error distributing monthly ROI:', error);
+    errorlogger.error('Error distributing monthly ROI:', error);
   }
 };
 

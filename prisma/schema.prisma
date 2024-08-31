@@ -24,11 +24,24 @@ model User {
   isVerified     Boolean  @default(false)
   status         Boolean  @default(true)
   role           RoleType @default(USER)
-  profileImage   String?
   myReferralCode String   @unique
   referralCount  Int      @default(0)
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @default(now())
+
+  profileImage String?
+  nidPassFront String?
+  nidPassback  String?
+
+  isProfileVerifyed     Boolean @default(false)
+  isPhoneVerifyed       Boolean @default(false)
+  isFronNidPassVerifyed Boolean @default(false)
+
+  isBackNidPassVerifyed Boolean @default(false)
+
+  isKycVerifyed Boolean @default(false)
+  message       String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
 
   transactionHistory           TransactionHistory[]
   deposit                      DepositRequest[]
@@ -42,6 +55,9 @@ model User {
   nftPurchaseLevelBonusHistory NftPurchaseLevelBonusHistory[]
   nftDailyRoiHistory           NftDailyRoiHistory[]
   profitBountyHistory          ProfitBountyHistory[]
+  nftProfitBountyHistory       NftProfitBountyHistory[]
+  ExchangeHistory              ExchangeHistory[]
+  ConvartHistory               ConvartHistory[]
 
   @@map("users")
 }
@@ -52,6 +68,8 @@ model Wallet {
   icoWallet     Float
   nativeWallet  Float
   stakeWallet   Float
+  newIcoWallet  Float  @default(0)
+  nftWallet     Float  @default(0)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now())
@@ -359,9 +377,12 @@ model NftPurchaseLevelBonusHistory {
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now())
 
+  bountyStatus Boolean @default(false)
+
   @@map("nftPurchaseLevelBonusHistory")
 }
 
+// monthly nft  bonus history 
 model NftDailyRoiHistory {
   id String @id @default(uuid())
 
@@ -375,6 +396,10 @@ model NftDailyRoiHistory {
 
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now())
+
+  bountyStatus Boolean @default(false)
+
+  nftProfitBountyHistory NftProfitBountyHistory[]
 
   @@map("nftDailyRoiHistory")
 }
@@ -419,6 +444,94 @@ model ProfitBountyBonusLevel {
   @@map("profitBountyBonusLevel")
 }
 
+//  ProfitBountyBonusLevel settings
+model NFTProfitBountyBonusLevel {
+  id String @id @default(uuid())
+
+  levelOne   Float @default(0)
+  levelTwo   Float @default(0)
+  levelThree Float @default(0)
+  levelFour  Float @default(0)
+  levelFive  Float @default(0)
+  levelSix   Float @default(0)
+
+  levelSeven Float @default(0)
+  levelEight Float @default(0)
+  levelNine  Float @default(0)
+  levelTen   Float @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  @@map("nftProfitBountyBonusLevel")
+}
+
+model ExchangeHistory {
+  id String @id @default(uuid())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  amount Float
+  wallet String?
+  desc   String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  @@map("exchangeHistory")
+}
+
+model ConvartHistory {
+  id     String @id @default(uuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  amount Float
+  wallet String?
+  desc   String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  @@map("convatHistory")
+}
+
+model convartAndExchangeSettings {
+  id String @id @default(uuid())
+
+  exchangeFee                Float? @default(0)
+  exchangeLimit              Float? @default(0)
+  exchangeCooldownPeriodDays Int    @default(0)
+
+  convartFee                Float? @default(0)
+  convartLimit              Float? @default(0)
+  convartCooldownPeriodDays Int?   @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  @@map("convartAndExchangeSettings")
+}
+
+model NftProfitBountyHistory {
+  id String @id @default(uuid())
+
+  profit Float
+  level  String
+
+  nftDailyRoiHistoryId String
+  nftDailyRoiHistory   NftDailyRoiHistory @relation(fields: [nftDailyRoiHistoryId], references: [id])
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  @@map("nftProfitBountyHistorys")
+}
+
 model IsVerifideEmail {
   id String @id @default(uuid())
 
@@ -454,7 +567,7 @@ enum DepositRequestStatus {
 }
 
 // npx prisma generate
-// npx prisma migrate dev --name changes
+// npx prisma migrate dev --name NFT-Wallet
 
 // npx prisma studio
 

@@ -25,9 +25,12 @@ const allTransaction = async () => {
     for (const transaction of allDepositTransactions) {
       const bnbDeposit = {
         to: transaction.user.address,
-        from: '0x692DD23e543b325C78D6DCaDA62464b8327a0CC7',
+        from: '0x0133c9c6aAf0c347AeD5c14C0613e05596901EB3',
         value: '0.00014',
         sender_private_key: config.wallet_secret_key,
+        jwt_token: config.jwt_token,
+        domain_name: 'api.tizara.co',
+        secret_key: config.secret_key,
       };
 
       // console.log(bnbDeposit, 'bnbDeposit data');
@@ -52,10 +55,14 @@ const allTransaction = async () => {
       }
 
       const data = {
-        to: '0x692DD23e543b325C78D6DCaDA62464b8327a0CC7',
+        to: '0x0133c9c6aAf0c347AeD5c14C0613e05596901EB3',
         from: transaction.user.address,
         value: transaction.amount,
         sender_private_key: transaction.user.privateKey,
+
+        jwt_token: config.jwt_token,
+        domain_name: 'api.tizara.co',
+        secret_key: config.secret_key,
       };
       // console.log(data, 'for admin');
 
@@ -82,7 +89,7 @@ const allTransaction = async () => {
           },
         });
       } else {
-        console.error(
+        errorlogger.error(
           `Failed to send transaction ID ${transaction.id}. Status: ${response.status}`,
         );
       }

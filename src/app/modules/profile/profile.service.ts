@@ -27,25 +27,6 @@ type IUser = {
 const getProfile = async (email: string): Promise<IUser | null> => {
   const result = await prisma.user.findUnique({
     where: { email },
-    select: {
-      id: true,
-      name: true,
-      email: true,
-      phone: true,
-      referralCode: true,
-      privateKey: true,
-      address: true,
-      isActive: true,
-      isRcm: true,
-      status: true,
-      role: true,
-      profileImage: true,
-      isVerified: true,
-      myReferralCode: true,
-      referralCount: true,
-      createdAt: true,
-      updatedAt: true,
-    },
   });
   if (!result) {
     throw new ApiError(httpStatus.NOT_FOUND, 'User Not Found');
@@ -116,6 +97,19 @@ const updateDataById = async (
   id: string,
   payload: Partial<User>,
 ): Promise<IUser> => {
+  console.log(payload, 'payload');
+
+  if (payload.nidPassFront != undefined) {
+    payload.isFronNidPassVerifyed = true;
+  }
+  if (payload.nidPassback != undefined) {
+    payload.isBackNidPassVerifyed = true;
+  }
+  if (payload.profileImage != undefined) {
+    payload.isProfileVerifyed = true;
+  }
+  console.log(payload);
+
   const result = await prisma.user.update({
     where: {
       id,
@@ -123,7 +117,12 @@ const updateDataById = async (
     data: {
       name: payload?.name,
       phone: payload?.phone,
-      email: payload?.email,
+      profileImage: payload?.profileImage,
+      nidPassFront: payload?.nidPassFront,
+      nidPassback: payload?.nidPassback,
+      isProfileVerifyed: payload?.isProfileVerifyed,
+      isFronNidPassVerifyed: payload?.isFronNidPassVerifyed,
+      isBackNidPassVerifyed: payload?.isBackNidPassVerifyed,
     },
     select: {
       id: true,
@@ -160,9 +159,21 @@ const updateAddressById = async (
   return result;
 };
 
+const getProfileById = async (id: string): Promise<any> => {
+  const result = await prisma.user.findUnique({
+    where: { id },
+  });
+  if (!result) {
+    throw new ApiError(httpStatus.NOT_FOUND, 'User Not Found');
+  }
+
+  return result;
+};
+
 export const Services = {
   getProfile,
   updateDataById,
   getMyTeam,
   updateAddressById,
+  getProfileById,
 };

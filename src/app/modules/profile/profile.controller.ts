@@ -1,5 +1,8 @@
+/* eslint-disable no-undef */
 import { Request, Response } from 'express';
 import httpStatus from 'http-status';
+import { baseUrl } from '../../../config/constant';
+import { deleteUserImage } from '../../../helpers/fileDelete';
 import catchAsync from '../../../shared/catchAsync';
 import pick from '../../../shared/pick';
 import sendResponse from '../../../shared/sendResponse';
@@ -31,27 +34,46 @@ const getMyTeamFromDb = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+type MulterRequest = {
+  files?: {
+    [fieldname: string]: Express.Multer.File[];
+  };
+} & Request;
+
 const updateOneInDB = catchAsync(async (req: Request, res: Response) => {
-  const { id } = req.params;
-  const data = req.body;
+  const multerReq = req as MulterRequest;
+  const { id } = multerReq.params;
+  const data = multerReq.body;
+  const files = multerReq.files;
 
-  // const file = req?.file;
-  // console.log(file);
+  const processFile = async (fileKey: string, dataKey: string) => {
+    const file = files?.[fileKey]?.[0];
+    if (file) {
+      data[dataKey] = `${baseUrl}/uploads/users/${file.filename}`;
 
-  // // return;
-  // // Construct the image URL
-  // if (file) {
-  //   const baseUrl = `${req.protocol}://${req.get('host')}`;
-  //   const imageUrl = `${baseUrl}/uploads/${file!.filename}`;
+      const existingRecord = await Services.getProfileById(id);
+      const oldImageUrl = existingRecord?.[dataKey];
+      if (oldImageUrl) {
+        deleteUserImage(oldImageUrl);
+      }
+    }
+  };
 
-  //   data.profileImage = imageUrl;
-  // }
+  await processFile('profileImage', 'profileImage');
+  await processFile('nidPassFront', 'nidPassFront');
+  await processFile('nidPassback', 'nidPassback');
 
-  const result = await Services.updateDataById(id, data);
+  const newData = {
+    ...data.data,
+    profileImage: data.profileImage,
+    nidPassFront: data.nidPassFront,
+    nidPassback: data.nidPassback,
+  };
+  const result = await Services.updateDataById(id, newData);
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
-    message: 'Profle updated successfully',
+    message: 'Profile updated successfully',
     data: result,
   });
 });

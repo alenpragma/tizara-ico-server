@@ -19,6 +19,9 @@ export default {
   email: process.env.EMAIL,
   appPass: process.env.APP_PASS,
 
+  secret_key: process.env.PAYMENT_SECRET_KEY,
+  jwt_token: process.env.PAYMENT_JWT_TOKEN,
+
   // refresh_secret: process.env.JWT_REFRESH_SECRET,
   // expires_in: process.env.JWT_EXPIRES_IN,
   // refresh_expires_in: process.env.JWT_REFRESH_EXPIRES_IN,

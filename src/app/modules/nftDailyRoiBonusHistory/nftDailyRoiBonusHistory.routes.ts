@@ -10,6 +10,18 @@ router.get(
   Controller.getAllFromDBForAdmin,
 );
 
+router.get(
+  '/my-profit-bounty-history',
+  auth(ENUM_USER_ROLE.USER),
+  Controller.myProfitBountyHistory,
+);
+
+router.get(
+  '/admin-profit-bounty-history',
+  auth(ENUM_USER_ROLE.ADMIN),
+  Controller.adminProfitBountyHistory,
+);
+
 router.get('/', auth(ENUM_USER_ROLE.USER), Controller.getAllFromDB);
 
 // router.post('/', auth(ENUM_USER_ROLE.USER), Controller.createToDb);

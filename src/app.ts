@@ -6,16 +6,19 @@ import path from 'path';
 import globalErrorHandler from './app/middlewares/globalErrorHandler';
 import routes from './app/routes';
 
-import cron from 'node-cron';
+import rateLimit from 'express-rate-limit';
+
 import distributeDailyRoyalty from './app/cron';
-import distributeMonthlyNFTRoi from './app/cron/backupNftCron';
 import profitBounty from './app/cron/profitBounty';
+
+import cron from 'node-cron';
+import nftBonsuProfitBounty from './app/cron/nftBonsuProfitBounty';
+import distributeMonthlyNFTRoi from './app/cron/nftRoiCorn';
 import allTransaction from './app/cron/transactionPaymentCorn';
 
 const app: Application = express();
 
-// app.use(cors());
-
+app.use(cors());
 // app.use(
 //   cors({
 //     origin: [
@@ -33,12 +36,12 @@ const app: Application = express();
 //   }),
 // );
 
-app.use(
-  cors({
-    origin: ['*'],
-    credentials: true,
-  }),
-);
+// app.use(
+//   cors({
+//     origin: ['*'],
+//     credentials: true,
+//   }),
+// );
 
 app.use(cookieParser());
 
@@ -46,17 +49,26 @@ app.use(cookieParser());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+const limiter = rateLimit({
+  windowMs: 25 * 60 * 1000,
+  max: 10,
+  message: 'Too many requests, please try again later.',
+  headers: true, // Send custom rate limit header with limit and remaining
+});
+
+app.use('/api/v1/limit', limiter);
+
+app.use('/api/v1/limit', routes);
+
 app.use('/api/v1', routes);
 
 app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 
-// 1 am utc time
-cron.schedule('0 1 * * *', profitBounty, {
+cron.schedule('0 3 * * *', distributeDailyRoyalty, {
   scheduled: true,
   timezone: 'UTC',
 });
 
-// // run every 10 min
 cron.schedule('*/10 * * * *', allTransaction, {
   scheduled: true,
   timezone: 'UTC',
@@ -67,12 +79,13 @@ cron.schedule('0 2 * * *', distributeMonthlyNFTRoi, {
   timezone: 'UTC',
 });
 
-cron.schedule('0 3 * * *', distributeDailyRoyalty, {
+cron.schedule('0 1 * * *', nftBonsuProfitBounty, {
   scheduled: true,
   timezone: 'UTC',
 });
 
-cron.schedule('0 4 * * *', profitBounty, {
+// 1 am utc time
+cron.schedule('30 1 * * *', profitBounty, {
   scheduled: true,
   timezone: 'UTC',
 });
