@@ -30,22 +30,22 @@ const exchangeToMyWalletService = async (
     throw new ApiError(httpStatus.BAD_REQUEST, 'Wallet Not Found!');
   }
 
-  // const settings = await prisma.convartAndExchangeSettings.findFirst();
+  const settings = await prisma.convartAndExchangeSettings.findFirst();
 
-  // if (!settings) {
-  //   throw new ApiError(
-  //     httpStatus.INTERNAL_SERVER_ERROR,
-  //     'Exchange settings not found!',
-  //   );
-  // }
-  const settings = {
-    exchangeLimit: 20,
-    exchangeFee: 0,
-    exchangeCooldownPeriodDays: 30,
-  };
+  if (!settings || !settings.exchangeLimit) {
+    throw new ApiError(
+      httpStatus.INTERNAL_SERVER_ERROR,
+      'Exchange settings not found!',
+    );
+  }
+  // const settings = {
+  //   exchangeLimit: 20,
+  //   exchangeFee: 0,
+  //   exchangeCooldownPeriodDays: 30,
+  // };
 
   const eligibleAmount = Math.min(
-    (wallet.newIcoWallet / 100) * settings.exchangeLimit,
+    (wallet.newIcoWallet / 100) * settings?.exchangeLimit ?? 0,
     wallet.newIcoWallet,
   );
   console.log(eligibleAmount, 'eligibleAmount');
@@ -66,7 +66,6 @@ const exchangeToMyWalletService = async (
       `You can only exchange up to ${eligibleAmount} tokens.`,
     );
   }
-  console.log(amountAfterFee, 'amountAfterFee');
 
   // Check if the user has exchanged within the cooldown period
   const lastExchange = await prisma.exchangeHistory.findFirst({
