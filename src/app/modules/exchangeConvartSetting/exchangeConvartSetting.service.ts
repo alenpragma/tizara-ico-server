@@ -53,7 +53,7 @@ const getAllHistoryFromDB = async (
   // eslint-disable-next-line @typescript-eslint/no-unused-vars, no-unused-vars
   const { searchTerm, ...filterData } = filters;
   const { page, limit, skip } = paginationHelpers.calculatePagination(options);
-  console.log(filterData, 'filterData');
+  // console.log(filterData, 'filterData');
 
   const andCondations = [];
 
