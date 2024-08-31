@@ -3,6 +3,9 @@ export const UserFilterAbleFields: string[] = [
   'phone',
   'isActive',
   'isRcm',
+  'isKycVerifyed',
+  'isFronNidPassVerifyed',
+  'isBackNidPassVerifyed',
 ];
 
 export const userSearchableFields: string[] = [

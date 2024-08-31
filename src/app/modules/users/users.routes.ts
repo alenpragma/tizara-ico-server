@@ -24,6 +24,12 @@ router.get(
   Controller.getAllRcmUsersFromDB,
 );
 
+router.get(
+  '/kyc-users',
+  auth(ENUM_USER_ROLE.ADMIN),
+  Controller.getAllKycUsersFromDB,
+);
+
 router.patch('/:id', Controller.updateOneInDB);
 
 export const UsersRoutes = router;

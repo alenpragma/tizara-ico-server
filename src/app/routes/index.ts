@@ -4,6 +4,7 @@ import { BuyTokenRoute } from '../modules/buyToken/buyToken.routes';
 import { DepositMethodRoutes } from '../modules/depositMethod/depositMethod.routes';
 import { DepositRequestRoutes } from '../modules/depositRequest/depositRequest.route';
 import { ExchagneAndConvartRoutes } from '../modules/exchangeAndConvart/exchangeAndConvart.routes';
+import { ExchangeConvartSettingRoutes } from '../modules/exchangeConvartSetting/exchangeConvartSetting.routes';
 import { GeneralSettingRoute } from '../modules/generalSettings/generalSettings.routes';
 import { HomeRoutes } from '../modules/home/home.routes';
 import { LevelBonusRoutes } from '../modules/levelBonus/levelBonus.routes';
@@ -135,6 +136,10 @@ const moduleRoutes = [
   {
     path: '/home',
     route: HomeRoutes,
+  },
+  {
+    path: '/exchange-settings',
+    route: ExchangeConvartSettingRoutes,
   },
 ];
 

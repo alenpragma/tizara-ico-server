@@ -277,6 +277,74 @@ const getAllRCMUsersFromDB = async (
   };
 };
 
+const getAllKycUsersFromDB = async (
+  filters: IUsersFilterRequest,
+  options: IPaginationOptions,
+): Promise<IGenericResponse<User[]>> => {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars, no-unused-vars
+  const { searchTerm, ...filterData } = filters;
+  const { page, limit, skip } = paginationHelpers.calculatePagination(options);
+  console.log(filterData, 'filterData');
+
+  const andCondations = [];
+
+  if (searchTerm) {
+    andCondations.push({
+      OR: userSearchableFields.map(field => ({
+        [field]: {
+          contains: searchTerm,
+          mode: 'insensitive',
+        },
+      })),
+    });
+  }
+
+  // filter data
+  if (Object.keys(filterData).length > 0) {
+    andCondations.push({
+      AND: Object.keys(filterData).map(key => {
+        const value = (filterData as any)[key];
+        return {
+          [key]: {
+            equals: value === 'true' ? true : value === 'false' ? false : value,
+          },
+        };
+      }),
+    });
+  }
+  const whereConditions: Prisma.UserWhereInput =
+    andCondations.length > 0 ? { AND: andCondations } : {};
+
+  const result = await prisma.user.findMany({
+    where: whereConditions,
+    skip,
+    take: limit,
+    orderBy:
+      options.sortBy && options.sortOrder
+        ? {
+            [options.sortBy]: options.sortOrder,
+          }
+        : {
+            createdAt: 'desc',
+          },
+  });
+
+  const total = await prisma.user.count({
+    where: {
+      AND: [...(andCondations.length > 0 ? [{ AND: andCondations }] : [])],
+    },
+  });
+  // console.log(result);
+  return {
+    meta: {
+      total,
+      page,
+      limit,
+    },
+    data: result,
+  };
+};
+
 const updateDataById = async (
   id: string,
   payload: Partial<User>,
@@ -311,4 +379,7 @@ export const Services = {
   getAllInActiveUsersFromDB,
   getAllRCMUsersFromDB,
   updateDataById,
+
+  //
+  getAllKycUsersFromDB,
 };

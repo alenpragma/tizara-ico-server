@@ -500,13 +500,13 @@ model ConvartHistory {
 model convartAndExchangeSettings {
   id String @id @default(uuid())
 
-  exchangeFee                Float?
-  exchangeLimit              Float?
-  exchangeCooldownPeriodDays Int
+  exchangeFee                Float? @default(0)
+  exchangeLimit              Float? @default(0)
+  exchangeCooldownPeriodDays Int    @default(0)
 
-  convartFee                Float?
-  convartLimit              Float?
-  convartCooldownPeriodDays Int
+  convartFee                Float? @default(0)
+  convartLimit              Float? @default(0)
+  convartCooldownPeriodDays Int?   @default(0)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now())
