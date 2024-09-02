@@ -280,7 +280,7 @@ const getAllRCMUsersFromDB = async (
 const getAllKycUsersFromDB = async (
   filters: IUsersFilterRequest,
   options: IPaginationOptions,
-): Promise<IGenericResponse<User[]>> => {
+): Promise<IGenericResponse<any[]>> => {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars, no-unused-vars
   const { searchTerm, ...filterData } = filters;
   const { page, limit, skip } = paginationHelpers.calculatePagination(options);
@@ -317,6 +317,27 @@ const getAllKycUsersFromDB = async (
 
   const result = await prisma.user.findMany({
     where: whereConditions,
+    select: {
+      name: true,
+      email: true,
+      phone: true,
+      referralCode: true,
+      isActive: true,
+      isRcm: true,
+      isVerified: true,
+      status: true,
+      myReferralCode: true,
+      referralCount: true,
+      profileImage: true,
+      nidPassFront: true,
+      nidPassback: true,
+      message: true,
+      isProfileVerifyed: true,
+      isPhoneVerifyed: true,
+      isFronNidPassVerifyed: true,
+      isBackNidPassVerifyed: true,
+      isKycVerifyed: true,
+    },
     skip,
     take: limit,
     orderBy:
