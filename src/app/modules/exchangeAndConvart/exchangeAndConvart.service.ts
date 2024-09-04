@@ -133,7 +133,6 @@ const convartToMyWalletService = async (user: any, data: any): Promise<any> => {
 
   // Check if coin settings are available
   const coinSetting = await prisma.coinSetting.findFirst();
-  console.log(coinSetting);
 
   if (!coinSetting) {
     throw new ApiError(httpStatus.BAD_REQUEST, 'Tizara Coin price not found');
@@ -161,14 +160,14 @@ const convartToMyWalletService = async (user: any, data: any): Promise<any> => {
     throw new ApiError(httpStatus.BAD_REQUEST, 'NFT Wallet is low !');
   }
 
-  // // Load conversion settings
-  // const settings = {
-  //   convartLimit: 20,
-  //   convartFee: 0,
-  //   convartCooldownPeriodDays: 30,
-  // };
+  // Load conversion settings
+  const settings = {
+    convartLimit: 100,
+    convartFee: 0,
+    convartCooldownPeriodDays: 1,
+  };
 
-  // // Calculate eligible amount for conversion
+  // Calculate eligible amount for conversion
   // const eligibleAmount = Math.min(
   //   (wallet.nftWallet / 100) * settings.convartLimit,
   //   wallet.nftWallet,
@@ -179,7 +178,7 @@ const convartToMyWalletService = async (user: any, data: any): Promise<any> => {
   //   ? parseFloat((data.usd - (data.usd * settings.convartFee) / 100).toFixed(4))
   //   : parseFloat(data.usd);
 
-  // // Check if the user is trying to convert more than allowed
+  // Check if the user is trying to convert more than allowed
   // if (data.usd > eligibleAmount) {
   //   throw new ApiError(
   //     httpStatus.BAD_REQUEST,
@@ -187,28 +186,29 @@ const convartToMyWalletService = async (user: any, data: any): Promise<any> => {
   //   );
   // }
 
-  // // Check if the user has converted within the cooldown period
-  // const lastConversion = await prisma.convartHistory.findFirst({
-  //   where: {
-  //     userId: user.id,
-  //   },
-  //   orderBy: {
-  //     createdAt: 'desc',
-  //   },
-  // });
+  // Check if the user has converted within the cooldown period
+  const lastConversion = await prisma.convartHistory.findFirst({
+    where: {
+      userId: user.id,
+    },
+    orderBy: {
+      createdAt: 'desc',
+    },
+  });
 
-  // if (
-  //   lastConversion &&
-  //   lastConversion.createdAt >
-  //     new Date(
-  //       Date.now() - settings.convartCooldownPeriodDays * 24 * 60 * 60 * 1000,
-  //     )
-  // ) {
-  //   throw new ApiError(
-  //     httpStatus.BAD_REQUEST,
-  //     `You can only convert once every ${settings.convartCooldownPeriodDays} days.`,
-  //   );
-  // }
+  if (
+    lastConversion &&
+    lastConversion.createdAt >
+      new Date(
+        Date.now() - settings.convartCooldownPeriodDays * 24 * 60 * 60 * 1000,
+      )
+  ) {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      `You can only convert once every day`,
+      // `You can only convert once every 24 hours ${settings.convartCooldownPeriodDays} days.`,
+    );
+  }
 
   // Update the wallet
   const updatedWallet = await prisma.wallet.update({
