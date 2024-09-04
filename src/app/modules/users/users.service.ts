@@ -47,6 +47,9 @@ const getAllFromDB = async (
 
   const result = await prisma.user.findMany({
     where: whereConditions,
+    include: {
+      wallet: true,
+    },
     skip,
     take: limit,
     orderBy:
