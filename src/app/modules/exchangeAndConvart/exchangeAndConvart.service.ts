@@ -230,7 +230,7 @@ const convartToMyWalletService = async (user: any, data: any): Promise<any> => {
     data: {
       userId: user.id,
       amount: totalCoin,
-      desc: totalCoin.toString(),
+      desc: data?.usd?.toString(),
       wallet: wallet.id,
     },
   });
