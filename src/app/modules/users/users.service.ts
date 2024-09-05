@@ -346,14 +346,14 @@ const getAllKycUsersFromDB = async (
     },
     skip,
     take: limit,
-    orderBy:
-      options.sortBy && options.sortOrder
-        ? {
-            [options.sortBy]: options.sortOrder,
-          }
-        : {
-            createdAt: 'asc',
-          },
+    orderBy: [
+      {
+        kycStatus: 'asc', // This ensures "PENDING" comes first (since PENDING < APPROVED lexicographically)
+      },
+      {
+        createdAt: 'asc',
+      },
+    ],
   });
 
   const total = await prisma.user.count({
