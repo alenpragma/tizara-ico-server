@@ -25,7 +25,7 @@ import { TransactionHistory } from '../modules/transaction/transaction.routes';
 import { UsersRoutes } from '../modules/users/users.routes';
 import { StakeNowRoutes } from '../modules/usersStake/usersStake.routes';
 import { walletRoutes } from '../modules/wallet/wallet.routes';
-import { WithdrowRoute } from '../modules/withdrow/exchangeAndConvart.routes';
+import { WithdrowRoute } from '../modules/withdrow/withdrow.routes';
 
 const router = express.Router();
 

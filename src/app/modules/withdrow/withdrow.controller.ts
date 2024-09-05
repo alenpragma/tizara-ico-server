@@ -2,22 +2,22 @@ import { Request, Response } from 'express';
 import httpStatus from 'http-status';
 import catchAsync from '../../../shared/catchAsync';
 import sendResponse from '../../../shared/sendResponse';
-import { Services } from './exchangeAndConvart.service';
+import { Services } from './withdrow.service';
 
-const exchangeToMyWallet = catchAsync(async (req: Request, res: Response) => {
+const withdrowRequest = catchAsync(async (req: Request, res: Response) => {
   const user = req.user;
   const data = req.body;
 
-  const result = await Services.exchangeToMyWalletService(user, data);
+  const result = await Services.withdrowRequests(user, data);
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
-    message: 'successfully Exchanged to My Wallet',
+    message: 'Withdrow request successfull',
     data: result,
   });
 });
 
 export const Controller = {
-  exchangeToMyWallet,
+  withdrowRequest,
 };

@@ -60,6 +60,7 @@ model User {
   nftProfitBountyHistory       NftProfitBountyHistory[]
   ExchangeHistory              ExchangeHistory[]
   ConvartHistory               ConvartHistory[]
+  tizaraWithdrowHistory        TizaraWithdrowHistory[]
 
   @@map("users")
 }
@@ -532,6 +533,26 @@ model NftProfitBountyHistory {
   updatedAt DateTime @default(now())
 
   @@map("nftProfitBountyHistorys")
+}
+
+model TizaraWithdrowHistory {
+  id String @id @default(uuid())
+
+  to     String
+  from   String
+  hash   String
+  amount Float
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  desc   String?
+  status Boolean?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  @@map("tizaraWithdrowHistory")
 }
 
 model IsVerifideEmail {
