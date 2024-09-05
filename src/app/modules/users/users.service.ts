@@ -321,6 +321,7 @@ const getAllKycUsersFromDB = async (
   const result = await prisma.user.findMany({
     where: whereConditions,
     select: {
+      id: true,
       name: true,
       email: true,
       phone: true,
@@ -340,6 +341,8 @@ const getAllKycUsersFromDB = async (
       isFronNidPassVerifyed: true,
       isBackNidPassVerifyed: true,
       isKycVerifyed: true,
+      createdAt: true,
+      kycStatus: true,
     },
     skip,
     take: limit,
@@ -349,7 +352,7 @@ const getAllKycUsersFromDB = async (
             [options.sortBy]: options.sortOrder,
           }
         : {
-            createdAt: 'desc',
+            createdAt: 'asc',
           },
   });
 

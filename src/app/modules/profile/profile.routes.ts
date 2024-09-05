@@ -68,22 +68,3 @@ router.patch(
 );
 
 export const profileRoutes = router;
-
-// router.patch(
-//   '/:id',
-//   FileUploadHelper.upload.fields([
-//     { name: 'profile', maxCount: 1 },
-//     { name: 'nidPassFront', maxCount: 1 },
-//     { name: 'nidPassback', maxCount: 1 },
-//   ]),
-//   (req: Request, res: Response, next: NextFunction) => {
-//     const parsedData = JSON.parse(req.body.data);
-//     console.log(parsedData);
-
-//     console.log(req.body.data, 'dd');
-//     console.log(req.body);
-//     req.body = ProfileValidation.update.parse(JSON.parse(req.body.data));
-
-//     return ProfileController.updateOneInDB(req, res, next);
-//   },
-// );

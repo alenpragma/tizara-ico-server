@@ -37,8 +37,10 @@ model User {
 
   isBackNidPassVerifyed Boolean @default(false)
 
-  isKycVerifyed Boolean @default(false)
-  message       String?
+  isKycVerifyed Boolean    @default(false)
+  kycStatus     KycStatus?
+
+  message String?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now())
@@ -561,6 +563,12 @@ enum DepositMethodStatus {
 }
 
 enum DepositRequestStatus {
+  PENDING
+  APPROVE
+  REJECT
+}
+
+enum KycStatus {
   PENDING
   APPROVE
   REJECT
