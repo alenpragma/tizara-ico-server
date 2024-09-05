@@ -348,7 +348,7 @@ const getAllKycUsersFromDB = async (
     take: limit,
     orderBy: [
       {
-        kycStatus: 'asc', // This ensures "PENDING" comes first (since PENDING < APPROVED lexicographically)
+        kycStatus: 'asc',
       },
       {
         createdAt: 'asc',
