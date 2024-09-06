@@ -48,9 +48,9 @@ const withdrowRequests = async (
     throw new ApiError(httpStatus.NOT_FOUND, 'Wallet not found');
   }
 
-  // if (1000 > data.amount) {
-  //   throw new ApiError(httpStatus.BAD_REQUEST, 'Minimum withraw 1000 Tizara');
-  // }
+  if (1000 > data.amount) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'Minimum withraw 1000 Tizara');
+  }
 
   if (wallet.icoWallet < data.amount) {
     throw new ApiError(httpStatus.BAD_REQUEST, 'Your balance is low');
@@ -82,6 +82,9 @@ const withdrowRequests = async (
   );
   const resData = await response.json();
 
+  if (!resData.tx_hash) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'Swap Failed');
+  }
   if (resData.tx_hash) {
     await prisma.wallet.update({
       where: { id: wallet.id },
@@ -90,15 +93,14 @@ const withdrowRequests = async (
       },
     });
 
-    const history = {
-      to: data.to,
-      amount: data.amount,
-      from: adminWallet,
-      userId: user.id,
-      hash: resData.tx_hash || ' ',
-      desc: fee.toString(),
-    };
-    console.log(history);
+    // const history = {
+    //   to: data.to,
+    //   amount: data.amount,
+    //   from: adminWallet,
+    //   userId: user.id,
+    //   hash: resData.tx_hash || ' ',
+    //   desc: fee.toString(),
+    // };
 
     await prisma.tizaraWithdrowHistory.create({
       data: {
