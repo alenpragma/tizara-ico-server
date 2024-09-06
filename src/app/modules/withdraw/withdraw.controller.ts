@@ -30,7 +30,7 @@ const getAllAdminWithdrawRequest = catchAsync(
     sendResponse(res, {
       statusCode: httpStatus.OK,
       success: true,
-      message: 'Withdrow History successfull',
+      message: 'Admin: Withdrow History successfull',
       data: result,
     });
   },
@@ -40,7 +40,7 @@ const getMyWithdrawRequest = catchAsync(async (req: Request, res: Response) => {
   const options = pick(req.query, ['limit', 'page', 'sortOrder', 'sortBy']);
   const user = req.user;
 
-  const result = await Services.getAllAdminWithdrawHistory(user, options);
+  const result = await Services.getUserWithdrawHistory(user, options);
 
   sendResponse(res, {
     statusCode: httpStatus.OK,

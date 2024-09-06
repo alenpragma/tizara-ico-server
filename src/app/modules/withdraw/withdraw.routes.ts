@@ -8,15 +8,15 @@ const router = express();
 router.post('/', auth(ENUM_USER_ROLE.USER), Controller.withdrowRequest);
 
 router.get(
-  '/admin-get-withdraw-history',
-  auth(ENUM_USER_ROLE.ADMIN),
-  Controller.getAllAdminWithdrawRequest,
-);
-
-router.get(
   '/get-my-withdraw-history',
   auth(ENUM_USER_ROLE.USER),
   Controller.getMyWithdrawRequest,
+);
+
+router.get(
+  '/admin-get-withdraw-history',
+  auth(ENUM_USER_ROLE.ADMIN),
+  Controller.getAllAdminWithdrawRequest,
 );
 
 export const WithdrawRoute = router;
