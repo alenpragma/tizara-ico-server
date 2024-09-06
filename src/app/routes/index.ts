@@ -25,7 +25,7 @@ import { TransactionHistory } from '../modules/transaction/transaction.routes';
 import { UsersRoutes } from '../modules/users/users.routes';
 import { StakeNowRoutes } from '../modules/usersStake/usersStake.routes';
 import { walletRoutes } from '../modules/wallet/wallet.routes';
-import { WithdrowRoute } from '../modules/withdrow/withdrow.routes';
+import { WithdrawRoute } from '../modules/withdraw/withdraw.routes';
 
 const router = express.Router();
 
@@ -145,7 +145,7 @@ const moduleRoutes = [
 
   {
     path: '/withdrow-request',
-    route: WithdrowRoute,
+    route: WithdrawRoute,
   },
 ];
 
