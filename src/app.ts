@@ -26,8 +26,8 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 const limiter = rateLimit({
-  windowMs: 3 * 60 * 60 * 1000,
-  max: 10,
+  windowMs: 30 * 60 * 1000,
+  max: 20,
   message: 'Too many requests, please try again later.',
   headers: true, // Send custom rate limit header with limit and remaining
 });
