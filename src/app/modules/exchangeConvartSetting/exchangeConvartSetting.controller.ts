@@ -62,7 +62,10 @@ const getAllAdminExchagneFromDB = catchAsync(
     const filters = pick(req.query, exchangeFilterAbleFields);
     const options = pick(req.query, ['limit', 'page', 'sortOrder', 'sortBy']);
 
-    const result = await Services.getAllHistoryFromDB(filters, options);
+    const result = await Services.getAllAdminTransferHistoryFromDB(
+      filters,
+      options,
+    );
     sendResponse(res, {
       statusCode: httpStatus.OK,
       success: true,
@@ -85,6 +88,24 @@ const getAllConvartFromDB = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const getAllAdminConvartFromDB = catchAsync(
+  async (req: Request, res: Response) => {
+    const filters = pick(req.query, exchangeFilterAbleFields);
+    const options = pick(req.query, ['limit', 'page', 'sortOrder', 'sortBy']);
+
+    const result = await Services.getAllAdminConvartHistoryFromDB(
+      filters,
+      options,
+    );
+    sendResponse(res, {
+      statusCode: httpStatus.OK,
+      success: true,
+      message: 'Admin: All convart history get successfully',
+      data: result,
+    });
+  },
+);
+
 export const Controller = {
   createToDb,
   getAllFromDB,
@@ -93,4 +114,5 @@ export const Controller = {
   getAllExchagneFromDB,
   getAllAdminExchagneFromDB,
   getAllConvartFromDB,
+  getAllAdminConvartFromDB,
 };

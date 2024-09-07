@@ -8,40 +8,16 @@ import routes from './app/routes';
 
 import rateLimit from 'express-rate-limit';
 
-import distributeDailyRoyalty from './app/cron';
-import profitBounty from './app/cron/profitBounty';
-
 import cron from 'node-cron';
+import distributeDailyRoyalty from './app/cron';
 import nftBonsuProfitBounty from './app/cron/nftBonsuProfitBounty';
 import distributeMonthlyNFTRoi from './app/cron/nftRoiCorn';
+import profitBounty from './app/cron/profitBounty';
 import allTransaction from './app/cron/transactionPaymentCorn';
 
 const app: Application = express();
 
 app.use(cors());
-// app.use(
-//   cors({
-//     origin: [
-//       'https://official.tizaracoin.com',
-//       'https://tizara-ico-admin-sigma.vercel.app',
-
-//       'http://localhost:3000',
-//       'http://localhost:3001',
-//       'http://localhost:4000',
-//       'http://localhost:4001',
-//       'https://tizara-admin-theta.vercel.app',
-//       'https://tizara-ico-user-ten.vercel.app',
-//     ],
-//     credentials: true,
-//   }),
-// );
-
-// app.use(
-//   cors({
-//     origin: ['*'],
-//     credentials: true,
-//   }),
-// );
 
 app.use(cookieParser());
 
@@ -50,8 +26,8 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 const limiter = rateLimit({
-  windowMs: 25 * 60 * 1000,
-  max: 10,
+  windowMs: 30 * 60 * 1000,
+  max: 20,
   message: 'Too many requests, please try again later.',
   headers: true, // Send custom rate limit header with limit and remaining
 });

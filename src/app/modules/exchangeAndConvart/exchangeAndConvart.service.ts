@@ -30,22 +30,22 @@ const exchangeToMyWalletService = async (
     throw new ApiError(httpStatus.BAD_REQUEST, 'Wallet Not Found!');
   }
 
-  // const settings = await prisma.convartAndExchangeSettings.findFirst();
+  const settings = await prisma.convartAndExchangeSettings.findFirst();
 
-  // if (!settings) {
-  //   throw new ApiError(
-  //     httpStatus.INTERNAL_SERVER_ERROR,
-  //     'Exchange settings not found!',
-  //   );
-  // }
-  const settings = {
-    exchangeLimit: 20,
-    exchangeFee: 0,
-    exchangeCooldownPeriodDays: 30,
-  };
+  if (!settings || !settings.exchangeLimit) {
+    throw new ApiError(
+      httpStatus.INTERNAL_SERVER_ERROR,
+      'Exchange settings not found!',
+    );
+  }
+  // const settings = {
+  //   exchangeLimit: 20,
+  //   exchangeFee: 0,
+  //   exchangeCooldownPeriodDays: 30,
+  // };
 
   const eligibleAmount = Math.min(
-    (wallet.newIcoWallet / 100) * settings.exchangeLimit,
+    (wallet.newIcoWallet / 100) * settings?.exchangeLimit ?? 0,
     wallet.newIcoWallet,
   );
   console.log(eligibleAmount, 'eligibleAmount');
@@ -66,7 +66,6 @@ const exchangeToMyWalletService = async (
       `You can only exchange up to ${eligibleAmount} tokens.`,
     );
   }
-  console.log(amountAfterFee, 'amountAfterFee');
 
   // Check if the user has exchanged within the cooldown period
   const lastExchange = await prisma.exchangeHistory.findFirst({
@@ -134,7 +133,6 @@ const convartToMyWalletService = async (user: any, data: any): Promise<any> => {
 
   // Check if coin settings are available
   const coinSetting = await prisma.coinSetting.findFirst();
-  console.log(coinSetting);
 
   if (!coinSetting) {
     throw new ApiError(httpStatus.BAD_REQUEST, 'Tizara Coin price not found');
@@ -158,31 +156,35 @@ const convartToMyWalletService = async (user: any, data: any): Promise<any> => {
     throw new ApiError(httpStatus.BAD_REQUEST, 'Wallet Not Found!');
   }
 
+  if (data.usd == 0) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'NFT Wallet is low !');
+  }
+
   // Load conversion settings
   const settings = {
-    convartLimit: 20,
+    convartLimit: 100,
     convartFee: 0,
-    convartCooldownPeriodDays: 30,
+    convartCooldownPeriodDays: 1,
   };
 
   // Calculate eligible amount for conversion
-  const eligibleAmount = Math.min(
-    (wallet.nftWallet / 100) * settings.convartLimit,
-    wallet.nftWallet,
-  );
+  // const eligibleAmount = Math.min(
+  //   (wallet.nftWallet / 100) * settings.convartLimit,
+  //   wallet.nftWallet,
+  // );
 
-  // Apply conversion fee if applicable
-  const amountAfterFee = settings.convartFee
-    ? parseFloat((data.usd - (data.usd * settings.convartFee) / 100).toFixed(4))
-    : parseFloat(data.usd);
+  // // Apply conversion fee if applicable
+  // const amountAfterFee = settings.convartFee
+  //   ? parseFloat((data.usd - (data.usd * settings.convartFee) / 100).toFixed(4))
+  //   : parseFloat(data.usd);
 
   // Check if the user is trying to convert more than allowed
-  if (data.usd > eligibleAmount) {
-    throw new ApiError(
-      httpStatus.BAD_REQUEST,
-      `You can only convert up to ${eligibleAmount.toFixed(2)} USD.`,
-    );
-  }
+  // if (data.usd > eligibleAmount) {
+  //   throw new ApiError(
+  //     httpStatus.BAD_REQUEST,
+  //     `You can only convert up to ${eligibleAmount.toFixed(2)} USD.`,
+  //   );
+  // }
 
   // Check if the user has converted within the cooldown period
   const lastConversion = await prisma.convartHistory.findFirst({
@@ -203,7 +205,8 @@ const convartToMyWalletService = async (user: any, data: any): Promise<any> => {
   ) {
     throw new ApiError(
       httpStatus.BAD_REQUEST,
-      `You can only convert once every ${settings.convartCooldownPeriodDays} days.`,
+      `You can only convert once every day`,
+      // `You can only convert once every 24 hours ${settings.convartCooldownPeriodDays} days.`,
     );
   }
 
@@ -226,8 +229,8 @@ const convartToMyWalletService = async (user: any, data: any): Promise<any> => {
   const convartHistory = await prisma.convartHistory.create({
     data: {
       userId: user.id,
-      amount: amountAfterFee,
-      desc: totalCoin.toString(),
+      amount: totalCoin,
+      desc: data?.usd?.toString(),
       wallet: wallet.id,
     },
   });

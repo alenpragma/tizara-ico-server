@@ -13,7 +13,7 @@ export default {
   bycrypt_salt_rounds: process.env.BCRYPT_SALT_ROUNDS,
   secret_expires_in: process.env.JWT_SECRET_EXPIRES_IN,
 
-  wallet_secret_key: process.env.WALLET_SECRET_KEY,
+  wallet_secret_key: process.env.WALLET_SECRET_KEY,  
 
   resetlink: process.env.RESET_PASS_UI_LINK,
   email: process.env.EMAIL,

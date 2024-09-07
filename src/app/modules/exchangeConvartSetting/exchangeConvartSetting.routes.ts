@@ -22,6 +22,12 @@ router.get(
   Controller.getAllConvartFromDB,
 );
 
+router.get(
+  '/admin-get-convart-history',
+  auth(ENUM_USER_ROLE.ADMIN),
+  Controller.getAllAdminConvartFromDB,
+);
+
 router.get('/', Controller.getAllFromDB);
 
 router.post('/', auth(ENUM_USER_ROLE.ADMIN), Controller.createToDb);

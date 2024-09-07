@@ -22,7 +22,7 @@ import { IFilterRequest } from './usersStake.interface';
 
 const create = async (data: any, user: any): Promise<any> => {
   data.userId = user.id;
-  // console.log(data, 'stake data');
+  console.log(data, 'stake data');
 
   // Fetch the staking plan and user wallet
   // find userWallet, user chosse stake Plan, LevelBonus for 6 level
@@ -45,11 +45,32 @@ const create = async (data: any, user: any): Promise<any> => {
 
   // init validations  start
   if (!userWallet || !userPlan) {
-    throw new ApiError(httpStatus.BAD_GATEWAY, 'Server Error');
+    throw new ApiError(httpStatus.BAD_GATEWAY, 'data not found');
+  }
+  if (data.wallet == 'nativeWallet') {
+    if (userWallet?.nativeWallet < data?.stakeAmount) {
+      throw new ApiError(
+        httpStatus.BAD_REQUEST,
+        'insufficient native wallet balance',
+      );
+    }
+  }
+  if (data.wallet == 'icoWallet') {
+    if (userWallet?.icoWallet < data?.stakeAmount) {
+      throw new ApiError(
+        httpStatus.BAD_REQUEST,
+        'insufficient MY wallet balance',
+      );
+    }
   }
 
-  if (userWallet?.nativeWallet < data?.stakeAmount) {
-    throw new ApiError(httpStatus.BAD_REQUEST, 'insufficient balance');
+  if (data.wallet == 'newIcoWallet') {
+    if (userWallet?.newIcoWallet < data?.stakeAmount) {
+      throw new ApiError(
+        httpStatus.BAD_REQUEST,
+        'insufficient ICO wallet balance',
+      );
+    }
   }
 
   if (userPlan.minimum > data.stakeAmount) {
@@ -153,8 +174,10 @@ const create = async (data: any, user: any): Promise<any> => {
 
     // Update user's wallet and create new stake entry
     let walletUpdatePromise;
+    // console.log(data?.wallet?.toLowerCase());
 
-    if (data.wallet.toLowerCase() == 'ico') {
+    // icoWallet === myWallet
+    if (data?.wallet?.toLowerCase() == 'mywallet') {
       walletUpdatePromise = transactionClient.wallet.update({
         where: { userId: user.id },
         data: {
@@ -164,12 +187,22 @@ const create = async (data: any, user: any): Promise<any> => {
       });
     }
 
-    if (data.wallet.toLowerCase() == 'native') {
+    if (data?.wallet?.toLowerCase() == 'nativewallet') {
       walletUpdatePromise = transactionClient.wallet.update({
         where: { userId: user.id },
         data: {
           stakeWallet: { increment: data.stakeAmount },
           nativeWallet: { decrement: data.stakeAmount },
+        },
+      });
+    }
+    // newicoWallet === icoWallet
+    if (data?.wallet?.toLowerCase() == 'icowallet') {
+      walletUpdatePromise = transactionClient.wallet.update({
+        where: { userId: user.id },
+        data: {
+          stakeWallet: { increment: data.stakeAmount },
+          newIcoWallet: { decrement: data.stakeAmount },
         },
       });
     }

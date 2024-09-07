@@ -97,13 +97,13 @@ const updateDataById = async (
   id: string,
   payload: Partial<User>,
 ): Promise<IUser> => {
-  console.log(payload, 'payload');
-
   if (payload.nidPassFront != undefined) {
     payload.isFronNidPassVerifyed = true;
+    payload.kycStatus = 'PENDING';
   }
   if (payload.nidPassback != undefined) {
     payload.isBackNidPassVerifyed = true;
+    payload.kycStatus = 'PENDING';
   }
   if (payload.profileImage != undefined) {
     payload.isProfileVerifyed = true;
@@ -120,6 +120,7 @@ const updateDataById = async (
       profileImage: payload?.profileImage,
       nidPassFront: payload?.nidPassFront,
       nidPassback: payload?.nidPassback,
+      kycStatus: payload?.kycStatus,
       isProfileVerifyed: payload?.isProfileVerifyed,
       isFronNidPassVerifyed: payload?.isFronNidPassVerifyed,
       isBackNidPassVerifyed: payload?.isBackNidPassVerifyed,

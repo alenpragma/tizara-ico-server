@@ -37,8 +37,10 @@ model User {
 
   isBackNidPassVerifyed Boolean @default(false)
 
-  isKycVerifyed Boolean @default(false)
-  message       String?
+  isKycVerifyed Boolean    @default(false)
+  kycStatus     KycStatus?
+
+  message String?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now())
@@ -58,6 +60,7 @@ model User {
   nftProfitBountyHistory       NftProfitBountyHistory[]
   ExchangeHistory              ExchangeHistory[]
   ConvartHistory               ConvartHistory[]
+  tizaraWithdrowHistory        TizaraWithdrowHistory[]
 
   @@map("users")
 }
@@ -532,6 +535,26 @@ model NftProfitBountyHistory {
   @@map("nftProfitBountyHistorys")
 }
 
+model TizaraWithdrowHistory {
+  id String @id @default(uuid())
+
+  to     String
+  from   String
+  hash   String
+  amount Float
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  desc   String?
+  status Boolean?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  @@map("tizaraWithdrowHistory")
+}
+
 model IsVerifideEmail {
   id String @id @default(uuid())
 
@@ -561,6 +584,12 @@ enum DepositMethodStatus {
 }
 
 enum DepositRequestStatus {
+  PENDING
+  APPROVE
+  REJECT
+}
+
+enum KycStatus {
   PENDING
   APPROVE
   REJECT

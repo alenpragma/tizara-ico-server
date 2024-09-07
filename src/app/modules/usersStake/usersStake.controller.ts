@@ -15,7 +15,6 @@ import { Services } from './usersStake.service';
 
 const createToDb = catchAsync(async (req: Request, res: Response) => {
   const user = req.user;
-  // console.log(user);
   const result = await Services.create(req.body, user);
 
   sendResponse(res, {

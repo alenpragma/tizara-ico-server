@@ -27,7 +27,7 @@ const convartToMyWallet = catchAsync(async (req: Request, res: Response) => {
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
-    message: 'successfully Convart to My Wallet',
+    message: 'successfully convart to My Wallet',
     data: result,
   });
 });

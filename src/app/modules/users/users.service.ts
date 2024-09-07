@@ -47,6 +47,9 @@ const getAllFromDB = async (
 
   const result = await prisma.user.findMany({
     where: whereConditions,
+    include: {
+      wallet: true,
+    },
     skip,
     take: limit,
     orderBy:
@@ -280,7 +283,7 @@ const getAllRCMUsersFromDB = async (
 const getAllKycUsersFromDB = async (
   filters: IUsersFilterRequest,
   options: IPaginationOptions,
-): Promise<IGenericResponse<User[]>> => {
+): Promise<IGenericResponse<any[]>> => {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars, no-unused-vars
   const { searchTerm, ...filterData } = filters;
   const { page, limit, skip } = paginationHelpers.calculatePagination(options);
@@ -317,16 +320,40 @@ const getAllKycUsersFromDB = async (
 
   const result = await prisma.user.findMany({
     where: whereConditions,
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      phone: true,
+      referralCode: true,
+      isActive: true,
+      isRcm: true,
+      isVerified: true,
+      status: true,
+      myReferralCode: true,
+      referralCount: true,
+      profileImage: true,
+      nidPassFront: true,
+      nidPassback: true,
+      message: true,
+      isProfileVerifyed: true,
+      isPhoneVerifyed: true,
+      isFronNidPassVerifyed: true,
+      isBackNidPassVerifyed: true,
+      isKycVerifyed: true,
+      createdAt: true,
+      kycStatus: true,
+    },
     skip,
     take: limit,
-    orderBy:
-      options.sortBy && options.sortOrder
-        ? {
-            [options.sortBy]: options.sortOrder,
-          }
-        : {
-            createdAt: 'desc',
-          },
+    orderBy: [
+      {
+        kycStatus: 'asc',
+      },
+      {
+        createdAt: 'asc',
+      },
+    ],
   });
 
   const total = await prisma.user.count({
