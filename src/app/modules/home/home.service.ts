@@ -84,8 +84,15 @@ const getAdminPanelCounts = async (): Promise<any> => {
   };
 };
 
-const finduser = async (): Promise<Wallet | null> => {
-  const result = await prisma.wallet.findFirst({
+// depositWallet
+// icoWallet
+// nativeWallet
+// stakeWallet
+// newIcoWallet
+// nftWallet
+
+const finduser = async (): Promise<Wallet[] | null> => {
+  const result = await prisma.wallet.findMany({
     where: {
       newIcoWallet: {
         lt: 0,

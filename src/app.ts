@@ -9,11 +9,11 @@ import routes from './app/routes';
 import rateLimit from 'express-rate-limit';
 
 import cron from 'node-cron';
-import distributeDailyRoyalty from './app/cron';
-import nftBonsuProfitBounty from './app/cron/nftBonsuProfitBounty';
-import distributeMonthlyNFTRoi from './app/cron/nftRoiCorn';
-import profitBounty from './app/cron/profitBounty';
 import allTransaction from './app/cron/transactionPaymentCorn';
+// import distributeDailyRoyalty from './app/cron';
+// import nftBonsuProfitBounty from './app/cron/nftBonsuProfitBounty';
+// import distributeMonthlyNFTRoi from './app/cron/nftRoiCorn';
+// import profitBounty from './app/cron/profitBounty';
 
 const app: Application = express();
 
@@ -40,31 +40,31 @@ app.use('/api/v1', routes);
 
 app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 
-cron.schedule('0 3 * * *', distributeDailyRoyalty, {
-  scheduled: true,
-  timezone: 'UTC',
-});
-
 cron.schedule('*/10 * * * *', allTransaction, {
   scheduled: true,
   timezone: 'UTC',
 });
 
-cron.schedule('0 2 * * *', distributeMonthlyNFTRoi, {
-  scheduled: true,
-  timezone: 'UTC',
-});
+// cron.schedule('0 3 * * *', distributeDailyRoyalty, {
+//   scheduled: true,
+//   timezone: 'UTC',
+// });
 
-cron.schedule('0 1 * * *', nftBonsuProfitBounty, {
-  scheduled: true,
-  timezone: 'UTC',
-});
+// cron.schedule('0 2 * * *', distributeMonthlyNFTRoi, {
+//   scheduled: true,
+//   timezone: 'UTC',
+// });
 
-// 1 am utc time
-cron.schedule('30 1 * * *', profitBounty, {
-  scheduled: true,
-  timezone: 'UTC',
-});
+// cron.schedule('0 1 * * *', nftBonsuProfitBounty, {
+//   scheduled: true,
+//   timezone: 'UTC',
+// });
+
+// // 1 am utc time
+// cron.schedule('30 1 * * *', profitBounty, {
+//   scheduled: true,
+//   timezone: 'UTC',
+// });
 
 //global error handler
 app.use(globalErrorHandler);

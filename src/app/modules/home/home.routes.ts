@@ -15,6 +15,6 @@ router.get(
 
 router.get('/admin/all-data', Controller.getAdminPanelCount);
 
-// router.get('/find-user', Controller.finds);
+router.get('/find-user', Controller.finds);
 
 export const HomeRoutes = router;
