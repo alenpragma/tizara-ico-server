@@ -107,8 +107,31 @@ const getWalleCount = async (): Promise<any> => {
   return result._sum;
 };
 
+const updateDataById = async (id: string, payload: Wallet): Promise<any> => {
+  const findWallet = await prisma.wallet.findFirst({
+    where: {
+      id,
+    },
+  });
+  console.log(findWallet);
+
+  if (!findWallet) {
+    throw new ApiError(httpStatus.BAD_GATEWAY, 'not Found');
+  }
+
+  const result = await prisma.wallet.update({
+    where: {
+      id,
+    },
+    data: payload,
+  });
+
+  return result;
+};
+
 export const Services = {
   getWalletById,
   getWalleCount,
   updateWalletById,
+  updateDataById,
 };

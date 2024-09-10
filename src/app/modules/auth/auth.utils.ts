@@ -134,23 +134,25 @@ export const updateReferrerWalletAndCount = async (
             },
           });
 
-          // sitrtibute rcm bonus
-          await transactionClient.wallet.update({
-            where: { userId: updateCount.id },
-            data: {
-              icoWallet: { increment: rcmAndSignUpBonus.targetedReferBonus },
-            },
-          });
+          if (rcmAndSignUpBonus.targetedReferBonus > 0) {
+            // sitrtibute rcm bonus
+            await transactionClient.wallet.update({
+              where: { userId: updateCount.id },
+              data: {
+                icoWallet: { increment: rcmAndSignUpBonus.targetedReferBonus },
+              },
+            });
 
-          // save history
-          await transactionClient.transactionHistory.create({
-            data: {
-              amount: rcmAndSignUpBonus.targetedReferBonus,
-              bonusFrom: 'RCM reword',
-              charge: 0,
-              userId: updateCount.id,
-            },
-          });
+            // save history
+            await transactionClient.transactionHistory.create({
+              data: {
+                amount: rcmAndSignUpBonus.targetedReferBonus,
+                bonusFrom: 'RCM reword',
+                charge: 0,
+                userId: updateCount.id,
+              },
+            });
+          }
         }
       }
 

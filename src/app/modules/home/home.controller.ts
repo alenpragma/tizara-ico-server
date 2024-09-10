@@ -35,8 +35,19 @@ const getAdminPanelCount = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const finds = catchAsync(async (req: Request, res: Response) => {
+  const result = await Services.finduser();
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: 'successfully finds',
+    data: result,
+  });
+});
+
 export const Controller = {
   getAllFromDB,
   getwalletCount,
   getAdminPanelCount,
+  finds,
 };

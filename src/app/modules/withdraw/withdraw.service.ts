@@ -31,6 +31,11 @@ const withdrowRequests = async (
   const findUser = await prisma.user.findUnique({
     where: { id: user.id },
   });
+
+  if (user?.status == false) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'Somthing wrong!');
+  }
+
   if (!user || !user.id) {
     throw new ApiError(httpStatus.BAD_REQUEST, 'User Not Found!');
   }

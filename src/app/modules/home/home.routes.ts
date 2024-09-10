@@ -15,6 +15,6 @@ router.get(
 
 router.get('/admin/all-data', Controller.getAdminPanelCount);
 
-// router.patch('/:id', auth(ENUM_USER_ROLE.ADMIN), Controller.updateOneInDB);
+// router.get('/find-user', Controller.finds);
 
 export const HomeRoutes = router;
