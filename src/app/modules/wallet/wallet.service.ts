@@ -118,12 +118,22 @@ const updateDataById = async (id: string, payload: Wallet): Promise<any> => {
   if (!findWallet) {
     throw new ApiError(httpStatus.BAD_GATEWAY, 'not Found');
   }
+  if (findWallet.icoWallet < payload.icoWallet) {
+    throw new ApiError(httpStatus.BAD_GATEWAY, 'to many amount');
+  }
 
+  if (findWallet.stakeWallet < payload.stakeWallet) {
+    throw new ApiError(httpStatus.BAD_GATEWAY, 'stakeWallet to many amount');
+  }
   const result = await prisma.wallet.update({
     where: {
       id,
     },
-    data: payload,
+    data: {
+      stakeWallet: {
+        decrement: payload.stakeWallet,
+      },
+    },
   });
 
   return result;
