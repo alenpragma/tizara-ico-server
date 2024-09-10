@@ -26,6 +26,12 @@ router.patch(
   Controller.updateOneInDB,
 );
 
+router.patch(
+  '/processing/:id',
+  // auth(ENUM_USER_ROLE.ADMIN),
+  Controller.updateToProcessInDB,
+);
+
 // user route
 router.post(
   '/',

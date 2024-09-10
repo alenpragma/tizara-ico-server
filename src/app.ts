@@ -13,7 +13,6 @@ import distributeDailyRoyalty from './app/cron';
 import nftBonsuProfitBounty from './app/cron/nftBonsuProfitBounty';
 import distributeMonthlyNFTRoi from './app/cron/nftRoiCorn';
 import profitBounty from './app/cron/profitBounty';
-import allTransaction from './app/cron/transactionPaymentCorn';
 
 const app: Application = express();
 
@@ -45,10 +44,10 @@ cron.schedule('0 3 * * *', distributeDailyRoyalty, {
   timezone: 'UTC',
 });
 
-cron.schedule('*/10 * * * *', allTransaction, {
-  scheduled: true,
-  timezone: 'UTC',
-});
+// cron.schedule('*/10 * * * *', allTransaction, {
+//   scheduled: true,
+//   timezone: 'UTC',
+// });
 
 cron.schedule('0 2 * * *', distributeMonthlyNFTRoi, {
   scheduled: true,

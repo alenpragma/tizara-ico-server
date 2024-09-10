@@ -120,3 +120,20 @@ export const Services = {
 //     "userId": "4dbfe08f-e2f3-4485-ab4d-b14d3ce12470"
 //   }
 // }
+
+// {
+//   "statusCode": 200,
+//   "success": true,
+//   "message": "successfully finds",
+//   "data": {
+//     "id": "61512c39-2af1-4ee3-8ba3-ced322d724c9",
+//     "depositWallet": 0,
+//     "icoWallet": 12000000,
+//     "nativeWallet": 4450,
+//     "stakeWallet": 61100000,
+//     "newIcoWallet": -61098375,
+//     "nftWallet": 0,
+//     "createdAt": "2024-07-05T06:44:35.120Z",
+//     "updatedAt": "2024-07-05T06:44:35.120Z",
+//     "userId": "94df4463-ca7a-4031-a754-f1acdc00ab35"
+//   }
