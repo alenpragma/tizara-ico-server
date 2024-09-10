@@ -196,20 +196,22 @@ export const updateReferrerWalletAndCount = async (
   const bonusPromises = referredUsers.map((referredUser, index) => {
     const bonusAmount = bonusLevels[index];
     const userId = referredUser.id;
-    return Promise.all([
-      transactionClient.wallet.update({
-        where: { userId: userId },
-        data: { newIcoWallet: { increment: bonusAmount } },
-      }),
-      transactionClient.transactionHistory.create({
-        data: {
-          amount: bonusAmount,
-          bonusFrom: user.email,
-          charge: 0,
-          userId: userId,
-        },
-      }),
-    ]);
+    if (bonusAmount) {
+      return Promise.all([
+        transactionClient.wallet.update({
+          where: { userId: userId },
+          data: { newIcoWallet: { increment: bonusAmount } },
+        }),
+        transactionClient.transactionHistory.create({
+          data: {
+            amount: bonusAmount,
+            bonusFrom: user.email,
+            charge: 0,
+            userId: userId,
+          },
+        }),
+      ]);
+    }
   });
 
   await Promise.all(bonusPromises);

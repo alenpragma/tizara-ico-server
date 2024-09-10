@@ -136,7 +136,7 @@ const updateToProcessOneInDB = async (
       id,
     },
     data: {
-      isAdminUpdate: false,
+      isAdminUpdate: payload.isAdminUpdate,
     },
   });
 
