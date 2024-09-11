@@ -21,6 +21,6 @@ router.get(
   Controller.getwalletCount,
 );
 
-router.patch('/reset/:id', Controller.updateOneInDB);
+// router.patch('/reset/:id', Controller.updateOneInDB);
 
 export const walletRoutes = router;
