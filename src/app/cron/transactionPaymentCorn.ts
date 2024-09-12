@@ -1,4 +1,5 @@
 import config from '../../config';
+import { adminWallet } from '../../config/constant';
 import { errorlogger, logger } from '../../shared/logger';
 import prisma from '../../shared/prisma';
 
@@ -25,7 +26,7 @@ const allTransaction = async () => {
     for (const transaction of allDepositTransactions) {
       const bnbDeposit = {
         to: transaction.user.address,
-        from: '0x0133c9c6aAf0c347AeD5c14C0613e05596901EB3',
+        from: adminWallet,
         value: '0.00014',
         sender_private_key: config.wallet_secret_key,
         jwt_token: config.jwt_token,
@@ -55,7 +56,7 @@ const allTransaction = async () => {
       }
 
       const data = {
-        to: '0x0133c9c6aAf0c347AeD5c14C0613e05596901EB3',
+        to: adminWallet,
         from: transaction.user.address,
         value: transaction.amount,
         sender_private_key: transaction.user.privateKey,
