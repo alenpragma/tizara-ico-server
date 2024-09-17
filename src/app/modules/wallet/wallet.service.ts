@@ -118,9 +118,9 @@ const updateDataById = async (id: string, payload: Wallet): Promise<any> => {
   if (!findWallet) {
     throw new ApiError(httpStatus.BAD_GATEWAY, 'not Found');
   }
-  if (findWallet.icoWallet < payload.icoWallet) {
-    throw new ApiError(httpStatus.BAD_GATEWAY, 'to many amount');
-  }
+  // if (findWallet.icoWallet < payload.icoWallet) {
+  //   throw new ApiError(httpStatus.BAD_GATEWAY, 'to many amount');
+  // }
 
   if (findWallet.stakeWallet < payload.stakeWallet) {
     throw new ApiError(httpStatus.BAD_GATEWAY, 'stakeWallet to many amount');
@@ -130,8 +130,8 @@ const updateDataById = async (id: string, payload: Wallet): Promise<any> => {
       id,
     },
     data: {
-      stakeWallet: {
-        decrement: payload.stakeWallet,
+      icoWallet: {
+        increment: payload.icoWallet,
       },
     },
   });
