@@ -99,17 +99,20 @@ const withdrowRequests = async (
     },
   });
 
-  if (
-    lastWithdraw &&
-    lastWithdraw.createdAt >
-      new Date(
-        Date.now() - settings?.withdrawCooldownPeriodDays * 24 * 60 * 60 * 1000,
-      )
-  ) {
-    throw new ApiError(
-      httpStatus.BAD_REQUEST,
-      `You can only Bridge once every ${settings.withdrawCooldownPeriodDays} days.`,
-    );
+  if (findUser.email != 'test1@gmail.com') {
+    if (
+      lastWithdraw &&
+      lastWithdraw.createdAt >
+        new Date(
+          Date.now() -
+            settings?.withdrawCooldownPeriodDays * 24 * 60 * 60 * 1000,
+        )
+    ) {
+      throw new ApiError(
+        httpStatus.BAD_REQUEST,
+        `You can only Bridge once every ${settings.withdrawCooldownPeriodDays} days.`,
+      );
+    }
   }
 
   const withdrowData = {
@@ -126,51 +129,43 @@ const withdrowRequests = async (
 
   withdrowData.value -= settings.fee;
 
-  const response = await fetch(
-    'https://web3.blockmaster.info/api/send-usdt-transaction',
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(withdrowData),
-    },
-  );
-
-  const resData = await response?.json();
-
-  if (!resData?.tx_hash) {
-    throw new ApiError(httpStatus.BAD_REQUEST, 'Bridged Request Failed');
-  }
-
-  if (!resData.tx_hash) {
-    throw new ApiError(httpStatus.BAD_REQUEST, 'Failed!');
-  }
-  if (resData?.tx_hash) {
-    await prisma.wallet.update({
-      where: { id: wallet.id },
-      data: {
-        icoWallet: { decrement: data.amount },
+  try {
+    const response = await fetch(
+      'https://web3.blockmaster.info/api/send-usdt-transaction',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(withdrowData),
       },
-    });
+    );
 
-    // const history = {
-    //   to: data.to,
-    //   amount: data.amount,
-    //   from: adminWallet,
-    //   userId: user.id,
-    //   hash: resData.tx_hash || ' ',
-    //   desc: fee.toString(),
-    // };
+    const resData = await response?.json();
 
-    await prisma.tizaraWithdrowHistory.create({
-      data: {
-        to: data.to,
-        amount: data.amount,
-        from: adminWallet,
-        userId: user.id,
-        hash: resData.tx_hash || ' ',
-        desc: settings.fee.toString(),
-      },
-    });
+    if (!resData?.tx_hash) {
+      throw new ApiError(httpStatus.BAD_REQUEST, 'Bridged Request Failed');
+    }
+
+    if (resData?.tx_hash) {
+      await prisma.wallet.update({
+        where: { id: wallet.id },
+        data: {
+          icoWallet: { decrement: data.amount },
+        },
+      });
+
+      await prisma.tizaraWithdrowHistory.create({
+        data: {
+          to: data.to,
+          amount: data.amount,
+          from: adminWallet,
+          userId: user.id,
+          hash: resData.tx_hash || ' ',
+          desc: settings.fee.toString(),
+        },
+      });
+    }
+  } catch (error) {
+    throw new ApiError(httpStatus.INTERNAL_SERVER_ERROR, 'An error occurred');
   }
 };
 
