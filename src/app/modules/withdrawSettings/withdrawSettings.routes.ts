@@ -4,7 +4,11 @@ import auth from '../../middlewares/auth';
 import { Controller } from './withdrawSettings.controller';
 const router = express();
 
-router.get('/', auth(ENUM_USER_ROLE.ADMIN), Controller.getAllFromDB);
+router.get(
+  '/',
+  auth(ENUM_USER_ROLE.ADMIN, ENUM_USER_ROLE.USER),
+  Controller.getAllFromDB,
+);
 
 router.post('/', Controller.createToDb);
 

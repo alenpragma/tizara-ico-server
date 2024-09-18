@@ -78,7 +78,7 @@ const withdrowRequests = async (
   if (settings.maxAmount < data.amount) {
     throw new ApiError(
       httpStatus.BAD_REQUEST,
-      `Maximum Bridge ${settings.minAmount} Tizara`,
+      `Maximum Bridge ${settings.maxAmount} Tizara`,
     );
   }
 
@@ -98,7 +98,6 @@ const withdrowRequests = async (
       createdAt: 'desc',
     },
   });
-  console.log(lastWithdraw);
 
   if (
     lastWithdraw &&
@@ -135,7 +134,12 @@ const withdrowRequests = async (
       body: JSON.stringify(withdrowData),
     },
   );
-  const resData = await response.json();
+
+  const resData = await response?.json();
+
+  if (!resData?.tx_hash) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'Bridged Request Failed');
+  }
 
   if (!resData.tx_hash) {
     throw new ApiError(httpStatus.BAD_REQUEST, 'Failed!');
