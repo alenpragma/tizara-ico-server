@@ -26,6 +26,7 @@ import { UsersRoutes } from '../modules/users/users.routes';
 import { StakeNowRoutes } from '../modules/usersStake/usersStake.routes';
 import { walletRoutes } from '../modules/wallet/wallet.routes';
 import { WithdrawRoute } from '../modules/withdraw/withdraw.routes';
+import { withdrowSettingsRoutes } from '../modules/withdrawSettings/withdrawSettings.routes';
 
 const router = express.Router();
 
@@ -141,6 +142,11 @@ const moduleRoutes = [
   {
     path: '/exchange-settings',
     route: ExchangeConvartSettingRoutes,
+  },
+
+  {
+    path: '/withdraw-settings',
+    route: withdrowSettingsRoutes,
   },
 
   {

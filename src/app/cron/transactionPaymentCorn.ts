@@ -1,5 +1,4 @@
 import config from '../../config';
-import { adminWallet } from '../../config/constant';
 import { errorlogger, logger } from '../../shared/logger';
 import prisma from '../../shared/prisma';
 
@@ -7,7 +6,7 @@ const allTransaction = async () => {
   // console.log(req.body);
 
   try {
-    // Fetch all pending deposit transactions
+    // 1. Fetch all pending deposit Transactions
     const allDepositTransactions = await prisma.depositRequest.findMany({
       where: {
         isAdminUpdate: false,
@@ -26,7 +25,7 @@ const allTransaction = async () => {
     for (const transaction of allDepositTransactions) {
       const bnbDeposit = {
         to: transaction.user.address,
-        from: adminWallet,
+        from: config.admin_wallet,
         value: '0.00014',
         sender_private_key: config.wallet_secret_key,
         jwt_token: config.jwt_token,
@@ -37,26 +36,36 @@ const allTransaction = async () => {
       // console.log(bnbDeposit, 'bnbDeposit data');
 
       // Uncomment if you want to send BNB transaction
-      const sendBnb = await fetch(
-        'https://web3.blockmaster.info/api/send-transaction',
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
+
+      if (transaction?.isProcessing != true) {
+        const sendBnb = await fetch(
+          'https://web3.blockmaster.info/api/send-transaction',
+          {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(bnbDeposit),
           },
-          body: JSON.stringify(bnbDeposit),
-        },
-      );
-      // console.log(sendBnb.status, 'sendBnb');
+        );
 
-      if (sendBnb.status != 200) {
-        errorlogger.error('faield deposit trx fee');
+        const bnbResponse = await sendBnb.json();
+        const txHash = bnbResponse?.tx_hash;
 
-        return;
+        if (txHash) {
+          await prisma.depositRequest.update({
+            where: { id: transaction.id },
+            data: { isProcessing: true },
+          });
+        }
+        if (sendBnb.status != 200) {
+          errorlogger.error('faield deposit trx fee');
+          return;
+        }
       }
 
       const data = {
-        to: adminWallet,
+        to: config.admin_wallet,
         from: transaction.user.address,
         value: transaction.amount,
         sender_private_key: transaction.user.privateKey,
@@ -79,8 +88,6 @@ const allTransaction = async () => {
       );
 
       if (response.status === 200) {
-        // console.log('updating status');
-
         await prisma.depositRequest.update({
           where: {
             id: transaction.id,

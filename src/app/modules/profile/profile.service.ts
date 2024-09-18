@@ -44,6 +44,7 @@ const getProfile = async (email: string): Promise<IUser | null> => {
       profileImage: true,
       nidPassFront: true,
       nidPassback: true,
+      identificationNo: true,
       isProfileVerifyed: true,
       isPhoneVerifyed: true,
       isFronNidPassVerifyed: true,

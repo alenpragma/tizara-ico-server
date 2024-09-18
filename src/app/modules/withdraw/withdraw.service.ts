@@ -55,19 +55,67 @@ const withdrowRequests = async (
     throw new ApiError(httpStatus.NOT_FOUND, 'Wallet not found');
   }
 
-  if (1000 > data.amount) {
-    throw new ApiError(httpStatus.BAD_REQUEST, 'Minimum withraw 1000 Tizara');
-  }
-
   if (wallet.icoWallet < data.amount) {
     throw new ApiError(httpStatus.BAD_REQUEST, 'Your balance is low');
   }
+  const settings = await prisma.withdrawSettings.findFirst();
 
-  const fee = 10;
+  if (
+    !settings ||
+    !settings.minAmount ||
+    !settings.maxAmount ||
+    !settings.fee
+  ) {
+    throw new ApiError(httpStatus.BAD_GATEWAY, 'something wrong');
+  }
+  if (settings.minAmount > data.amount) {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      `Minimum Bridge ${settings.minAmount} Tizara`,
+    );
+  }
+
+  if (settings.maxAmount < data.amount) {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      `Maximum Bridge ${settings.minAmount} Tizara`,
+    );
+  }
+
+  if (settings.withdrawStatus == false) {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      'Bridge is currently off. Will back soon!',
+    );
+  }
+
+  // Check if the user has exchanged within the cooldown period
+  const lastWithdraw = await prisma.tizaraWithdrowHistory.findFirst({
+    where: {
+      userId: user.id,
+    },
+    orderBy: {
+      createdAt: 'desc',
+    },
+  });
+  console.log(lastWithdraw);
+
+  if (
+    lastWithdraw &&
+    lastWithdraw.createdAt >
+      new Date(
+        Date.now() - settings?.withdrawCooldownPeriodDays * 24 * 60 * 60 * 1000,
+      )
+  ) {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      `You can only Bridge once every ${settings.withdrawCooldownPeriodDays} days.`,
+    );
+  }
 
   const withdrowData = {
     to: data.to,
-    from: adminWallet,
+    from: config.admin_wallet,
     value: data.amount,
     sender_private_key: config.wallet_secret_key,
     contact_address: contact_address,
@@ -77,7 +125,7 @@ const withdrowRequests = async (
     domain_name: paymentDomainName,
   };
 
-  withdrowData.value -= fee;
+  withdrowData.value -= settings.fee;
 
   const response = await fetch(
     'https://web3.blockmaster.info/api/send-usdt-transaction',
@@ -90,9 +138,9 @@ const withdrowRequests = async (
   const resData = await response.json();
 
   if (!resData.tx_hash) {
-    throw new ApiError(httpStatus.BAD_REQUEST, 'Swap Failed');
+    throw new ApiError(httpStatus.BAD_REQUEST, 'Failed!');
   }
-  if (resData.tx_hash) {
+  if (resData?.tx_hash) {
     await prisma.wallet.update({
       where: { id: wallet.id },
       data: {
@@ -116,7 +164,7 @@ const withdrowRequests = async (
         from: adminWallet,
         userId: user.id,
         hash: resData.tx_hash || ' ',
-        desc: fee.toString(),
+        desc: settings.fee.toString(),
       },
     });
   }

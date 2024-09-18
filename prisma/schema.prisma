@@ -27,9 +27,10 @@ model User {
   myReferralCode String   @unique
   referralCount  Int      @default(0)
 
-  profileImage String?
-  nidPassFront String?
-  nidPassback  String?
+  profileImage     String?
+  nidPassFront     String?
+  nidPassback      String?
+  identificationNo String?
 
   isProfileVerifyed     Boolean @default(false)
   isPhoneVerifyed       Boolean @default(false)
@@ -149,6 +150,7 @@ model DepositRequest {
 
   status        DepositRequestStatus @default(PENDING)
   isAdminUpdate Boolean              @default(false)
+  isProcessing  Boolean?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now())
@@ -515,6 +517,21 @@ model convartAndExchangeSettings {
   updatedAt DateTime @default(now())
 
   @@map("convartAndExchangeSettings")
+}
+
+model withdrawSettings {
+  id String @id @default(uuid())
+
+  withdrawCooldownPeriodDays Int     @default(0)
+  minAmount                  Float?  @default(0)
+  maxAmount                  Float?  @default(0)
+  fee                        Int?    @default(0)
+  withdrawStatus             Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  @@map("withdrawSettings")
 }
 
 model NftProfitBountyHistory {
