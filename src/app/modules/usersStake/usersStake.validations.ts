@@ -8,8 +8,23 @@ const createZodSchema = z.object({
     duration: z.string({
       required_error: 'Duration is required',
     }),
-    minimum: z.number().min(1, { message: 'Minimum is required' }),
-    apy: z.number().min(1, { message: 'APY is required' }),
+    apy: z.number().min(1, {
+      message: 'APY must be at least 1',
+    }),
+    dailyRoy: z.number().min(0, {
+      message: 'Daily Royalties must be at least 0',
+    }),
+    stakeAmount: z.number().min(1, {
+      message: 'Stake amount must be at least 1',
+    }),
+    wallet: z.enum(['nativewallet', 'mywallet', 'icowallet'], {
+      required_error: 'Wallet type is required',
+    }),
+    planId: z
+      .string({
+        required_error: 'Plan ID is required',
+      })
+      .uuid('Invalid Plan ID format'),
   }),
 });
 

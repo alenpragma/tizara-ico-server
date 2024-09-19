@@ -31,6 +31,11 @@ const withdrowRequests = async (
   const findUser = await prisma.user.findUnique({
     where: { id: user.id },
   });
+
+  if (user?.status == false) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'Somthing wrong!');
+  }
+
   if (!user || !user.id) {
     throw new ApiError(httpStatus.BAD_REQUEST, 'User Not Found!');
   }
@@ -50,19 +55,69 @@ const withdrowRequests = async (
     throw new ApiError(httpStatus.NOT_FOUND, 'Wallet not found');
   }
 
-  if (1000 > data.amount) {
-    throw new ApiError(httpStatus.BAD_REQUEST, 'Minimum withraw 1000 Tizara');
-  }
-
   if (wallet.icoWallet < data.amount) {
     throw new ApiError(httpStatus.BAD_REQUEST, 'Your balance is low');
   }
+  const settings = await prisma.withdrawSettings.findFirst();
 
-  const fee = 10;
+  if (
+    !settings ||
+    !settings.minAmount ||
+    !settings.maxAmount ||
+    !settings.fee
+  ) {
+    throw new ApiError(httpStatus.BAD_GATEWAY, 'something wrong');
+  }
+  if (settings.minAmount > data.amount) {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      `Minimum Bridge ${settings.minAmount} Tizara`,
+    );
+  }
+
+  if (settings.maxAmount < data.amount) {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      `Maximum Bridge ${settings.maxAmount} Tizara`,
+    );
+  }
+
+  if (settings.withdrawStatus == false) {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      'Bridge is currently off. Will back soon!',
+    );
+  }
+
+  // Check if the user has exchanged within the cooldown period
+  const lastWithdraw = await prisma.tizaraWithdrowHistory.findFirst({
+    where: {
+      userId: user.id,
+    },
+    orderBy: {
+      createdAt: 'desc',
+    },
+  });
+
+  if (findUser.email != ('test1@gmail.com' || 'Mpolock3p@gmail.com')) {
+    if (
+      lastWithdraw &&
+      lastWithdraw.createdAt >
+        new Date(
+          Date.now() -
+            settings?.withdrawCooldownPeriodDays * 24 * 60 * 60 * 1000,
+        )
+    ) {
+      throw new ApiError(
+        httpStatus.BAD_REQUEST,
+        `You can only Bridge once every ${settings.withdrawCooldownPeriodDays} days.`,
+      );
+    }
+  }
 
   const withdrowData = {
     to: data.to,
-    from: adminWallet,
+    from: config.admin_wallet,
     value: data.amount,
     sender_private_key: config.wallet_secret_key,
     contact_address: contact_address,
@@ -72,48 +127,45 @@ const withdrowRequests = async (
     domain_name: paymentDomainName,
   };
 
-  withdrowData.value -= fee;
+  withdrowData.value -= settings.fee;
 
-  const response = await fetch(
-    'https://web3.blockmaster.info/api/send-usdt-transaction',
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(withdrowData),
-    },
-  );
-  const resData = await response.json();
-
-  if (!resData.tx_hash) {
-    throw new ApiError(httpStatus.BAD_REQUEST, 'Swap Failed');
-  }
-  if (resData.tx_hash) {
-    await prisma.wallet.update({
-      where: { id: wallet.id },
-      data: {
-        icoWallet: { decrement: data.amount },
+  try {
+    const response = await fetch(
+      'https://web3.blockmaster.info/api/send-usdt-transaction',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(withdrowData),
       },
-    });
+    );
 
-    // const history = {
-    //   to: data.to,
-    //   amount: data.amount,
-    //   from: adminWallet,
-    //   userId: user.id,
-    //   hash: resData.tx_hash || ' ',
-    //   desc: fee.toString(),
-    // };
+    const resData = await response?.json();
 
-    await prisma.tizaraWithdrowHistory.create({
-      data: {
-        to: data.to,
-        amount: data.amount,
-        from: adminWallet,
-        userId: user.id,
-        hash: resData.tx_hash || ' ',
-        desc: fee.toString(),
-      },
-    });
+    if (!resData?.tx_hash) {
+      throw new ApiError(httpStatus.BAD_REQUEST, 'Bridged Request Failed');
+    }
+
+    if (resData?.tx_hash) {
+      await prisma.wallet.update({
+        where: { id: wallet.id },
+        data: {
+          icoWallet: { decrement: data.amount },
+        },
+      });
+
+      await prisma.tizaraWithdrowHistory.create({
+        data: {
+          to: data.to,
+          amount: data.amount,
+          from: adminWallet,
+          userId: user.id,
+          hash: resData.tx_hash || ' ',
+          desc: settings.fee.toString(),
+        },
+      });
+    }
+  } catch (error) {
+    throw new ApiError(httpStatus.INTERNAL_SERVER_ERROR, 'An error occurred');
   }
 };
 

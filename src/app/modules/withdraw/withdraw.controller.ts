@@ -15,7 +15,7 @@ const withdrowRequest = catchAsync(async (req: Request, res: Response) => {
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
-    message: 'Withdrow request successfull',
+    message: 'Successfully Bridged',
     data: result,
   });
 });

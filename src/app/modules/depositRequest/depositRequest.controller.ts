@@ -61,9 +61,24 @@ const getAllFromDBForAdmin = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const updateToProcessInDB = catchAsync(async (req: Request, res: Response) => {
+  const { id } = req.params;
+
+  const result = await Services.updateToProcessOneInDB(id, req.body);
+  console.log(result);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: 'Deposit updated To Processing successfully',
+    data: result,
+  });
+});
+
 export const Controller = {
   create,
   getAllFromDB,
   updateOneInDB,
   getAllFromDBForAdmin,
+  updateToProcessInDB,
 };

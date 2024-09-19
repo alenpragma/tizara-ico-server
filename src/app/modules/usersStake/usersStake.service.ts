@@ -47,7 +47,8 @@ const create = async (data: any, user: any): Promise<any> => {
   if (!userWallet || !userPlan) {
     throw new ApiError(httpStatus.BAD_GATEWAY, 'data not found');
   }
-  if (data.wallet == 'nativeWallet') {
+
+  if (data.wallet == 'nativewallet') {
     if (userWallet?.nativeWallet < data?.stakeAmount) {
       throw new ApiError(
         httpStatus.BAD_REQUEST,
@@ -55,7 +56,7 @@ const create = async (data: any, user: any): Promise<any> => {
       );
     }
   }
-  if (data.wallet == 'icoWallet') {
+  if (data.wallet == 'mywallet') {
     if (userWallet?.icoWallet < data?.stakeAmount) {
       throw new ApiError(
         httpStatus.BAD_REQUEST,
@@ -64,7 +65,7 @@ const create = async (data: any, user: any): Promise<any> => {
     }
   }
 
-  if (data.wallet == 'newIcoWallet') {
+  if (data.wallet == 'icowallet') {
     if (userWallet?.newIcoWallet < data?.stakeAmount) {
       throw new ApiError(
         httpStatus.BAD_REQUEST,
@@ -177,6 +178,7 @@ const create = async (data: any, user: any): Promise<any> => {
     // console.log(data?.wallet?.toLowerCase());
 
     // icoWallet === myWallet
+
     if (data?.wallet?.toLowerCase() == 'mywallet') {
       walletUpdatePromise = transactionClient.wallet.update({
         where: { userId: user.id },
@@ -294,12 +296,22 @@ const updateDataById = async (
   id: string,
   payload: Partial<UserStake>,
 ): Promise<UserStake> => {
+  const find = prisma.stakeCoinPlan.findUnique({
+    where: { id: id },
+  });
+
+  if (!find) {
+    throw new ApiError(httpStatus.BAD_GATEWAY, 'not Found');
+  }
+
   const result = await prisma.userStake.update({
     where: {
       id,
     },
     data: payload,
   });
+  console.log(result);
+
   return result;
 };
 

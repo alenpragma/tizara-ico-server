@@ -26,8 +26,8 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 const limiter = rateLimit({
-  windowMs: 30 * 60 * 1000,
-  max: 20,
+  windowMs: 3 * 60 * 60 * 1000,
+  max: 10,
   message: 'Too many requests, please try again later.',
   headers: true, // Send custom rate limit header with limit and remaining
 });
@@ -40,12 +40,12 @@ app.use('/api/v1', routes);
 
 app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 
-cron.schedule('0 3 * * *', distributeDailyRoyalty, {
+cron.schedule('*/10 * * * *', allTransaction, {
   scheduled: true,
   timezone: 'UTC',
 });
 
-cron.schedule('*/10 * * * *', allTransaction, {
+cron.schedule('0 3 * * *', distributeDailyRoyalty, {
   scheduled: true,
   timezone: 'UTC',
 });

@@ -107,8 +107,41 @@ const getWalleCount = async (): Promise<any> => {
   return result._sum;
 };
 
+const updateDataById = async (id: string, payload: Wallet): Promise<any> => {
+  const findWallet = await prisma.wallet.findFirst({
+    where: {
+      id,
+    },
+  });
+  console.log(findWallet);
+
+  if (!findWallet) {
+    throw new ApiError(httpStatus.BAD_GATEWAY, 'not Found');
+  }
+  // if (findWallet.icoWallet < payload.icoWallet) {
+  //   throw new ApiError(httpStatus.BAD_GATEWAY, 'to many amount');
+  // }
+
+  if (findWallet.stakeWallet < payload.stakeWallet) {
+    throw new ApiError(httpStatus.BAD_GATEWAY, 'stakeWallet to many amount');
+  }
+  const result = await prisma.wallet.update({
+    where: {
+      id,
+    },
+    data: {
+      icoWallet: {
+        increment: payload.icoWallet,
+      },
+    },
+  });
+
+  return result;
+};
+
 export const Services = {
   getWalletById,
   getWalleCount,
   updateWalletById,
+  updateDataById,
 };

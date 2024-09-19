@@ -124,6 +124,16 @@ const getAllForAdmin = async (
 
   const result = await prisma.stakeBonusHistory.findMany({
     where: whereConditions,
+    include: {
+      user: {
+        select: {
+          email: true,
+          name: true,
+          id: true,
+          wallet: true,
+        },
+      },
+    },
     skip,
     take: limit,
     orderBy:

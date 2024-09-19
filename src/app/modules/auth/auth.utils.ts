@@ -134,23 +134,25 @@ export const updateReferrerWalletAndCount = async (
             },
           });
 
-          // sitrtibute rcm bonus
-          await transactionClient.wallet.update({
-            where: { userId: updateCount.id },
-            data: {
-              icoWallet: { increment: rcmAndSignUpBonus.targetedReferBonus },
-            },
-          });
+          if (rcmAndSignUpBonus.targetedReferBonus > 0) {
+            // sitrtibute rcm bonus
+            await transactionClient.wallet.update({
+              where: { userId: updateCount.id },
+              data: {
+                icoWallet: { increment: rcmAndSignUpBonus.targetedReferBonus },
+              },
+            });
 
-          // save history
-          await transactionClient.transactionHistory.create({
-            data: {
-              amount: rcmAndSignUpBonus.targetedReferBonus,
-              bonusFrom: 'RCM reword',
-              charge: 0,
-              userId: updateCount.id,
-            },
-          });
+            // save history
+            await transactionClient.transactionHistory.create({
+              data: {
+                amount: rcmAndSignUpBonus.targetedReferBonus,
+                bonusFrom: 'RCM reword',
+                charge: 0,
+                userId: updateCount.id,
+              },
+            });
+          }
         }
       }
 
@@ -194,20 +196,22 @@ export const updateReferrerWalletAndCount = async (
   const bonusPromises = referredUsers.map((referredUser, index) => {
     const bonusAmount = bonusLevels[index];
     const userId = referredUser.id;
-    return Promise.all([
-      transactionClient.wallet.update({
-        where: { userId: userId },
-        data: { newIcoWallet: { increment: bonusAmount } },
-      }),
-      transactionClient.transactionHistory.create({
-        data: {
-          amount: bonusAmount,
-          bonusFrom: user.email,
-          charge: 0,
-          userId: userId,
-        },
-      }),
-    ]);
+    if (bonusAmount) {
+      return Promise.all([
+        transactionClient.wallet.update({
+          where: { userId: userId },
+          data: { newIcoWallet: { increment: bonusAmount } },
+        }),
+        transactionClient.transactionHistory.create({
+          data: {
+            amount: bonusAmount,
+            bonusFrom: user.email,
+            charge: 0,
+            userId: userId,
+          },
+        }),
+      ]);
+    }
   });
 
   await Promise.all(bonusPromises);

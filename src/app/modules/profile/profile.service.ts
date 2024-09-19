@@ -27,6 +27,34 @@ type IUser = {
 const getProfile = async (email: string): Promise<IUser | null> => {
   const result = await prisma.user.findUnique({
     where: { email },
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      phone: true,
+      referralCode: true,
+      address: true,
+      isActive: true,
+      isRcm: true,
+      isVerified: true,
+      status: true,
+      role: true,
+      myReferralCode: true,
+      referralCount: true,
+      profileImage: true,
+      nidPassFront: true,
+      nidPassback: true,
+      identificationNo: true,
+      isProfileVerifyed: true,
+      isPhoneVerifyed: true,
+      isFronNidPassVerifyed: true,
+      isBackNidPassVerifyed: true,
+      isKycVerifyed: true,
+      kycStatus: true,
+      message: true,
+      createdAt: true,
+      updatedAt: true,
+    },
   });
   if (!result) {
     throw new ApiError(httpStatus.NOT_FOUND, 'User Not Found');

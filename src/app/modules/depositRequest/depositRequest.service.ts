@@ -109,6 +109,40 @@ const updateOneInDB = async (
   return updateDepositRequest;
 };
 
+const updateToProcessOneInDB = async (
+  id: string,
+  payload: Partial<DepositRequest>,
+): Promise<DepositRequest> => {
+  console.log(id, payload);
+
+  const findData = await prisma.depositRequest.findFirst({
+    where: {
+      id,
+    },
+  });
+
+  if (!findData) {
+    throw new ApiError(httpStatus.NOT_ACCEPTABLE, 'Not Found !');
+  }
+  if (findData.isAdminUpdate === false) {
+    throw new ApiError(
+      httpStatus.NOT_ACCEPTABLE,
+      'Already Processing to Transfer',
+    );
+  }
+
+  const updateDepositRequest = await prisma.depositRequest.update({
+    where: {
+      id,
+    },
+    data: {
+      isAdminUpdate: payload.isAdminUpdate,
+    },
+  });
+
+  return updateDepositRequest;
+};
+
 const getAllDataFromDBAdmin = async (
   filters: IAcademicSemesterFilterRequest,
   options: IPaginationOptions,
@@ -197,4 +231,5 @@ export const Services = {
   getAllDataFromDB,
   updateOneInDB,
   getAllDataFromDBAdmin,
+  updateToProcessOneInDB,
 };
