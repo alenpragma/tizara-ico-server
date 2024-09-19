@@ -99,7 +99,7 @@ const withdrowRequests = async (
     },
   });
 
-  if (findUser.email != 'test1@gmail.com') {
+  if (findUser.email != ('test1@gmail.com' || 'Mpolock3p@gmail.com')) {
     if (
       lastWithdraw &&
       lastWithdraw.createdAt >
