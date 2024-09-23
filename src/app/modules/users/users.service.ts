@@ -330,6 +330,7 @@ const getAllKycUsersFromDB = async (
       isRcm: true,
       isVerified: true,
       status: true,
+      role: true,
       myReferralCode: true,
       referralCount: true,
       profileImage: true,

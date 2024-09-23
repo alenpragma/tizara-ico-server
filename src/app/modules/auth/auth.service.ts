@@ -487,12 +487,23 @@ const AdminUserLogin = async (data: ILoginUser) => {
 
 const changePassword = async (
   userData: JwtPayload,
-  payload: { oldPassword: string; newPassword: string },
+  payload: {
+    oldPassword: string;
+    newPassword: string;
+    confirmPassword?: string;
+  },
 ) => {
-  // Ensure userId is defined
   if (!userData.id) {
     throw new ApiError(httpStatus.BAD_REQUEST, 'token is required.');
   }
+
+  if (payload.newPassword != payload.confirmPassword) {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      "New password & confirm password does't match",
+    );
+  }
+  delete payload?.confirmPassword;
 
   // Checking if the user exists
   const user = await prisma.user.findFirst({
@@ -506,7 +517,7 @@ const changePassword = async (
   // Validate the old password
   const isPasswordValid = await compare(payload.oldPassword, user.password);
   if (!isPasswordValid) {
-    throw new ApiError(httpStatus.UNAUTHORIZED, 'Old password is incorrect!');
+    throw new ApiError(httpStatus.BAD_REQUEST, 'Old password is incorrect!');
   }
 
   // Hash the new password
