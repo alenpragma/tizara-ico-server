@@ -126,32 +126,25 @@ const updateDataById = async (
   payload: Partial<User>,
 ): Promise<IUser> => {
   if (payload.nidPassFront != undefined) {
-    payload.isFronNidPassVerifyed = true;
     payload.kycStatus = 'PENDING';
   }
   if (payload.nidPassback != undefined) {
-    payload.isBackNidPassVerifyed = true;
     payload.kycStatus = 'PENDING';
   }
-  if (payload.profileImage != undefined) {
-    payload.isProfileVerifyed = true;
+  if (payload.identificationNo) {
+    payload.kycStatus = 'PENDING';
   }
-  console.log(payload);
 
   const result = await prisma.user.update({
     where: {
       id,
     },
     data: {
-      name: payload?.name,
-      phone: payload?.phone,
       profileImage: payload?.profileImage,
       nidPassFront: payload?.nidPassFront,
       nidPassback: payload?.nidPassback,
       kycStatus: payload?.kycStatus,
-      isProfileVerifyed: payload?.isProfileVerifyed,
-      isFronNidPassVerifyed: payload?.isFronNidPassVerifyed,
-      isBackNidPassVerifyed: payload?.isBackNidPassVerifyed,
+      identificationNo: payload?.identificationNo,
     },
     select: {
       id: true,
@@ -199,10 +192,23 @@ const getProfileById = async (id: string): Promise<any> => {
   return result;
 };
 
+const getUserByIdentificationNo = async (
+  identificationNo: string,
+): Promise<any> => {
+  const result = await prisma.user.findFirst({
+    where: {
+      identificationNo: identificationNo,
+    },
+  });
+
+  return result;
+};
+
 export const Services = {
   getProfile,
   updateDataById,
   getMyTeam,
   updateAddressById,
   getProfileById,
+  getUserByIdentificationNo,
 };
