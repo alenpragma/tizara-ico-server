@@ -375,8 +375,6 @@ const updateDataById = async (
   id: string,
   payload: Partial<User>,
 ): Promise<User> => {
-  console.log(id, payload);
-
   const existingUser = await prisma.user.findFirst({
     where: { email: payload?.email },
   });

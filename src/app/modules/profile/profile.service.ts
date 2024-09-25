@@ -125,6 +125,8 @@ const updateDataById = async (
   id: string,
   payload: Partial<User>,
 ): Promise<IUser> => {
+  console.log(payload);
+
   if (payload.nidPassFront != undefined) {
     payload.kycStatus = 'PENDING';
   }
@@ -145,6 +147,7 @@ const updateDataById = async (
       nidPassback: payload?.nidPassback,
       kycStatus: payload?.kycStatus,
       identificationNo: payload?.identificationNo,
+      name: payload?.name,
     },
     select: {
       id: true,

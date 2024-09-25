@@ -68,6 +68,7 @@ const updateOneInDB = catchAsync(async (req: Request, res: Response) => {
     nidPassFront: data.nidPassFront,
     nidPassback: data.nidPassback,
     identificationNo: data?.data?.identificationNo,
+    name: data?.data?.name,
   };
 
   const result = await Services.updateDataById(id, newData);
