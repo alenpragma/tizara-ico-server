@@ -335,6 +335,7 @@ const getAllKycUsersFromDB = async (
       nidPassFront: true,
       nidPassback: true,
       message: true,
+      identificationNo: true,
       isProfileVerifyed: true,
       isPhoneVerifyed: true,
       isFronNidPassVerifyed: true,
