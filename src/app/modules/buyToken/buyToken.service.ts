@@ -15,6 +15,10 @@ const create = async (
   data: BuyCoinHistory,
   userId: string,
 ): Promise<BuyCoinHistory> => {
+  if (userId) {
+    throw new ApiError(httpStatus.NOT_FOUND, 'Somthing went wrong');
+  }
+
   // Fetch coin settings and user wallet in parallel
   const [coinSettings, wallet] = await Promise.all([
     prisma.coinSetting.findFirst(),
@@ -156,6 +160,16 @@ const getAllFromDBForAdmin = async (
 
   const result = await prisma.buyCoinHistory.findMany({
     where: whereCondations,
+    include: {
+      user: {
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          phone: true,
+        },
+      },
+    },
     skip,
     take: limit,
     orderBy:
