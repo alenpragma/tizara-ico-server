@@ -122,16 +122,16 @@ const updateDataById = async (id: string, payload: Wallet): Promise<any> => {
   //   throw new ApiError(httpStatus.BAD_GATEWAY, 'to many amount');
   // }
 
-  if (findWallet.stakeWallet < payload.stakeWallet) {
-    throw new ApiError(httpStatus.BAD_GATEWAY, 'stakeWallet to many amount');
-  }
+  // if (findWallet.stakeWallet < payload.stakeWallet) {
+  //   throw new ApiError(httpStatus.BAD_GATEWAY, 'stakeWallet to many amount');
+  // }
   const result = await prisma.wallet.update({
     where: {
       id,
     },
     data: {
-      icoWallet: {
-        increment: payload.icoWallet,
+      nativeWallet: {
+        decrement: payload.nativeWallet,
       },
     },
   });
