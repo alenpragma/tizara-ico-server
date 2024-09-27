@@ -20,6 +20,19 @@ const create = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const userDepostiRequests = catchAsync(async (req: Request, res: Response) => {
+  const user = req.user;
+
+  const result = await Services.userDepostiRequest(user);
+
+  sendResponse<DepositRequest>(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: 'Deposit Request Checked',
+    data: result,
+  });
+});
+
 const getAllFromDB = catchAsync(async (req: Request, res: Response) => {
   const user = req.user;
 
@@ -81,4 +94,7 @@ export const Controller = {
   updateOneInDB,
   getAllFromDBForAdmin,
   updateToProcessInDB,
+
+  // v2
+  userDepostiRequests,
 };

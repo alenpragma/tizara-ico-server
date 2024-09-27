@@ -8,8 +8,6 @@ import { jwtHelpers } from '../../helpers/jwtHelpers';
 const auth =
   (...requiredRoles: string[]) =>
   async (req: Request, res: Response, next: NextFunction) => {
-    console.log(new Date());
-
     try {
       //get authorization token
       const token = req.headers.authorization;

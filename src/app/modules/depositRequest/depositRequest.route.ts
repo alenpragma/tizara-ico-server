@@ -8,6 +8,12 @@ import { DepositRequestValidation } from './depositRequest.validation';
 const router = express.Router();
 
 router.get(
+  '/check-deposit',
+  auth(ENUM_USER_ROLE.USER),
+  Controller.userDepostiRequests,
+);
+
+router.get(
   '/',
   auth(ENUM_USER_ROLE.USER, ENUM_USER_ROLE.ADMIN),
   Controller.getAllFromDB,
