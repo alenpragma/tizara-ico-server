@@ -22,7 +22,7 @@ model User {
   isActive       Boolean  @default(false)
   isRcm          Boolean  @default(false)
   isVerified     Boolean  @default(false)
-  status         Boolean  @default(true)
+  status         Boolean  @default(true) // band status
   role           RoleType @default(USER)
   myReferralCode String   @unique
   referralCount  Int      @default(0)

@@ -20,10 +20,39 @@ import { IFilterRequest } from './usersStake.interface';
  *
  */
 
-const create = async (data: any, user: any): Promise<any> => {
-  data.userId = user.id;
-  console.log(data, 'stake data');
+// type IStakeData = {
+//   stakeAmount: number;
+//   wallet: string;
+//   planId: string;
+//   userId: string;
+// };
 
+type StakePlan = {
+  userId: string;
+  stakeAmount: number;
+  wallet: string;
+  planId?: string;
+  planName: string;
+  duration: string;
+  dailyRoy: number;
+  apy: number;
+};
+
+const create = async (paylode: StakePlan, user: any): Promise<any> => {
+  const data: StakePlan = {
+    userId: user.id,
+    stakeAmount: paylode.stakeAmount,
+    wallet: paylode.wallet,
+    planId: paylode.planId,
+    planName: '',
+    duration: '',
+    dailyRoy: 0,
+    apy: 0,
+  };
+
+  if (!data.planId) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'failed');
+  }
   // Fetch the staking plan and user wallet
   // find userWallet, user chosse stake Plan, LevelBonus for 6 level
   const [userPlan, userWallet, userLevelBonus, stakingUser] = await Promise.all(
@@ -86,6 +115,16 @@ const create = async (data: any, user: any): Promise<any> => {
     throw new ApiError(httpStatus.BAD_GATEWAY, 'Staking User not Found');
   }
   // init validations  end
+
+  //  add others data in
+
+  const yearlyRoy = (paylode.stakeAmount / 100) * userPlan.apy;
+  const dailyRoy = yearlyRoy / 365;
+
+  data.planName = userPlan.planName;
+  data.duration = userPlan.duration;
+  data.dailyRoy = Number(dailyRoy.toFixed(2));
+  data.apy = userPlan.apy;
 
   // Find up to three levels of referred users  *start
   const referredUsers: any = [];
@@ -208,10 +247,10 @@ const create = async (data: any, user: any): Promise<any> => {
         },
       });
     }
-
+    delete data.planId;
     // create new stake
     const newStakePromise = transactionClient.userStake.create({
-      data: { ...data, planId: undefined },
+      data: { ...data },
     });
 
     if (stakingUser.isActive == false) {

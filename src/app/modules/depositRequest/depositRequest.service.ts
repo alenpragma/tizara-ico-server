@@ -23,6 +23,18 @@ const create = async (data: any, user: any): Promise<DepositRequest> => {
   if (data.amount >= 50) {
     data.status = 'APPROVE';
   }
+  const findDeposit = await prisma.depositRequest.findFirst({
+    where:{
+      trxId:data.trxId
+    }
+  });
+
+  if(findDeposit){
+    throw new ApiError(httpStatus.BAD_REQUEST, 'Failed');
+
+  }
+
+
   const result = await prisma.depositRequest.create({
     data: data,
   });
