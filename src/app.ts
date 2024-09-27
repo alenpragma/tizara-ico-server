@@ -19,27 +19,6 @@ const app: Application = express();
 
 app.use(cors());
 
-// // const allowedDomain = 'http://official.tizaracoin.com';
-// const allowedDomain = 'http://localhost:3000';
-
-// const corsOptions: CorsOptions = {
-//   origin: function (
-//     origin: string | undefined,
-//     // eslint-disable-next-line no-unused-vars
-//     callback: (err: Error | null, allow?: boolean) => void,
-//   ) {
-//     // Allow requests with no origin (like Postman or curl) and from the allowed domain
-//     if (!origin || origin === allowedDomain) {
-//       callback(null, true);
-//     } else {
-//       callback(new Error('Not allowed by CORS'));
-//     }
-//   },
-// };
-
-// Use CORS with the defined options
-// app.use(cors(corsOptions));
-
 app.use(cookieParser());
 //parser
 app.use(express.json());
@@ -47,7 +26,7 @@ app.use(express.urlencoded({ extended: true }));
 
 const limiter = rateLimit({
   windowMs: 3 * 60 * 60 * 1000,
-  max: 10,
+  max: 6,
   message: 'Too many requests, please try again later.',
   headers: true, // Send custom rate limit header with limit and remaining
 });
