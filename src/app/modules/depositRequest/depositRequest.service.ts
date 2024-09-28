@@ -1,4 +1,4 @@
-import { DepositRequest, Prisma } from '@prisma/client';
+import { DepositRequest, DepositRequestStatus, Prisma } from '@prisma/client';
 import httpStatus from 'http-status';
 import { toFloat } from 'validator';
 import ApiError from '../../../errors/ApiError';
@@ -78,7 +78,7 @@ const updateOneInDB = async (
   id: string,
   payload: Partial<DepositRequest>,
 ): Promise<DepositRequest> => {
-  console.log(id, payload);
+  // console.log(id, payload);
 
   if (payload.status === 'PENDING') {
     throw new ApiError(
@@ -108,8 +108,9 @@ const updateOneInDB = async (
   });
 
   if (updateDepositRequest && payload.status == 'APPROVE') {
-    const newAmount = parseFloat(updateDepositRequest.amount).toFixed(2);
+    const newAmount = parseFloat(updateDepositRequest.amount).toFixed(3);
     const formattedAmount = parseFloat(newAmount);
+
     const userWallet = await prisma.wallet.findFirst({
       where: {
         userId: updateDepositRequest.userId,
@@ -297,35 +298,32 @@ const userDepostiRequest = async (user: any): Promise<any> => {
 
       // console.log(userAllDeposits);
 
-      const depositData = {
-        // amount: uniquData[0]?.value,
-        amount: 10,
-        trxId: uniquData[0]?.hash,
-        address: uniquData[0]?.to,
-        depositMethodId: depositMethod.id,
-        userId: findUser.id,
+      const depositData: any = {
+        amount: uniquData[0]?.value.toString(),
+        trxId: uniquData[0]?.hash as string,
+        address: uniquData[0]?.to as string,
+        depositMethodId: depositMethod.id as string,
+        userId: findUser.id as string,
       };
-      if (uniquData.amount >= 10) {
-        data.status = 'APPROVE';
+
+      if (Number(depositData.amount) >= 10) {
+        depositData.status = DepositRequestStatus.APPROVE;
       }
 
       const result = await prisma.depositRequest.create({
         data: {
-          amount: uniquData[0]?.value.toString(),
-          trxId: uniquData[0]?.hash,
-          address: uniquData[0]?.to,
-          depositMethodId: depositMethod.id,
-          userId: findUser.id,
+          ...depositData,
         },
       });
-      if (data.amount >= 10) {
+
+      if (Number(depositData.amount) >= 10) {
         await prisma.wallet.update({
           where: {
             userId: user.id,
           },
           data: {
             depositWallet: {
-              increment: depositData.amount,
+              increment: Number(depositData.amount),
             },
           },
         });
