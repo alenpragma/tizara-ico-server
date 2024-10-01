@@ -6,6 +6,7 @@ const distributeDailyRoyalty = async () => {
   logger.info('Start user Stake corn');
   try {
     const now = new Date();
+
     // console.log('start', now.toLocaleString());
     // Fetch all active user stakes
     const activeStakes = await prisma.userStake.findMany({
@@ -39,26 +40,25 @@ const distributeDailyRoyalty = async () => {
             },
           },
         });
-        // console.log(`Stake ${stake.id} updated to INACTIVE`, updateToInactive);
-      }
-
-      await prisma.wallet.update({
-        where: { userId: stake.userId },
-        data: {
-          icoWallet: {
-            increment: stake.dailyRoy,
+      } else {
+        await prisma.wallet.update({
+          where: { userId: stake.userId },
+          data: {
+            icoWallet: {
+              increment: stake.dailyRoy,
+            },
           },
-        },
-      });
+        });
 
-      await prisma.dailyBonus.create({
-        data: {
-          dailyRoy: stake.dailyRoy,
-          userId: stake.userId,
-          userStakeId: stake.id,
-          status: true,
-        },
-      });
+        await prisma.dailyBonus.create({
+          data: {
+            dailyRoy: stake.dailyRoy,
+            userId: stake.userId,
+            userStakeId: stake.id,
+            status: true,
+          },
+        });
+      }
     }
   } catch (error) {
     errorlogger.error('Error distributing daily stake royalty:', error);
