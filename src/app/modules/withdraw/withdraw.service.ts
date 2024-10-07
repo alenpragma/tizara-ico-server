@@ -205,7 +205,11 @@ const getUserWithdrawHistory = async (
           },
   });
 
-  const total = await prisma.tizaraWithdrowHistory.count({});
+  const total = await prisma.tizaraWithdrowHistory.count({
+    where: {
+      userId: user.id,
+    },
+  });
   return {
     meta: {
       total,

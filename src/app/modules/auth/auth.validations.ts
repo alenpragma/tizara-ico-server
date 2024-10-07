@@ -24,7 +24,10 @@ const changePassZodSchema = z.object({
       required_error: 'oldPassword  is required',
     }),
     newPassword: z.string({
-      required_error: 'wPassword  is required',
+      required_error: 'newPassword  is required',
+    }),
+    confirmPassword: z.string({
+      required_error: 'confirmPassword  is required',
     }),
   }),
 });
