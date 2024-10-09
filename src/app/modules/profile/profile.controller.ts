@@ -64,11 +64,13 @@ const updateOneInDB = catchAsync(async (req: Request, res: Response) => {
   await processFile('nidPassback', 'nidPassback');
 
   const newData = {
-    ...data.data,
     profileImage: data.profileImage,
     nidPassFront: data.nidPassFront,
     nidPassback: data.nidPassback,
+    identificationNo: data?.data?.identificationNo,
+    name: data?.data?.name,
   };
+
   const result = await Services.updateDataById(id, newData);
   sendResponse(res, {
     statusCode: httpStatus.OK,
@@ -91,9 +93,23 @@ const updateAddressOneInDB = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const getByidentification = catchAsync(async (req: Request, res: Response) => {
+  const identification = req.params.identification; // Correct extraction from req.params
+
+  const result = await Services.getUserByIdentificationNo(identification);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: 'Identification Number already exists',
+    data: result,
+  });
+});
+
 export const ProfileController = {
   getProfile,
   updateOneInDB,
   getMyTeamFromDb,
   updateAddressOneInDB,
+  getByidentification,
 };

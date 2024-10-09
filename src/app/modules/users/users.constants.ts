@@ -6,6 +6,7 @@ export const UserFilterAbleFields: string[] = [
   'isKycVerifyed',
   'isFronNidPassVerifyed',
   'isBackNidPassVerifyed',
+  'kycStatus',
 ];
 
 export const userSearchableFields: string[] = [

@@ -270,7 +270,6 @@ const getAllAdminConvartHistoryFromDB = async (
   filters: IExchagneFilterRequest,
   options: IPaginationOptions,
 ): Promise<IGenericResponse<ExchangeHistory[]>> => {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars, no-unused-vars
   const { searchTerm, ...filterData } = filters;
   const { page, limit, skip } = paginationHelpers.calculatePagination(options);
 

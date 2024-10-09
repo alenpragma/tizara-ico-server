@@ -8,6 +8,12 @@ import { DepositRequestValidation } from './depositRequest.validation';
 const router = express.Router();
 
 router.get(
+  '/check-deposit',
+  auth(ENUM_USER_ROLE.USER),
+  Controller.userDepostiRequests,
+);
+
+router.get(
   '/',
   auth(ENUM_USER_ROLE.USER, ENUM_USER_ROLE.ADMIN),
   Controller.getAllFromDB,
@@ -33,11 +39,11 @@ router.patch(
 );
 
 // user route
-router.post(
-  '/',
-  auth(ENUM_USER_ROLE.USER),
-  // validateRequest(DepositRequestValidation.create),
-  Controller.create,
-);
+// router.post(
+//   '/',
+//   auth(ENUM_USER_ROLE.USER),
+//   // validateRequest(DepositRequestValidation.create),
+//   Controller.create,
+// );
 
 export const DepositRequestRoutes = router;

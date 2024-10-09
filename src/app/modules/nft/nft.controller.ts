@@ -10,9 +10,7 @@ const createToDb = catchAsync(async (req: Request, res: Response) => {
   const file = req?.file;
 
   if (file) {
-    // const baseUrl = `${req.protocol}://${req.get('host')}`;
     const imageUrl = `https://api.tizara.co/uploads/${file!.filename}`;
-    // console.log(imageUrl);
 
     data.data.img = imageUrl;
   }

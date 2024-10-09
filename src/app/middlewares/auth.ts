@@ -27,6 +27,16 @@ const auth =
       if (requiredRoles.length && !requiredRoles.includes(verifyUser.role)) {
         throw new ApiError(httpStatus.FORBIDDEN, 'Forbidden');
       }
+
+      // const user = await prisma.user.findUnique({
+      //   where: {
+      //     id: verifyUser.id,
+      //   },
+      // });
+      // if (user?.status === false) {
+      //   throw new ApiError(httpStatus.FORBIDDEN, 'Forbidden');
+      // }
+      // console.log(new Date());
       next();
     } catch (error) {
       next(error);

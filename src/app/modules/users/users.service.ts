@@ -284,10 +284,8 @@ const getAllKycUsersFromDB = async (
   filters: IUsersFilterRequest,
   options: IPaginationOptions,
 ): Promise<IGenericResponse<any[]>> => {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars, no-unused-vars
   const { searchTerm, ...filterData } = filters;
   const { page, limit, skip } = paginationHelpers.calculatePagination(options);
-  // console.log(filterData, 'filterData');
 
   const andCondations = [];
 
@@ -330,12 +328,14 @@ const getAllKycUsersFromDB = async (
       isRcm: true,
       isVerified: true,
       status: true,
+      role: true,
       myReferralCode: true,
       referralCount: true,
       profileImage: true,
       nidPassFront: true,
       nidPassback: true,
       message: true,
+      identificationNo: true,
       isProfileVerifyed: true,
       isPhoneVerifyed: true,
       isFronNidPassVerifyed: true,
@@ -376,8 +376,6 @@ const updateDataById = async (
   id: string,
   payload: Partial<User>,
 ): Promise<User> => {
-  console.log(id, payload);
-
   const existingUser = await prisma.user.findFirst({
     where: { email: payload?.email },
   });

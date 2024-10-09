@@ -67,13 +67,10 @@ const adminLogin = catchAsync(async (req: Request, res: Response) => {
 });
 
 const changePassword = catchAsync(async (req, res) => {
-  const { ...passwordData } = req.body;
+  const { ...data } = req.body;
   const user = req.user;
 
-  const result = await Services.changePassword(
-    user as JwtPayload,
-    passwordData,
-  );
+  const result = await Services.changePassword(user as JwtPayload, data);
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,

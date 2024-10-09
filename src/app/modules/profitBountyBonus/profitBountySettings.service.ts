@@ -83,7 +83,7 @@ const getAllHistoryFromDB = async (
     },
   });
 
-  const total = await prisma.dailyBonus.count({
+  const total = await prisma.profitBountyHistory.count({
     where: {
       userId: id,
     },

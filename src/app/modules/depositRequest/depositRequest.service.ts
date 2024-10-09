@@ -1,4 +1,4 @@
-import { DepositRequest, Prisma } from '@prisma/client';
+import { DepositRequest, DepositRequestStatus, Prisma } from '@prisma/client';
 import httpStatus from 'http-status';
 import { toFloat } from 'validator';
 import ApiError from '../../../errors/ApiError';
@@ -12,6 +12,7 @@ import { IAcademicSemesterFilterRequest } from './depositRequest.interface';
 const create = async (data: any, user: any): Promise<DepositRequest> => {
   data.userId = user.id;
   data.amount = data.amount.toString();
+  console.log(data);
 
   const depositMethod = await prisma.depositMethod.findFirst({});
 
@@ -23,6 +24,16 @@ const create = async (data: any, user: any): Promise<DepositRequest> => {
   if (data.amount >= 50) {
     data.status = 'APPROVE';
   }
+  const findDeposit = await prisma.depositRequest.findFirst({
+    where: {
+      trxId: data.trxId,
+    },
+  });
+
+  if (findDeposit) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'Failed');
+  }
+
   const result = await prisma.depositRequest.create({
     data: data,
   });
@@ -67,7 +78,7 @@ const updateOneInDB = async (
   id: string,
   payload: Partial<DepositRequest>,
 ): Promise<DepositRequest> => {
-  console.log(id, payload);
+  // console.log(id, payload);
 
   if (payload.status === 'PENDING') {
     throw new ApiError(
@@ -76,6 +87,17 @@ const updateOneInDB = async (
     );
   }
 
+  const findData = await prisma.depositRequest.findUnique({
+    where: {
+      id,
+    },
+  });
+  if (findData?.status == 'APPROVE') {
+    throw new ApiError(
+      httpStatus.NOT_ACCEPTABLE,
+      'Already APPROVE Deposit Request',
+    );
+  }
   const updateDepositRequest = await prisma.depositRequest.update({
     where: {
       id,
@@ -86,8 +108,9 @@ const updateOneInDB = async (
   });
 
   if (updateDepositRequest && payload.status == 'APPROVE') {
-    const newAmount = parseFloat(updateDepositRequest.amount).toFixed(2);
+    const newAmount = parseFloat(updateDepositRequest.amount).toFixed(3);
     const formattedAmount = parseFloat(newAmount);
+
     const userWallet = await prisma.wallet.findFirst({
       where: {
         userId: updateDepositRequest.userId,
@@ -226,10 +249,109 @@ const getAllDataFromDBAdmin = async (
   };
 };
 
+const userDepostiRequest = async (user: any): Promise<any> => {
+  const findUser = await prisma.user.findUnique({
+    where: {
+      id: user.id,
+    },
+  });
+
+  if (!findUser) throw new ApiError(httpStatus.BAD_REQUEST, 'Inavlid user');
+
+  try {
+    const transactionsResponse = await fetch(
+      `https://web3.blockmaster.info/api/get-transactions?address=${findUser.address}`,
+    );
+
+    if (transactionsResponse.status === 200) {
+      const data = await transactionsResponse.json();
+      if (data.status == 0) {
+        throw new ApiError(httpStatus.BAD_REQUEST, 'Transaction Not Found!');
+      }
+      // start here
+      const depositMethod = await prisma.depositMethod.findFirst({});
+
+      if (!depositMethod) {
+        throw new ApiError(httpStatus.BAD_REQUEST, 'Deposit method not found');
+      }
+
+      const userAllDeposits = await prisma.depositRequest.findMany();
+
+      // Filter unique transactions that match the profile's address and are not already in deposits
+      const uniquData = data?.filter((trx: any) => {
+        return (
+          trx?.to === findUser?.address &&
+          !userAllDeposits?.some((d: any) => d?.trxId === trx?.hash)
+        );
+      });
+      if (uniquData.length === 0) {
+        throw new ApiError(httpStatus.BAD_REQUEST, 'New Transaction Not Found');
+      }
+
+      const isExistHash = await prisma.depositRequest.findFirst({
+        where: {
+          trxId: uniquData[0]?.hash,
+        },
+      });
+      if (isExistHash)
+        throw new ApiError(httpStatus.BAD_REQUEST, 'Inavlid has');
+
+      // console.log(userAllDeposits);
+
+      const depositData: any = {
+        amount: uniquData[0]?.value.toString(),
+        trxId: uniquData[0]?.hash as string,
+        address: uniquData[0]?.to as string,
+        depositMethodId: depositMethod.id as string,
+        userId: findUser.id as string,
+      };
+
+      if (Number(depositData.amount) >= 10) {
+        depositData.status = DepositRequestStatus.APPROVE;
+      }
+
+      const result = await prisma.depositRequest.create({
+        data: {
+          ...depositData,
+        },
+      });
+
+      if (Number(depositData.amount) >= 10) {
+        await prisma.wallet.update({
+          where: {
+            userId: user.id,
+          },
+          data: {
+            depositWallet: {
+              increment: Number(depositData.amount),
+            },
+          },
+        });
+      }
+      return result;
+
+      // end
+    } else {
+      throw new ApiError(httpStatus.BAD_REQUEST, 'failed to fetch 201');
+    }
+  } catch (error: any) {
+    console.log(error);
+
+    if (error.statusCode == 400) {
+      throw new ApiError(httpStatus.BAD_REQUEST, error.message);
+    } else {
+      throw new ApiError(httpStatus.BAD_REQUEST, 'Somthing went wrong');
+    }
+  }
+};
+
 export const Services = {
   create,
   getAllDataFromDB,
   updateOneInDB,
   getAllDataFromDBAdmin,
   updateToProcessOneInDB,
+
+  // v2
+  userDepostiRequest,
 };

@@ -9,16 +9,16 @@ import { distributedNFTLevelBonus } from './nftPurchase.utils';
 
 type WalletData = {
   nftId: string;
-  name: string;
-  title: string;
   walletName: 'dome' | 'wagon' | 'hotelAndResort' | 'land';
-  quantity: number;
-  price: number;
-  dailyRoi: number;
-  duration: number;
-  userId: string;
-  totalRoi: number;
-  monthlyRoi: number;
+  // name: string;
+  // title: string;
+  // quantity: number;
+  // price: number;
+  // dailyRoi: number;
+  // duration: number;
+  // userId: string;
+  // totalRoi: number;
+  // monthlyRoi: number;
 };
 
 type NftPurchesHistory = {
@@ -26,21 +26,19 @@ type NftPurchesHistory = {
 };
 
 const create = async (
-  data: WalletData,
+  payload: WalletData,
   user: JwtPayload | null,
 ): Promise<NftPurchesHistory> => {
   if (!user) {
     throw new ApiError(httpStatus.BAD_REQUEST, 'User data not found');
   }
 
-  data.userId = user.id;
-
   return prisma.$transaction(async transactionClient => {
     // Fetch necessary data in parallel
     const [findUser, nft, nftBonusLevelSettings, findNftWallet, wallet] =
       await Promise.all([
         transactionClient.user.findUnique({ where: { id: user.id } }),
-        transactionClient.nfts.findFirst({ where: { id: data.nftId } }),
+        transactionClient.nfts.findUnique({ where: { id: payload.nftId } }),
         transactionClient.nftBonusLevel.findFirst(),
         transactionClient.nftWallet.findUnique({ where: { userId: user.id } }),
         transactionClient.wallet.findUnique({ where: { userId: user.id } }),
@@ -64,7 +62,7 @@ const create = async (
 
     // Validate that the NFT exists
     if (!nft) {
-      throw new ApiError(httpStatus.BAD_REQUEST, 'NFT not found');
+      throw new ApiError(httpStatus.BAD_REQUEST, 'NFT is not available');
     }
 
     if (nft?.quantity == 0 || nft?.quantity <= 0) {
@@ -80,7 +78,7 @@ const create = async (
     }
 
     // Validate the deposit wallet has sufficient balance for the transaction
-    if (wallet.depositWallet < data.price) {
+    if (wallet.depositWallet < nft.price) {
       throw new ApiError(
         httpStatus.BAD_REQUEST,
         'Insufficient deposit balance',
@@ -93,21 +91,27 @@ const create = async (
     }
 
     // Prepare data for updating the NFT wallet based on the walletName
+    // const walletFields: Record<string, { quantity: number; price: number }> = {
+    //   dome: { quantity: data.quantity, price: nft.price },
+    //   wagon: { quantity: data.quantity, price: nft.price },
+    //   hotelAndResort: { quantity: data.quantity, price: nft.price },
+    //   land: { quantity: data.quantity, price: nft.price },
+    // };
     const walletFields: Record<string, { quantity: number; price: number }> = {
-      dome: { quantity: data.quantity, price: data.price },
-      wagon: { quantity: data.quantity, price: data.price },
-      hotelAndResort: { quantity: data.quantity, price: data.price },
-      land: { quantity: data.quantity, price: data.price },
+      dome: { quantity: 1, price: nft.price },
+      wagon: { quantity: 1, price: nft.price },
+      hotelAndResort: { quantity: 1, price: nft.price },
+      land: { quantity: 1, price: nft.price },
     };
 
     const updateNFtWalletData: Record<string, any> = {};
 
-    if (walletFields[data.walletName]) {
-      updateNFtWalletData[data.walletName] = {
-        increment: walletFields[data.walletName].quantity,
+    if (walletFields[payload.walletName]) {
+      updateNFtWalletData[payload.walletName] = {
+        increment: walletFields[payload.walletName].quantity,
       };
-      updateNFtWalletData[`${data.walletName}Price`] = {
-        increment: walletFields[data.walletName].price,
+      updateNFtWalletData[`${payload.walletName}Price`] = {
+        increment: walletFields[payload.walletName].price,
       };
     }
 
@@ -147,16 +151,22 @@ const create = async (
         nft,
       );
     }
+    const totalRoi = (nft.price / 100) * nft.dailyRoi;
+    const monthlyRoi = Number((totalRoi / nft.duration).toFixed(2));
 
-    data.totalRoi = (nft.price / 100) * data.dailyRoi;
-
-    data.monthlyRoi = Number((data.totalRoi / data.duration).toFixed(2));
-
-    if (Number.isNaN(data.monthlyRoi)) {
-      data.monthlyRoi = 0;
-    }
-
-    // console.log(data.monthlyRoi, 'data.monthlyRoi');
+    const data: any = {
+      name: nft.name,
+      title: nft.title,
+      quantity: 1,
+      price: nft.price,
+      dailyRoi: nft.dailyRoi,
+      duration: nft.duration,
+      userId: user.id,
+      monthlyRoi,
+      totalRoi,
+      nftId: payload.nftId,
+      lastDistributionDate: new Date(),
+    };
 
     // Create purchase history entry, excluding walletName
     // eslint-disable-next-line no-unused-vars, @typescript-eslint/no-unused-vars

@@ -1,3 +1,7 @@
-export const exchangeFilterAbleFields: string[] = ['searchTerm', 'userId'];
+export const exchangeFilterAbleFields: string[] = [
+  'searchTerm',
+  'email',
+  'userId',
+];
 
 export const exchangeSearchableFields: string[] = ['email', 'name'];

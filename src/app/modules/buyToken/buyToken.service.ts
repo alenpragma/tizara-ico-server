@@ -11,8 +11,12 @@ import prisma from '../../../shared/prisma';
 import { buyTokenHistorySearchableFields } from './buyToken.constants';
 import { IBuyTokenFilterRequest } from './buyToken.interface';
 
+type Idata = {
+  coinAmount: number;
+};
+
 const create = async (
-  data: BuyCoinHistory,
+  paylode: Idata,
   userId: string,
 ): Promise<BuyCoinHistory> => {
   // Fetch coin settings and user wallet in parallel
@@ -34,8 +38,10 @@ const create = async (
   }
 
   const { maxCoin, minCoin } = coinSettings;
-  const { coinAmount, totalPrice } = data;
+  const { coinAmount } = paylode;
   const { depositWallet, nativeWallet } = wallet;
+
+  const totalPrice = coinAmount * coinSettings.coinPrice;
 
   if (coinAmount > maxCoin || coinAmount < minCoin) {
     throw new ApiError(httpStatus.BAD_REQUEST, "You can't buy this amount!");
@@ -58,9 +64,12 @@ const create = async (
         nativeWallet: updatedNativeWallet,
       },
     }),
+
     prisma.buyCoinHistory.create({
       data: {
-        ...data,
+        coinPrice: coinSettings.coinPrice,
+        coinAmount: paylode.coinAmount,
+        totalPrice,
         userId: userId,
       },
     }),
@@ -156,6 +165,16 @@ const getAllFromDBForAdmin = async (
 
   const result = await prisma.buyCoinHistory.findMany({
     where: whereCondations,
+    include: {
+      user: {
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          phone: true,
+        },
+      },
+    },
     skip,
     take: limit,
     orderBy:

@@ -18,6 +18,21 @@ const authZodSchema = z.object({
   }),
 });
 
+const changePassZodSchema = z.object({
+  body: z.object({
+    oldPassword: z.string({
+      required_error: 'oldPassword  is required',
+    }),
+    newPassword: z.string({
+      required_error: 'newPassword  is required',
+    }),
+    confirmPassword: z.string({
+      required_error: 'confirmPassword  is required',
+    }),
+  }),
+});
+
 export const AuthValidation = {
   authZodSchema,
+  changePassZodSchema,
 };

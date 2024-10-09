@@ -20,21 +20,20 @@ const app: Application = express();
 app.use(cors());
 
 app.use(cookieParser());
-
 //parser
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 const limiter = rateLimit({
   windowMs: 3 * 60 * 60 * 1000,
-  max: 10,
+  max: 6,
   message: 'Too many requests, please try again later.',
   headers: true, // Send custom rate limit header with limit and remaining
 });
 
-app.use('/api/v1/limit', limiter);
-
 app.use('/api/v1/limit', routes);
+
+app.use('/api/v1/limit', limiter);
 
 app.use('/api/v1', routes);
 

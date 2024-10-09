@@ -99,7 +99,7 @@ const withdrowRequests = async (
     },
   });
 
-  if (findUser.email != ('test1@gmail.com' || 'Mpolock3p@gmail.com')) {
+  if (findUser.email != 'test1@gmail.com') {
     if (
       lastWithdraw &&
       lastWithdraw.createdAt >
@@ -205,7 +205,11 @@ const getUserWithdrawHistory = async (
           },
   });
 
-  const total = await prisma.tizaraWithdrowHistory.count({});
+  const total = await prisma.tizaraWithdrowHistory.count({
+    where: {
+      userId: user.id,
+    },
+  });
   return {
     meta: {
       total,

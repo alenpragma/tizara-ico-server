@@ -13,6 +13,12 @@ router.get(
 );
 
 router.get(
+  '/identification-check/:identification',
+  auth(ENUM_USER_ROLE.USER),
+  ProfileController.getByidentification,
+);
+
+router.get(
   '/',
   auth(ENUM_USER_ROLE.ADMIN, ENUM_USER_ROLE.USER),
   ProfileController.getProfile,
@@ -26,7 +32,8 @@ router.patch(
     { name: 'nidPassback', maxCount: 1 },
   ]),
   (req: Request, res: Response, next: NextFunction) => {
-    // const parsedData = JSON.parse(req.body.data);
+    console.log(req.body.data);
+
     req.body = ProfileValidation.update.parse(JSON.parse(req.body.data));
     return ProfileController.updateOneInDB(req, res, next);
   },
