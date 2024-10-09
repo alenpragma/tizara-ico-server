@@ -45,7 +45,7 @@ const exchangeToMyWalletService = async (
   // };
 
   const eligibleAmount = Math.min(
-    (wallet.newIcoWallet / 100) * settings?.exchangeLimit ?? 0,
+    (wallet.newIcoWallet / 100) * settings?.exchangeLimit,
     wallet.newIcoWallet,
   );
   console.log(eligibleAmount, 'eligibleAmount');

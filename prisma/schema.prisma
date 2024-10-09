@@ -62,6 +62,7 @@ model User {
   ExchangeHistory              ExchangeHistory[]
   ConvartHistory               ConvartHistory[]
   tizaraWithdrowHistory        TizaraWithdrowHistory[]
+  payment                      Payment[]
 
   @@map("users")
 }
@@ -572,6 +573,26 @@ model TizaraWithdrowHistory {
   @@map("tizaraWithdrowHistory")
 }
 
+model Payment {
+  id String @id @default(uuid())
+
+  orderId     String
+  paymentId   String?
+  priceAmount String?
+  payAmount   String?
+  desc        String?
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  status PaymentStatus @default(PENDING)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  @@map("payments")
+}
+
 model IsVerifideEmail {
   id String @id @default(uuid())
 
@@ -601,6 +622,12 @@ enum DepositMethodStatus {
 }
 
 enum DepositRequestStatus {
+  PENDING
+  APPROVE
+  REJECT
+}
+
+enum PaymentStatus {
   PENDING
   APPROVE
   REJECT

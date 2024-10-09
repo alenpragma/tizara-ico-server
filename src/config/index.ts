@@ -22,6 +22,11 @@ export default {
 
   secret_key: process.env.PAYMENT_SECRET_KEY,
   jwt_token: process.env.PAYMENT_JWT_TOKEN,
+ 
+ 
+  now_payment_key: process.env.NOWPAYMENTS_API_KEY,
+
+
 
   // refresh_secret: process.env.JWT_REFRESH_SECRET,
   // expires_in: process.env.JWT_EXPIRES_IN,

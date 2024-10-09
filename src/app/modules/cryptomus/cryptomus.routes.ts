@@ -1,0 +1,21 @@
+import express from 'express';
+import { ENUM_USER_ROLE } from '../../../enums/user';
+import auth from '../../middlewares/auth';
+import { Controller } from './cryptomus.controller';
+const router = express();
+
+router.post(
+  '/create-payment',
+  auth(ENUM_USER_ROLE.USER),
+  Controller.createPayment2,
+);
+
+router.post('/ipn', Controller.ipn);
+
+router.get(
+  '/get-my-depsit',
+  auth(ENUM_USER_ROLE.USER),
+  Controller.getAllFromDB,
+);
+
+export const cryptomusRoutes = router;

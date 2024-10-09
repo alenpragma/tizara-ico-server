@@ -1,6 +1,7 @@
 import express from 'express';
 import { authRoutes } from '../modules/auth/auth.routes';
 import { BuyTokenRoute } from '../modules/buyToken/buyToken.routes';
+import { cryptomusRoutes } from '../modules/cryptomus/cryptomus.routes';
 import { DepositMethodRoutes } from '../modules/depositMethod/depositMethod.routes';
 import { DepositRequestRoutes } from '../modules/depositRequest/depositRequest.route';
 import { ExchagneAndConvartRoutes } from '../modules/exchangeAndConvart/exchangeAndConvart.routes';
@@ -152,6 +153,10 @@ const moduleRoutes = [
   {
     path: '/withdrow-request',
     route: WithdrawRoute,
+  },
+  {
+    path: '/pay',
+    route: cryptomusRoutes,
   },
 ];
 
