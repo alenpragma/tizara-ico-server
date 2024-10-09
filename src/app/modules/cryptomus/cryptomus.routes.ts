@@ -12,6 +12,8 @@ router.post(
 
 router.post('/ipn', Controller.ipn);
 
+router.get('/ipn', Controller.ipn);
+
 router.get(
   '/get-my-depsit',
   auth(ENUM_USER_ROLE.USER),
