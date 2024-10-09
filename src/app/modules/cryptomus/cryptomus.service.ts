@@ -40,7 +40,18 @@ const createPaymentForUser = async (
 const iPn = async (data: any) => {
   console.log(data, 'call back data');
 
-  const { payment_status, order_id } = data;
+  const { payment_status, order_id, payment_id } = data;
+
+  const response1 = await axios.get(
+    `https://api.nowpayments.io/v1/payment/${payment_id}`,
+    {
+      headers: {
+        'x-api-key': config.now_payment_key,
+        'Content-Type': 'application/json',
+      },
+    },
+  );
+  console.log(response1, 'response1');
 
   if (payment_status === 'finished') {
     console.log(payment_status);
