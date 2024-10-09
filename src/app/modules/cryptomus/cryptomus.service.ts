@@ -40,13 +40,13 @@ const createPaymentForUser = async (
 const iPn = async (data: any) => {
   console.log(data, 'call back data ipn');
 
-  const { payment_status, order_id } = data;
+  const { payment_status, payment_id } = data;
 
   if (payment_status === 'finished') {
     console.log(payment_status);
 
     const response = await axios.get(
-      `https://api.nowpayments.io/v1/payment/${order_id}`,
+      `https://api.nowpayments.io/v1/payment/${payment_id}`,
       {
         headers: {
           'x-api-key': config.now_payment_key,
@@ -68,6 +68,10 @@ const iPn = async (data: any) => {
       // Check if the order exists
       if (!findUserOrder) {
         throw new ApiError(httpStatus.NOT_FOUND, 'Order not found');
+      }
+
+      if (findUserOrder.status != 'PENDING') {
+        throw new ApiError(httpStatus.NOT_FOUND, 'Invalid order');
       }
 
       // Update the payment status to 'COMPLETED' (or another status)
