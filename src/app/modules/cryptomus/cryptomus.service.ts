@@ -57,7 +57,7 @@ const iPn = async (data: any) => {
     console.log(response.data, 'response.data');
 
     if (response.data) {
-      const paymentIdString = String(response.data.payment_id);
+      const paymentIdString = String(response.data.order_id);
 
       const findUserOrder = await prisma.payment.findFirst({
         where: {
