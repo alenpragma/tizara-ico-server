@@ -7,6 +7,7 @@ import ApiError from '../../../errors/ApiError';
 import { paginationHelpers } from '../../../helpers/paginationHelper';
 import { IGenericResponse } from '../../../interfaces/common';
 import { IPaginationOptions } from '../../../interfaces/pagination';
+import { errorlogger } from '../../../shared/logger';
 import prisma from '../../../shared/prisma';
 import { depositsSearchableFields } from './cryptomus.constants';
 import { IFilterRequest } from './cryptomus.interface';
@@ -38,13 +39,9 @@ const createPaymentForUser = async (
 };
 
 const iPn = async (data: any) => {
-  console.log(data, 'call back data ipn');
-
   const { payment_status, payment_id } = data;
 
   if (payment_status === 'finished') {
-    console.log(payment_status);
-
     const response = await axios.get(
       `https://api.nowpayments.io/v1/payment/${payment_id}`,
       {
@@ -54,7 +51,6 @@ const iPn = async (data: any) => {
         },
       },
     );
-    console.log(response.data, 'ipn response.data');
 
     if (response.data) {
       const paymentIdString = String(response.data.order_id);
@@ -65,7 +61,6 @@ const iPn = async (data: any) => {
         },
       });
 
-      // Check if the order exists
       if (!findUserOrder) {
         throw new ApiError(httpStatus.NOT_FOUND, 'Order not found');
       }
@@ -74,34 +69,28 @@ const iPn = async (data: any) => {
         throw new ApiError(httpStatus.NOT_FOUND, 'Invalid order');
       }
 
-      // Update the payment status to 'COMPLETED' (or another status)
       await prisma.payment.update({
         where: {
-          id: findUserOrder.id, // Use the unique payment ID
+          id: findUserOrder.id,
         },
         data: {
-          status: 'APPROVE', // Or other status based on the business logic
+          status: 'APPROVE',
         },
       });
 
-      // Update the user's wallet with the deposit
       await prisma.wallet.update({
         where: {
-          userId: findUserOrder.userId, // Reference the userId from the payment record
+          userId: findUserOrder.userId,
         },
         data: {
           depositWallet: {
-            increment: parseFloat(findUserOrder.priceAmount || '0'), // Increment wallet with the payment amount
+            increment: parseFloat(findUserOrder.priceAmount || '0'),
           },
         },
       });
     }
-
-    // await updateUserDepositWallet(order_id, amount_paid, pay_currency);
-    // return 'IPN received, deposit wallet updated';
   } else {
-    console.log('Payment not completed, no update to deposit wallet');
-    // res.status(200).send('IPN received, no action taken');
+    errorlogger.error('Payment not completed, no update to deposit wallet');
   }
   return;
 };

@@ -21,8 +21,6 @@ const createPayment2 = catchAsync(async (req: Request, res: Response) => {
 });
 
 const ipn = catchAsync(async (req: Request, res: Response) => {
-  console.log(req, 'ipn req');
-
   const result = await Services.iPn(req.body);
   sendResponse(res, {
     statusCode: httpStatus.OK,
