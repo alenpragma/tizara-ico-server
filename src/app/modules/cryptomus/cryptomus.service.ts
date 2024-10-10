@@ -148,12 +148,11 @@ const getAllFromDB = async (
             createdAt: 'desc',
           },
   });
-  const total = await prisma.depositMethod.count({});
-  // const total = await prisma.depositMethod.count({
-  //   where: {
-  //     AND: [...(andCondations.length > 0 ? [{ AND: andCondations }] : [])],
-  //   },
-  // });
+  const total = await prisma.payment.count({
+    where: {
+      AND: [...(andCondations.length > 0 ? [{ AND: andCondations }] : [])],
+    },
+  });
 
   return {
     meta: {
