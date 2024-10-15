@@ -23,6 +23,7 @@ import { RoyBonusHistoryRoutes } from '../modules/royHistory/royHistory.routes';
 import { StackCoinSettingsRoutes } from '../modules/stackCoinSettings/stakeCoinSettings.routes';
 import { StakelevelBonusRoutes } from '../modules/stakelevelBonus/stakelevelBonus.routes';
 import { TransactionHistory } from '../modules/transaction/transaction.routes';
+import { TransferAndExchangeToDeposit } from '../modules/UsdTransfer/UsdTransfer.routes';
 import { UsersRoutes } from '../modules/users/users.routes';
 import { StakeNowRoutes } from '../modules/usersStake/usersStake.routes';
 import { walletRoutes } from '../modules/wallet/wallet.routes';
@@ -157,6 +158,11 @@ const moduleRoutes = [
   {
     path: '/pay',
     route: cryptomusRoutes,
+  },
+
+  {
+    path: '/usd-transfer',
+    route: TransferAndExchangeToDeposit,
   },
 ];
 

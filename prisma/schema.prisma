@@ -41,7 +41,8 @@ model User {
   isKycVerifyed Boolean    @default(false)
   kycStatus     KycStatus?
 
-  message String?
+  message      String?
+  isSpecialRcm Boolean @default(false)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now())
@@ -63,6 +64,8 @@ model User {
   ConvartHistory               ConvartHistory[]
   tizaraWithdrowHistory        TizaraWithdrowHistory[]
   payment                      Payment[]
+  nftToDepositWallet           NftToDepositWallet[]
+  depositToDepositWallet       DepositToDepositWallet[]
 
   @@map("users")
 }
@@ -70,11 +73,12 @@ model User {
 model Wallet {
   id            String @id @default(uuid())
   depositWallet Float
-  icoWallet     Float
+  icoWallet     Float // my wallet
   nativeWallet  Float
   stakeWallet   Float
-  newIcoWallet  Float  @default(0)
+  newIcoWallet  Float  @default(0) // ico wallet
   nftWallet     Float  @default(0)
+  rcmWallet     Float  @default(0)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now())
@@ -510,9 +514,20 @@ model convartAndExchangeSettings {
   exchangeLimit              Float? @default(0)
   exchangeCooldownPeriodDays Int    @default(0)
 
+  //nft to mywallet convart
   convartFee                Float? @default(0)
   convartLimit              Float? @default(0)
   convartCooldownPeriodDays Int?   @default(0)
+
+  // nft to deposit transfer settings
+  nftToDepositFee                       Float? @default(0)
+  nftToDepositLimit                     Float? @default(0)
+  nftToDepositConvartCooldownPeriodDays Int?   @default(0)
+
+  //  deposit to deposit or user to user
+  userToUserFee                        Float? @default(0)
+  userToUserLimit                      Float? @default(0)
+  userToUserTransferCooldownPeriodDays Int?   @default(0)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now())
@@ -576,11 +591,14 @@ model TizaraWithdrowHistory {
 model Payment {
   id String @id @default(uuid())
 
-  orderId     String
-  paymentId   String?
-  priceAmount String?
-  payAmount   String?
-  desc        String?
+  orderId      String
+  paymentId    String?
+  priceAmount  String?
+  payAmount    String?
+  payAmountNum Float?
+  desc         String?
+
+  hash String?
 
   userId String
   user   User   @relation(fields: [userId], references: [id])
@@ -593,6 +611,52 @@ model Payment {
   @@map("payments")
 }
 
+model NftToDepositWallet {
+  id String @id @default(uuid())
+
+  amount Float
+  fee    Float?
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  @@map("nftToDepositWallet")
+}
+
+model DepositToDepositWallet {
+  id String @id @default(uuid())
+
+  amount Float
+  fee    Float?
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  @@map("depositToDepositWallet")
+}
+
+model SpecialRcmSetting {
+  id String @id @default(uuid())
+
+  withdrawFee                Float @default(0)
+  limit                      Float @default(0)
+  withdrawCooldownPeriodDays Float @default(0)
+  teamDepositAmount          Float @default(0)
+  downlineUserDepositAmount  Float @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  @@map("specialRcmSetting")
+}
+
+//  emial verify
 model IsVerifideEmail {
   id String @id @default(uuid())
 

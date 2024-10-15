@@ -75,6 +75,8 @@ const iPn = async (data: any) => {
         },
         data: {
           status: 'APPROVE',
+          payAmount: response.data.pay_amount,
+          hash: response.data.payinHash,
         },
       });
 
@@ -164,9 +166,84 @@ const getAllFromDB = async (
   };
 };
 
+const getAllTeamDeposits = async (user: any): Promise<any> => {
+  // Step 1: Find the user by their referral code
+  const findUser = await prisma.user.findUnique({
+    where: {
+      myReferralCode: user.id,
+    },
+    select: {
+      id: true,
+      myReferralCode: true,
+      referralCode: true,
+    },
+  });
+
+  if (!findUser) {
+    throw new Error('aa User not found');
+  }
+
+  const allDownlineUsers: any[] = [];
+
+  // Step 2: Recursive function to get downline users
+  const getDownlineUsers = async (parentReferralCode: string) => {
+    const downlineUsers = await prisma.user.findMany({
+      where: {
+        referralCode: parentReferralCode, // Find users referred by this user
+      },
+      select: {
+        id: true,
+        myReferralCode: true,
+        email: true,
+      },
+    });
+
+    for (const user of downlineUsers) {
+      allDownlineUsers.push(user);
+      await getDownlineUsers(user.myReferralCode); // Recursive call for each downline user
+    }
+  };
+
+  // Get all downline users starting from the found user
+  const data = await getDownlineUsers(findUser.myReferralCode);
+  console.log(data, 'dddd');
+
+  // // Step 3: Get the current month start and end dates
+  // const startOfMonth = new Date(
+  //   new Date().getFullYear(),
+  //   new Date().getMonth(),
+  //   1,
+  // );
+  // const endOfMonth = new Date(
+  //   new Date().getFullYear(),
+  //   new Date().getMonth() + 1,
+  //   0,
+  // );
+
+  // // Step 4: Sum the payment amounts for all downline users in the current month
+  // const totalPaymentAmount = await prisma.payment.aggregate({
+  //   _sum: {
+  //     payAmount: true, // Assuming `payAmount` is the field where payment amounts are stored
+  //   },
+  //   where: {
+  //     userId: {
+  //       in: allDownlineUsers.map(user => user.id), // Only include payments for downline users
+  //     },
+  //     createdAt: {
+  //       gte: startOfMonth, // Payments made on or after the start of the month
+  //       lte: endOfMonth, // Payments made on or before the end of the month
+  //     },
+  //   },
+  // });
+
+  // return totalPaymentAmount._sum.payAmount || 0; // Return the total payment amount, default to 0 if null
+};
+
 export const Services = {
   createPaymentForUser,
   iPn,
 
   getAllFromDB,
+
+  getAllTeamDeposits,
 };

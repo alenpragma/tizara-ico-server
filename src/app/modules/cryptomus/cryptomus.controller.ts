@@ -43,9 +43,22 @@ const getAllFromDB = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const getAllTeamDeposit = catchAsync(async (req: Request, res: Response) => {
+  const user = req.user;
+
+  const result = await Services.getAllTeamDeposits(user);
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: 'team deposit get successfully',
+    data: result,
+  });
+});
+
 export const Controller = {
   createPayment2,
   ipn,
 
   getAllFromDB,
+  getAllTeamDeposit,
 };

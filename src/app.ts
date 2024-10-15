@@ -38,11 +38,6 @@ app.use('/api/v1', routes);
 
 app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 
-// cron.schedule('*/10 * * * *', allTransaction, {
-//   scheduled: true,
-//   timezone: 'UTC',
-// });
-
 cron.schedule('0 3 * * *', distributeDailyRoyalty, {
   scheduled: true,
   timezone: 'UTC',

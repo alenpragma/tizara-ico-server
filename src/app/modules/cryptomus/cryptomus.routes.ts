@@ -18,4 +18,10 @@ router.get(
   Controller.getAllFromDB,
 );
 
+router.get(
+  '/get-team-depsit',
+  auth(ENUM_USER_ROLE.USER),
+  Controller.getAllTeamDeposit,
+);
+
 export const cryptomusRoutes = router;
