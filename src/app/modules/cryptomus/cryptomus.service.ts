@@ -77,7 +77,7 @@ const iPn = async (data: any) => {
         },
         data: {
           status: 'APPROVE',
-          hash: response.data.payin_hash,
+          hash: response.data.pay_address,
           payAmount: String(response.data.actually_paid),
         },
       });
