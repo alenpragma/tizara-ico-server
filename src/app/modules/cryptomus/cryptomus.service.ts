@@ -29,6 +29,7 @@ const createPaymentForUser = async (
         orderId: paymentData.order_id,
         desc: paymentData.order_description,
         priceAmount: paymentData.price_amount,
+        payAmountNum: paymentData.price_amount,
       },
     });
 
@@ -76,7 +77,7 @@ const iPn = async (data: any) => {
         data: {
           status: 'APPROVE',
           payAmount: response.data.pay_amount,
-          hash: response.data.payinHash,
+          hash: response.data.payin_hash,
         },
       });
 
@@ -86,7 +87,7 @@ const iPn = async (data: any) => {
         },
         data: {
           depositWallet: {
-            increment: parseFloat(findUserOrder.priceAmount || '0'),
+            increment: findUserOrder.payAmountNum ?? 0,
           },
         },
       });

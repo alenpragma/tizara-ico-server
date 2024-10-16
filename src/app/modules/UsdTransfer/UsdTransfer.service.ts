@@ -1,8 +1,18 @@
-import { Wallet } from '@prisma/client';
+import {
+  DepositToDepositWallet,
+  NftToDepositWallet,
+  Prisma,
+  Wallet,
+} from '@prisma/client';
 import httpStatus from 'http-status';
 import { JwtPayload } from 'jsonwebtoken';
 import ApiError from '../../../errors/ApiError';
+import { paginationHelpers } from '../../../helpers/paginationHelper';
+import { IGenericResponse } from '../../../interfaces/common';
+import { IPaginationOptions } from '../../../interfaces/pagination';
 import prisma from '../../../shared/prisma';
+import { depositSearchableFields } from './UsdTransfer.constants';
+import { IFilterRequest } from './UsdTransfer.interface';
 
 type ITransfer = {
   amount: number;
@@ -56,6 +66,13 @@ const transferToDepositWalletService = async (
       depositWallet: {
         increment: data.amount,
       },
+    },
+  });
+  await prisma.nftToDepositWallet.create({
+    data: {
+      amount: data.amount,
+      fee: 0,
+      userId: user.id,
     },
   });
 
@@ -155,11 +172,168 @@ const transferUserToUserService = async (
     }),
   ]);
 
+  await prisma.depositToDepositWallet.create({
+    data: {
+      amount: data.amount,
+      fee: 0,
+      userId: user.id,
+      receiverId: findReciverUser.id,
+    },
+  });
+
   return updatedSenderWallet;
+};
+
+const getAllUserToUserHistoryFromDB = async (
+  filters: IFilterRequest,
+  options: IPaginationOptions,
+): Promise<IGenericResponse<DepositToDepositWallet[]>> => {
+  const { limit, page, skip } = paginationHelpers.calculatePagination(options);
+  const { searchTerm, ...filterData } = filters;
+
+  const andCondations = [];
+
+  if (searchTerm) {
+    andCondations.push({
+      OR: depositSearchableFields.map(field => ({
+        [field]: {
+          contains: searchTerm,
+          mode: 'insensitive',
+        },
+      })),
+    });
+  }
+
+  // filter data
+  if (Object.keys(filterData).length > 0) {
+    andCondations.push({
+      AND: Object.keys(filterData).map(key => ({
+        [key]: {
+          equals: (filterData as any)[key],
+        },
+      })),
+    });
+  }
+  const whereConditions: Prisma.DepositToDepositWalletWhereInput =
+    andCondations.length > 0 ? { AND: andCondations } : {};
+
+  const result = await prisma.depositToDepositWallet.findMany({
+    where: whereConditions,
+    include: {
+      user: {
+        select: {
+          id: true,
+          name: true,
+          email: true,
+        },
+      },
+      receiver: {
+        select: {
+          id: true,
+          name: true,
+          email: true,
+        },
+      },
+    },
+    skip,
+    take: limit,
+    orderBy:
+      options.sortBy && options.sortOrder
+        ? { [options.sortBy]: options.sortOrder }
+        : {
+            createdAt: 'desc',
+          },
+  });
+  const total = await prisma.payment.count({
+    where: {
+      AND: [...(andCondations.length > 0 ? [{ AND: andCondations }] : [])],
+    },
+  });
+
+  return {
+    meta: {
+      total,
+      page,
+      limit,
+    },
+    data: result,
+  };
+};
+
+const getAllNftToDepostis = async (
+  filters: IFilterRequest,
+  options: IPaginationOptions,
+): Promise<IGenericResponse<NftToDepositWallet[]>> => {
+  const { limit, page, skip } = paginationHelpers.calculatePagination(options);
+  const { searchTerm, ...filterData } = filters;
+
+  const andCondations = [];
+
+  if (searchTerm) {
+    andCondations.push({
+      OR: depositSearchableFields.map(field => ({
+        [field]: {
+          contains: searchTerm,
+          mode: 'insensitive',
+        },
+      })),
+    });
+  }
+
+  // filter data
+  if (Object.keys(filterData).length > 0) {
+    andCondations.push({
+      AND: Object.keys(filterData).map(key => ({
+        [key]: {
+          equals: (filterData as any)[key],
+        },
+      })),
+    });
+  }
+  const whereConditions: Prisma.NftToDepositWalletWhereInput =
+    andCondations.length > 0 ? { AND: andCondations } : {};
+
+  const result = await prisma.nftToDepositWallet.findMany({
+    where: whereConditions,
+    include: {
+      user: {
+        select: {
+          id: true,
+          name: true,
+          email: true,
+        },
+      },
+    },
+    skip,
+    take: limit,
+    orderBy:
+      options.sortBy && options.sortOrder
+        ? { [options.sortBy]: options.sortOrder }
+        : {
+            createdAt: 'desc',
+          },
+  });
+  const total = await prisma.payment.count({
+    where: {
+      AND: [...(andCondations.length > 0 ? [{ AND: andCondations }] : [])],
+    },
+  });
+
+  return {
+    meta: {
+      total,
+      page,
+      limit,
+    },
+    data: result,
+  };
 };
 
 export const Services = {
   transferToDepositWalletService,
   transferUserToUserService,
-  //
+
+  // history
+  getAllUserToUserHistoryFromDB,
+  getAllNftToDepostis,
 };

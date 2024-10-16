@@ -66,6 +66,7 @@ model User {
   payment                      Payment[]
   nftToDepositWallet           NftToDepositWallet[]
   depositToDepositWallet       DepositToDepositWallet[]
+  receivedDeposits             DepositToDepositWallet[]       @relation("Receiver")
 
   @@map("users")
 }
@@ -634,6 +635,9 @@ model DepositToDepositWallet {
 
   userId String
   user   User   @relation(fields: [userId], references: [id])
+
+  receiverId String
+  receiver   User   @relation("Receiver", fields: [receiverId], references: [id])
 
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now())

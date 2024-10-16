@@ -21,4 +21,16 @@ router.post(
   Controller.transferUserToUser,
 );
 
+router.get(
+  '/user-to-user-transfers',
+  auth(ENUM_USER_ROLE.USER, ENUM_USER_ROLE.ADMIN),
+  Controller.getAllFromDB,
+);
+
+router.get(
+  '/nftwallet-to-deposit-transfers',
+  auth(ENUM_USER_ROLE.USER, ENUM_USER_ROLE.ADMIN),
+  Controller.getAllNftToDepostisFromDB,
+);
+
 export const TransferAndExchangeToDeposit = router;
