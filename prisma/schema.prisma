@@ -708,7 +708,7 @@ enum KycStatus {
 }
 
 // npx prisma generate
-// npx prisma migrate dev --name NFT-Wallet
+// npx prisma migrate dev --name receiver-field
 
 // npx prisma studio
 

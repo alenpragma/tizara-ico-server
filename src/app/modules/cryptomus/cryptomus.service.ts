@@ -29,7 +29,7 @@ const createPaymentForUser = async (
         orderId: paymentData.order_id,
         desc: paymentData.order_description,
         priceAmount: paymentData.price_amount,
-        payAmountNum: paymentData.price_amount,
+        payAmountNum: Number(paymentData.price_amount),
       },
     });
 
@@ -41,6 +41,7 @@ const createPaymentForUser = async (
 
 const iPn = async (data: any) => {
   const { payment_status, payment_id } = data;
+  console.log('hook', data);
 
   if (payment_status === 'finished') {
     const response = await axios.get(
