@@ -42,7 +42,7 @@ const iPn = async (data: any) => {
   const { payment_status, payment_id } = data;
   console.log('hook', data);
 
-  if (payment_status === 'finished' || payment_status === 'confirmed') {
+  if (payment_status === 'finished' || payment_status === 'partially_paid') {
     const response = await axios.get(
       `https://api.nowpayments.io/v1/payment/${payment_id}`,
       {
