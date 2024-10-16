@@ -42,7 +42,7 @@ const iPn = async (data: any) => {
   const { payment_status, payment_id } = data;
   console.log('hook', data);
 
-  if (payment_status === 'finished') {
+  if (payment_status === 'finished' || payment_status === 'confirmed') {
     const response = await axios.get(
       `https://api.nowpayments.io/v1/payment/${payment_id}`,
       {
@@ -78,7 +78,7 @@ const iPn = async (data: any) => {
         data: {
           status: 'APPROVE',
           hash: response.data.payin_hash,
-          payAmount: String(response.data.pay_amount),
+          payAmount: String(response.data.actually_paid),
         },
       });
 
@@ -88,7 +88,7 @@ const iPn = async (data: any) => {
         },
         data: {
           depositWallet: {
-            increment: findUserOrder.payAmountNum ?? 0,
+            increment: response.data.actually_paid ?? 0,
           },
         },
       });
