@@ -53,6 +53,7 @@ const iPn = async (data: any) => {
         },
       },
     );
+    console.log(response.data);
 
     if (response.data) {
       const paymentIdString = String(response.data.order_id);
