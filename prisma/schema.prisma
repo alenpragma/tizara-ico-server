@@ -42,7 +42,8 @@ model User {
   kycStatus     KycStatus?
 
   message      String?
-  isSpecialRcm Boolean @default(false)
+  isSpecialRcm Boolean   @default(false)
+  specialRcmAt DateTime?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now())
@@ -658,6 +659,22 @@ model SpecialRcmSetting {
   updatedAt DateTime @default(now())
 
   @@map("specialRcmSetting")
+}
+
+model AnnouncementPopup {
+  id       String  @id @default(uuid())
+  title    String
+  message  String
+  isActive Boolean @default(true)
+
+  targetUserGroup String?
+  backgroundColor String?
+  textColor       String?
+
+  startDate DateTime?
+  endDate   DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @default(now())
 }
 
 //  emial verify

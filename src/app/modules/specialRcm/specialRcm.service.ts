@@ -1,4 +1,4 @@
-import { DailyBonus } from '@prisma/client';
+import { User } from '@prisma/client';
 import httpStatus from 'http-status';
 import ApiError from '../../../errors/ApiError';
 import { paginationHelpers } from '../../../helpers/paginationHelper';
@@ -7,22 +7,21 @@ import { IPaginationOptions } from '../../../interfaces/pagination';
 import prisma from '../../../shared/prisma';
 
 const getAllFromDB = async (
-  id: string,
   options: IPaginationOptions,
-): Promise<IGenericResponse<DailyBonus[]>> => {
+): Promise<IGenericResponse<User[]>> => {
   const { page, limit, skip } = paginationHelpers.calculatePagination(options);
 
-  const result = await prisma.dailyBonus.findMany({
+  const result = await prisma.user.findMany({
     where: {
-      userId: id,
+      isSpecialRcm: true,
     },
-    include: {
-      userStake: true,
-      user: {
-        select: {
-          email: true,
-        },
-      },
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      isRcm: true,
+      isSpecialRcm: true,
+      specialRcmAt: true,
     },
     skip,
     take: limit,
@@ -35,9 +34,9 @@ const getAllFromDB = async (
             createdAt: 'desc',
           },
   });
-  const total = await prisma.dailyBonus.count({
+  const total = await prisma.user.count({
     where: {
-      userId: id,
+      isSpecialRcm: true,
     },
   });
 
@@ -51,18 +50,42 @@ const getAllFromDB = async (
   };
 };
 
-const updateOneInDB = async (data: any): Promise<any> => {
-  const rcmData = await prisma.user.findFirst();
-  if (rcmData) {
-    throw new ApiError(httpStatus.BAD_REQUEST, 'rcm data already exist');
+const updateOneInDB = async (id: string, data: any): Promise<any> => {
+  const { isSpecialRcm } = data;
+
+  const updatedData: any = {
+    isSpecialRcm,
+  };
+
+  const findUser = await prisma.user.findFirst({
+    where: {
+      id,
+    },
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      isSpecialRcm: true,
+      specialRcmAt: true,
+    },
+  });
+  if (!findUser) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'User not found');
+  }
+  if (isSpecialRcm == true) {
+    updatedData.specialRcmAt = new Date();
   }
 
   const result = await prisma.user.update({
     where: {
-      id: data.id,
+      id: findUser.id,
     },
-    data: {
-      isRcm: true,
+    data: updatedData,
+    select: {
+      name: true,
+      email: true,
+      isSpecialRcm: true,
+      specialRcmAt: true,
     },
   });
 

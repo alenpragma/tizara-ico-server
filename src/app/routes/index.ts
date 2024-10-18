@@ -20,6 +20,7 @@ import { profileRoutes } from '../modules/profile/profile.routes';
 import { ProfitBountySettingsRoutes } from '../modules/profitBountyBonus/profitBountySettings.routes';
 import { RcmRoutes } from '../modules/rcmSetting/rcm.routes';
 import { RoyBonusHistoryRoutes } from '../modules/royHistory/royHistory.routes';
+import { SpecialRcm } from '../modules/specialRcm/specialRcm.routes';
 import { StackCoinSettingsRoutes } from '../modules/stackCoinSettings/stakeCoinSettings.routes';
 import { StakelevelBonusRoutes } from '../modules/stakelevelBonus/stakelevelBonus.routes';
 import { TransactionHistory } from '../modules/transaction/transaction.routes';
@@ -163,6 +164,11 @@ const moduleRoutes = [
   {
     path: '/usd-transfer',
     route: TransferAndExchangeToDeposit,
+  },
+
+  {
+    path: '/special-rcm',
+    route: SpecialRcm,
   },
 ];
 

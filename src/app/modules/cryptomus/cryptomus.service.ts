@@ -1,5 +1,6 @@
 import { Payment, Prisma } from '@prisma/client';
 import axios from 'axios';
+import { endOfMonth, startOfMonth, subMonths } from 'date-fns';
 import httpStatus from 'http-status';
 import { JwtPayload } from 'jsonwebtoken';
 import config from '../../../config';
@@ -52,7 +53,6 @@ const iPn = async (data: any) => {
         },
       },
     );
-    console.log(response.data);
 
     if (response.data) {
       const paymentIdString = String(response.data.order_id);
@@ -169,76 +169,135 @@ const getAllFromDB = async (
 };
 
 const getAllTeamDeposits = async (user: any): Promise<any> => {
-  // Step 1: Find the user by their referral code
-  const findUser = await prisma.user.findUnique({
-    where: {
-      myReferralCode: user.id,
-    },
+  const now = new Date();
+
+  // Date ranges for the current month and last month
+  const currentMonthStart = startOfMonth(now);
+  const currentMonthEnd = endOfMonth(now);
+  const lastMonthStart = startOfMonth(subMonths(now, 1));
+  const lastMonthEnd = endOfMonth(subMonths(now, 1));
+
+  let currentMonthPaymentSumTotal = 0;
+  let lastMonthPaymentSumTotal = 0;
+
+  // Fetch the root user and their referrals
+  const rootUser: any = await prisma.user.findUnique({
+    where: { id: user.id },
     select: {
       id: true,
-      myReferralCode: true,
+      name: true,
+      email: true,
       referralCode: true,
+      myReferralCode: true,
+      referralCount: true,
+      isSpecialRcm: true,
+      specialRcmAt: true,
+      // payment: {
+      //   select: {
+      //     payAmountNum: true,
+      //     createdAt: true,
+      //   },
+      // },
     },
   });
 
-  if (!findUser) {
-    throw new Error('aa User not found');
+  if (rootUser && !rootUser.isSpecialRcm) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'Your are not special rcm');
   }
 
-  const allDownlineUsers: any[] = [];
-
-  // Step 2: Recursive function to get downline users
-  const getDownlineUsers = async (parentReferralCode: string) => {
-    const downlineUsers = await prisma.user.findMany({
+  // Recursive function to fetch referrals
+  async function fetchReferrals(user: any) {
+    const referrals = await prisma.user.findMany({
       where: {
-        referralCode: parentReferralCode, // Find users referred by this user
+        referralCode: user.myReferralCode,
+        createdAt: {
+          gte: rootUser.specialRcmAt,
+        },
       },
       select: {
         id: true,
-        myReferralCode: true,
+        name: true,
         email: true,
+        referralCode: true,
+        myReferralCode: true,
+        referralCount: true,
+        payment: {
+          where: {
+            status: 'APPROVE',
+          },
+          select: {
+            id: true,
+            payAmountNum: true,
+            status: true,
+            createdAt: true,
+          },
+        },
       },
     });
 
-    for (const user of downlineUsers) {
-      allDownlineUsers.push(user);
-      await getDownlineUsers(user.myReferralCode); // Recursive call for each downline user
+    // Calculate payment sums for current and last months for each referral
+    for (const referral of referrals) {
+      // Sum of payments for the current month
+      const currentMonthPayments = await prisma.payment.aggregate({
+        _sum: {
+          payAmountNum: true,
+        },
+        where: {
+          userId: referral.id,
+          status: 'APPROVE',
+
+          createdAt: {
+            gte: currentMonthStart,
+            lte: currentMonthEnd,
+          },
+        },
+      });
+
+      // Sum of payments for the last month
+      const lastMonthPayments = await prisma.payment.aggregate({
+        _sum: {
+          payAmountNum: true,
+        },
+        where: {
+          userId: referral.id,
+          status: 'APPROVE',
+          createdAt: {
+            gte: lastMonthStart,
+            lte: lastMonthEnd,
+          },
+        },
+      });
+      (referral as any).currentMonthPaymentSum =
+        currentMonthPayments._sum.payAmountNum || 0;
+
+      (referral as any).lastMonthPaymentSum =
+        lastMonthPayments._sum.payAmountNum || 0;
+
+      // current month total sum
+      currentMonthPaymentSumTotal +=
+        currentMonthPayments?._sum?.payAmountNum || 0;
+
+      lastMonthPaymentSumTotal += lastMonthPayments?._sum?.payAmountNum || 0;
+
+      // Recursively fetch referrals for each referral
+      (referral as any).referrals = await fetchReferrals(referral);
     }
+    console.log(currentMonthPaymentSumTotal, 'currentMonthPaymentSumTotal');
+    console.log(lastMonthPaymentSumTotal, 'lastMonthPaymentSumTotal');
+
+    return referrals;
+  }
+
+  // Build the tree of referrals
+  rootUser.referrals = await fetchReferrals(rootUser);
+
+  return {
+    teamDeposit: {
+      currentMonthPaymentSumTotal,
+      lastMonthPaymentSumTotal,
+    },
+    user: rootUser,
   };
-
-  // Get all downline users starting from the found user
-  const data = await getDownlineUsers(findUser.myReferralCode);
-  console.log(data, 'dddd');
-
-  // // Step 3: Get the current month start and end dates
-  // const startOfMonth = new Date(
-  //   new Date().getFullYear(),
-  //   new Date().getMonth(),
-  //   1,
-  // );
-  // const endOfMonth = new Date(
-  //   new Date().getFullYear(),
-  //   new Date().getMonth() + 1,
-  //   0,
-  // );
-
-  // // Step 4: Sum the payment amounts for all downline users in the current month
-  // const totalPaymentAmount = await prisma.payment.aggregate({
-  //   _sum: {
-  //     payAmount: true, // Assuming `payAmount` is the field where payment amounts are stored
-  //   },
-  //   where: {
-  //     userId: {
-  //       in: allDownlineUsers.map(user => user.id), // Only include payments for downline users
-  //     },
-  //     createdAt: {
-  //       gte: startOfMonth, // Payments made on or after the start of the month
-  //       lte: endOfMonth, // Payments made on or before the end of the month
-  //     },
-  //   },
-  // });
-
-  // return totalPaymentAmount._sum.payAmount || 0; // Return the total payment amount, default to 0 if null
 };
 
 export const Services = {

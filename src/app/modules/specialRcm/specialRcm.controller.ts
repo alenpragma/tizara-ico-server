@@ -6,10 +6,9 @@ import sendResponse from '../../../shared/sendResponse';
 import { Services } from './specialRcm.service';
 
 const getAllFromDB = catchAsync(async (req: Request, res: Response) => {
-  const user = req.user;
   const options = pick(req.query, ['limit', 'page', 'sortBy', 'sortOrder']);
 
-  const result = await Services.getAllFromDB(user!.id, options);
+  const result = await Services.getAllFromDB(options);
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
@@ -19,7 +18,9 @@ const getAllFromDB = catchAsync(async (req: Request, res: Response) => {
 });
 
 const updateToRcm = catchAsync(async (req: Request, res: Response) => {
-  const result = await Services.updateOneInDB(req.body);
+  const { id } = req.params;
+
+  const result = await Services.updateOneInDB(id, req.body);
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
