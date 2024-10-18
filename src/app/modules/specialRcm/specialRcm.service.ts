@@ -1,20 +1,52 @@
-import { User } from '@prisma/client';
+import { Prisma } from '@prisma/client';
 import httpStatus from 'http-status';
 import ApiError from '../../../errors/ApiError';
 import { paginationHelpers } from '../../../helpers/paginationHelper';
 import { IGenericResponse } from '../../../interfaces/common';
 import { IPaginationOptions } from '../../../interfaces/pagination';
 import prisma from '../../../shared/prisma';
+import { RcmUserSearchableFields } from './specialRcm.constants';
+import { IFilterRequest } from './specialRcm.interface';
 
 const getAllFromDB = async (
+  filters: IFilterRequest,
+
   options: IPaginationOptions,
-): Promise<IGenericResponse<User[]>> => {
+): Promise<IGenericResponse<any[]>> => {
+  const { searchTerm, ...filterData } = filters;
   const { page, limit, skip } = paginationHelpers.calculatePagination(options);
 
+  const andCondations = [];
+
+  if (searchTerm) {
+    andCondations.push({
+      OR: RcmUserSearchableFields.map(field => ({
+        [field]: {
+          contains: searchTerm,
+          mode: 'insensitive',
+        },
+      })),
+    });
+  }
+
+  // filter data
+  if (Object.keys(filterData).length > 0) {
+    andCondations.push({
+      AND: Object.keys(filterData).map(key => {
+        const value = (filterData as any)[key];
+        return {
+          [key]: {
+            equals: value === 'true' ? true : value === 'false' ? false : value,
+          },
+        };
+      }),
+    });
+  }
+  const whereConditions: Prisma.UserWhereInput =
+    andCondations.length > 0 ? { AND: andCondations } : {};
+
   const result = await prisma.user.findMany({
-    where: {
-      isSpecialRcm: true,
-    },
+    where: whereConditions,
     select: {
       id: true,
       name: true,
@@ -22,6 +54,7 @@ const getAllFromDB = async (
       isRcm: true,
       isSpecialRcm: true,
       specialRcmAt: true,
+      wallet: true,
     },
     skip,
     take: limit,
@@ -36,7 +69,7 @@ const getAllFromDB = async (
   });
   const total = await prisma.user.count({
     where: {
-      isSpecialRcm: true,
+      AND: [...(andCondations.length > 0 ? [{ AND: andCondations }] : [])],
     },
   });
 

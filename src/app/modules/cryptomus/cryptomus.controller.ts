@@ -55,10 +55,30 @@ const getAllTeamDeposit = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const getAllTeamDepositForAdmin = catchAsync(
+  async (req: Request, res: Response) => {
+    const id = req.params.id;
+
+    const user = {
+      id,
+    };
+    console.log(user);
+
+    const result = await Services.getAllTeamDeposits(user);
+    sendResponse(res, {
+      statusCode: httpStatus.OK,
+      success: true,
+      message: 'user team deposit get successfully',
+      data: result,
+    });
+  },
+);
+
 export const Controller = {
   createPayment2,
   ipn,
 
   getAllFromDB,
   getAllTeamDeposit,
+  getAllTeamDepositForAdmin,
 };

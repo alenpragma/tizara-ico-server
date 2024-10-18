@@ -19,7 +19,13 @@ router.get(
 );
 
 router.get(
-  '/get-team-depsit',
+  '/get-user-deposit/:id',
+  // auth(ENUM_USER_ROLE.ADMIN),
+  Controller.getAllTeamDepositForAdmin,
+);
+
+router.get(
+  '/get-team-deposit',
   auth(ENUM_USER_ROLE.USER),
   Controller.getAllTeamDeposit,
 );

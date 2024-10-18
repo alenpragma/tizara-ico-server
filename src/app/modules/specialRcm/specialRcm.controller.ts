@@ -3,16 +3,18 @@ import httpStatus from 'http-status';
 import catchAsync from '../../../shared/catchAsync';
 import pick from '../../../shared/pick';
 import sendResponse from '../../../shared/sendResponse';
+import { RcmUserFilterAbleFields } from './specialRcm.constants';
 import { Services } from './specialRcm.service';
 
 const getAllFromDB = catchAsync(async (req: Request, res: Response) => {
   const options = pick(req.query, ['limit', 'page', 'sortBy', 'sortOrder']);
+  const filters = pick(req.query, RcmUserFilterAbleFields);
 
-  const result = await Services.getAllFromDB(options);
+  const result = await Services.getAllFromDB(filters, options);
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
-    message: 'ROY Bonus history get successfully',
+    message: 'special RCM users get successfully',
     data: result,
   });
 });
