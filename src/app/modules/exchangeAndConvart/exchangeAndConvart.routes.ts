@@ -1,7 +1,9 @@
 import express from 'express';
 import { ENUM_USER_ROLE } from '../../../enums/user';
 import auth from '../../middlewares/auth';
+import validateRequest from '../../middlewares/validateRequest';
 import { Controller } from './exchangeAndConvart.controller';
+import { ExchangeConvartValidation } from './exchangeAndConvart.validations';
 
 const router = express();
 
@@ -14,6 +16,7 @@ router.post(
 router.post(
   '/convart-to-my-wallet',
   auth(ENUM_USER_ROLE.USER),
+  validateRequest(ExchangeConvartValidation.convartNftToMyWalletZodSchema),
   Controller.convartToMyWallet,
 );
 

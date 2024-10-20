@@ -121,6 +121,8 @@ const exchangeToMyWalletService = async (
 };
 const convartToMyWalletService = async (user: any, data: any): Promise<any> => {
   // Check if user exists
+  console.log(data);
+
   const findUser = await prisma.user.findUnique({
     where: {
       id: user.id,
@@ -156,8 +158,8 @@ const convartToMyWalletService = async (user: any, data: any): Promise<any> => {
     throw new ApiError(httpStatus.BAD_REQUEST, 'Wallet Not Found!');
   }
 
-  if (data.usd == 0) {
-    throw new ApiError(httpStatus.BAD_REQUEST, 'NFT Wallet is low !');
+  if (data.usd > wallet.nftWallet) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'NFT Wallet is low');
   }
 
   // Load conversion settings
