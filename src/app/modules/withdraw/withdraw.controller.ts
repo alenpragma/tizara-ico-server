@@ -15,7 +15,21 @@ const withdrowRequest = catchAsync(async (req: Request, res: Response) => {
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
-    message: 'Successfully Bridged',
+    message: 'Bridged request succcess author will confirm soon!',
+    data: result,
+  });
+});
+
+const updateWihdrawRequest = catchAsync(async (req: Request, res: Response) => {
+  const id = req.params.id;
+  const data = req.body;
+
+  const result = await Services.updateWithdrowRequests(id, data);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: 'Bridged request updated',
     data: result,
   });
 });
@@ -52,6 +66,7 @@ const getMyWithdrawRequest = catchAsync(async (req: Request, res: Response) => {
 
 export const Controller = {
   withdrowRequest,
+  updateWihdrawRequest,
   getAllAdminWithdrawRequest,
   getMyWithdrawRequest,
 };
