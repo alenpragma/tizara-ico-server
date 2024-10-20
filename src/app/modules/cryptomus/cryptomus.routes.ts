@@ -18,16 +18,16 @@ router.get(
   Controller.getAllFromDB,
 );
 
-router.get(
-  '/get-user-deposit/:id',
-  // auth(ENUM_USER_ROLE.ADMIN),
-  Controller.getAllTeamDepositForAdmin,
-);
+// router.get(
+//   '/get-user-deposit/:id',
+//   // auth(ENUM_USER_ROLE.ADMIN),
+//   Controller.getAllTeamDepositForAdmin,
+// );
 
-router.get(
-  '/get-team-deposit',
-  auth(ENUM_USER_ROLE.USER),
-  Controller.getAllTeamDeposit,
-);
+// router.get(
+//   '/get-team-deposit',
+//   auth(ENUM_USER_ROLE.USER),
+//   Controller.getAllTeamDeposit,
+// );
 
 export const cryptomusRoutes = router;
