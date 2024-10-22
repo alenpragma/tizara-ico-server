@@ -6,7 +6,7 @@ import prisma from '../../../shared/prisma';
 
 export async function sendTokenEmail(to: string, token: string, html: string) {
   const transporter = nodemailer.createTransport({
-    host: 'mail.tizara.co',
+    host: 'mail.tizaracoin.com',
     port: 587,
     secure: false,
     auth: {
@@ -18,7 +18,7 @@ export async function sendTokenEmail(to: string, token: string, html: string) {
   try {
     const sendEmail = await transporter.sendMail({
       // from: config.email,
-      from: '"Tizara" <info@tizara.co>',
+      from: '"Tizara" <info@tizaracoin.com>',
       to, // list of receivers
       subject: 'Welcome to Tizara Coin', // Subject line
       html, // html body
@@ -56,7 +56,7 @@ export async function sendResetPassMail(
   sub = 'Reset Password Link',
 ) {
   const transporter = nodemailer.createTransport({
-    host: 'mail.tizara.co',
+    host: 'mail.tizaracoin.com',
     port: 587,
     secure: false,
     auth: {
