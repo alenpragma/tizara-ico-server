@@ -37,9 +37,21 @@ const getAllDepositWalletHistoryFromDB = catchAsync(
     });
   },
 );
+const updateToDb = catchAsync(async (req: Request, res: Response) => {
+  const data = req.body;
+  const { id } = req.params;
+
+  const result = await Services.update(data, id);
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: 'Successfully Update withdraw request',
+    data: result,
+  });
+});
 
 export const Controller = {
   withdrawFromDepositWallet,
-
   getAllDepositWalletHistoryFromDB,
+  updateToDb,
 };

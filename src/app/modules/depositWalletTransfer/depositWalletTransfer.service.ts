@@ -147,9 +147,57 @@ const getAllNftToDepostis = async (
   };
 };
 
+const update = async (
+  data: { status: 'APPROVE' | 'REJECT' },
+  id: string,
+): Promise<DepositWalletWithdraw> => {
+  const transaction = await prisma.$transaction(async prisma => {
+    let res;
+
+    if (data.status === 'APPROVE') {
+      res = await prisma.depositWalletWithdraw.update({
+        where: { id },
+        data: { status: 'APPROVE' },
+      });
+    } else if (data.status === 'REJECT') {
+      const withdrawal = await prisma.depositWalletWithdraw.findUnique({
+        where: { id },
+        select: { amount: true, userId: true },
+      });
+
+      if (!withdrawal) {
+        throw new Error('Withdrawal not found');
+      }
+
+      const { amount, userId } = withdrawal;
+
+      await prisma.wallet.update({
+        where: { userId },
+        data: {
+          depositWallet: {
+            increment: amount,
+          },
+        },
+      });
+
+      res = await prisma.depositWalletWithdraw.update({
+        where: { id },
+        data: { status: 'REJECT' },
+      });
+    } else {
+      throw new ApiError(httpStatus.BAD_REQUEST, 'Invalid status');
+    }
+
+    return res;
+  });
+
+  return transaction;
+};
+
 export const Services = {
   convartToDepositWalletService,
 
   // history
   getAllNftToDepostis,
+  update,
 };

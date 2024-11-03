@@ -20,4 +20,13 @@ router.get(
   Controller.getAllDepositWalletHistoryFromDB,
 );
 
+router.patch(
+  '/approve-reject/:id',
+  auth(ENUM_USER_ROLE.USER, ENUM_USER_ROLE.ADMIN),
+  validateRequest(
+    DepositWalletValidation.depositWalletWithdrawRequestARZodSchema,
+  ),
+  Controller.updateToDb,
+);
+
 export const DepositWalletWithdraw = router;

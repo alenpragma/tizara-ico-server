@@ -13,6 +13,15 @@ const depositWalletWithdrawZodSchema = z.object({
   }),
 });
 
+const depositWalletWithdrawRequestARZodSchema = z.object({
+  body: z.object({
+    status: z.string({
+      required_error: 'status is required',
+    }),
+  }),
+});
+
 export const DepositWalletValidation = {
   depositWalletWithdrawZodSchema,
+  depositWalletWithdrawRequestARZodSchema,
 };
