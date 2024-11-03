@@ -4,6 +4,7 @@ import { BuyTokenRoute } from '../modules/buyToken/buyToken.routes';
 import { cryptomusRoutes } from '../modules/cryptomus/cryptomus.routes';
 import { DepositMethodRoutes } from '../modules/depositMethod/depositMethod.routes';
 import { DepositRequestRoutes } from '../modules/depositRequest/depositRequest.route';
+import { DepositWalletWithdraw } from '../modules/depositWalletTransfer/depositWalletTransfer.routes';
 import { ExchagneAndConvartRoutes } from '../modules/exchangeAndConvart/exchangeAndConvart.routes';
 import { ExchangeConvartSettingRoutes } from '../modules/exchangeConvartSetting/exchangeConvartSetting.routes';
 import { GeneralSettingRoute } from '../modules/generalSettings/generalSettings.routes';
@@ -23,6 +24,7 @@ import { RoyBonusHistoryRoutes } from '../modules/royHistory/royHistory.routes';
 import { SpecialRcm } from '../modules/specialRcm/specialRcm.routes';
 import { StackCoinSettingsRoutes } from '../modules/stackCoinSettings/stakeCoinSettings.routes';
 import { StakelevelBonusRoutes } from '../modules/stakelevelBonus/stakelevelBonus.routes';
+import { TizaraMyWalletTransferAndUsdWithdraw } from '../modules/TizaraTransferUsdWithdraw/TizaraTransferUsdWithdraw.routes';
 import { TransactionHistory } from '../modules/transaction/transaction.routes';
 import { TransferAndExchangeToDeposit } from '../modules/UsdTransfer/UsdTransfer.routes';
 import { UsersRoutes } from '../modules/users/users.routes';
@@ -169,6 +171,16 @@ const moduleRoutes = [
   {
     path: '/special-rcm',
     route: SpecialRcm,
+  },
+
+  {
+    path: '/my-wallet',
+    route: TizaraMyWalletTransferAndUsdWithdraw,
+  },
+
+  {
+    path: '/deposit-wallet',
+    route: DepositWalletWithdraw,
   },
 ];
 
