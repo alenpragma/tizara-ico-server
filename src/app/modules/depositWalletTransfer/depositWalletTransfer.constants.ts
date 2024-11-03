@@ -4,4 +4,4 @@ export const transferFilterAbleFields: string[] = [
   'userId',
 ];
 
-export const depositSearchableFields: string[] = ['amount'];
+export const withdrawSearchableFields: string[] = ['amount'];

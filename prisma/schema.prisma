@@ -68,6 +68,8 @@ model User {
   nftToDepositWallet           NftToDepositWallet[]
   depositToDepositWallet       DepositToDepositWallet[]
   receivedDeposits             DepositToDepositWallet[]       @relation("Receiver")
+  myWalletToDepositWallet      MyWalletToDepositWallet[]
+  depositWalletWithdraw        DepositWalletWithdraw[]
 
   @@map("users")
 }
@@ -675,6 +677,40 @@ model AnnouncementPopup {
   endDate   DateTime?
   createdAt DateTime  @default(now())
   updatedAt DateTime  @default(now())
+}
+
+model MyWalletToDepositWallet {
+  id String @id @default(uuid())
+
+  amount  Float
+  recived Float
+  fee     Float?
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("myWalletToDepositWallets")
+}
+
+model DepositWalletWithdraw {
+  id String @id @default(uuid())
+
+  amount  Float
+  recived Float
+  fee     Float?
+  address String
+  status  PaymentStatus @default(PENDING)
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("depositWalletWithdraw")
 }
 
 //  emial verify

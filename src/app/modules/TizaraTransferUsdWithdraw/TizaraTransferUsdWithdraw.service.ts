@@ -40,7 +40,7 @@ const convartToDepositWalletService = async (
   if (data.amount > wallet.icoWallet) {
     throw new ApiError(
       httpStatus.BAD_REQUEST,
-      `Insufficient NFT my wallet. balance ${wallet.icoWallet}`,
+      `Insufficient My wallet. balance ${wallet.icoWallet}`,
     );
   }
 
@@ -51,7 +51,6 @@ const convartToDepositWalletService = async (
   }
 
   const calcUsd = data.amount * coinSettings?.coinPrice;
-  console.log(calcUsd);
 
   // Proceed to update the wallet
   const updatedWallet = await prisma.wallet.update({
@@ -67,13 +66,14 @@ const convartToDepositWalletService = async (
       },
     },
   });
-  // await prisma.nftToDepositWallet.create({
-  //   data: {
-  //     amount: data.amount,
-  //     fee: 0,
-  //     userId: user.id,
-  //   },
-  // });
+  await prisma.myWalletToDepositWallet.create({
+    data: {
+      amount: data.amount,
+      recived: calcUsd,
+      fee: 0,
+      userId: user.id,
+    },
+  });
 
   return updatedWallet;
 };

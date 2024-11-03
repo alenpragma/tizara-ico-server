@@ -1,4 +1,4 @@
-import { NftToDepositWallet, Prisma, Wallet } from '@prisma/client';
+import { DepositWalletWithdraw, Prisma } from '@prisma/client';
 import httpStatus from 'http-status';
 import { JwtPayload } from 'jsonwebtoken';
 import ApiError from '../../../errors/ApiError';
@@ -7,16 +7,17 @@ import { IGenericResponse } from '../../../interfaces/common';
 import { IPaginationOptions } from '../../../interfaces/pagination';
 import prisma from '../../../shared/prisma';
 import { IFilterRequest } from '../buyToken/buyToken.interface';
-import { depositSearchableFields } from './depositWalletTransfer.constants';
+import { withdrawSearchableFields } from './depositWalletTransfer.constants';
 
 type ITransfer = {
   amount: number;
+  address: string;
 };
 
 const convartToDepositWalletService = async (
   user: JwtPayload | null,
   data: ITransfer,
-): Promise<Wallet> => {
+): Promise<DepositWalletWithdraw> => {
   const findUser = await prisma.user.findUnique({
     where: {
       id: user!.id,
@@ -44,8 +45,11 @@ const convartToDepositWalletService = async (
     );
   }
 
+  const fee = data.amount * 0.05;
+  const receivedAmount = data.amount - fee;
+
   // Proceed to update the wallet
-  const updatedWallet = await prisma.wallet.update({
+  await prisma.wallet.update({
     where: {
       id: wallet.id,
     },
@@ -55,29 +59,37 @@ const convartToDepositWalletService = async (
       },
     },
   });
-  // await prisma.nftToDepositWallet.create({
-  //   data: {
-  //     amount: data.amount,
-  //     fee: 0,
-  //     userId: user.id,
-  //   },
-  // });
+  const res = await prisma.depositWalletWithdraw.create({
+    data: {
+      amount: data.amount,
+      recived: receivedAmount,
+      fee: fee,
+      address: data.address,
+      userId: user.id,
+    },
+  });
 
-  return updatedWallet;
+  return res;
 };
 
 const getAllNftToDepostis = async (
+  user: JwtPayload | null,
   filters: IFilterRequest,
   options: IPaginationOptions,
-): Promise<IGenericResponse<NftToDepositWallet[]>> => {
+): Promise<IGenericResponse<DepositWalletWithdraw[]>> => {
   const { limit, page, skip } = paginationHelpers.calculatePagination(options);
   const { searchTerm, ...filterData } = filters;
 
+  if (user!.role === 'USER') {
+    if (user?.id) {
+      filterData['userId'] = user.id;
+    }
+  }
   const andCondations = [];
 
   if (searchTerm) {
     andCondations.push({
-      OR: depositSearchableFields.map(field => ({
+      OR: withdrawSearchableFields.map(field => ({
         [field]: {
           contains: searchTerm,
           mode: 'insensitive',
@@ -96,10 +108,10 @@ const getAllNftToDepostis = async (
       })),
     });
   }
-  const whereConditions: Prisma.NftToDepositWalletWhereInput =
+  const whereConditions: Prisma.DepositWalletWithdrawWhereInput =
     andCondations.length > 0 ? { AND: andCondations } : {};
 
-  const result = await prisma.nftToDepositWallet.findMany({
+  const result = await prisma.depositWalletWithdraw.findMany({
     where: whereConditions,
     include: {
       user: {
@@ -119,7 +131,7 @@ const getAllNftToDepostis = async (
             createdAt: 'desc',
           },
   });
-  const total = await prisma.payment.count({
+  const total = await prisma.depositWalletWithdraw.count({
     where: {
       AND: [...(andCondations.length > 0 ? [{ AND: andCondations }] : [])],
     },

@@ -22,16 +22,17 @@ const withdrawFromDepositWallet = catchAsync(
   },
 );
 
-const getAllNftToDepostisFromDB = catchAsync(
+const getAllDepositWalletHistoryFromDB = catchAsync(
   async (req: Request, res: Response) => {
     const filters = pick(req.query, transferFilterAbleFields);
     const options = pick(req.query, ['limit', 'page', 'sortOrder', 'sortBy']);
+    const user = req.user;
 
-    const result = await Services.getAllNftToDepostis(filters, options);
+    const result = await Services.getAllNftToDepostis(user, filters, options);
     sendResponse(res, {
       statusCode: httpStatus.OK,
       success: true,
-      message: 'NFT To depsoit Transfer history',
+      message: 'Depsoit wallet Transfer history',
       data: result,
     });
   },
@@ -40,5 +41,5 @@ const getAllNftToDepostisFromDB = catchAsync(
 export const Controller = {
   withdrawFromDepositWallet,
 
-  getAllNftToDepostisFromDB,
+  getAllDepositWalletHistoryFromDB,
 };

@@ -7,6 +7,9 @@ const depositWalletWithdrawZodSchema = z.object({
         required_error: 'amount is required',
       })
       .min(5, { message: 'Amount must be at least 5' }),
+    address: z.string({
+      required_error: 'address is required',
+    }),
   }),
 });
 

@@ -14,4 +14,10 @@ router.post(
   Controller.withdrawFromDepositWallet,
 );
 
+router.get(
+  '/transfer-history',
+  auth(ENUM_USER_ROLE.USER, ENUM_USER_ROLE.ADMIN),
+  Controller.getAllDepositWalletHistoryFromDB,
+);
+
 export const DepositWalletWithdraw = router;
