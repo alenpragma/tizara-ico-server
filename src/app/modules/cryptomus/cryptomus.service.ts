@@ -289,14 +289,15 @@ const getAllTeamDeposits = async (user: any): Promise<any> => {
   }
 
   // Build the tree of referrals
-  rootUser.referrals = await fetchReferrals(rootUser);
+  // rootUser.referrals = await fetchReferrals(rootUser);
+  await fetchReferrals(rootUser);
 
   return {
     teamDeposit: {
       currentMonthPaymentSumTotal,
       lastMonthPaymentSumTotal,
     },
-    user: rootUser,
+    // user: rootUser,
   };
 };
 

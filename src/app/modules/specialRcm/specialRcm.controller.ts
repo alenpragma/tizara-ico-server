@@ -9,8 +9,9 @@ import { Services } from './specialRcm.service';
 const getAllFromDB = catchAsync(async (req: Request, res: Response) => {
   const options = pick(req.query, ['limit', 'page', 'sortBy', 'sortOrder']);
   const filters = pick(req.query, RcmUserFilterAbleFields);
+  const user = req.user;
 
-  const result = await Services.getAllFromDB(filters, options);
+  const result = await Services.getAllFromDB(filters, options, user);
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,

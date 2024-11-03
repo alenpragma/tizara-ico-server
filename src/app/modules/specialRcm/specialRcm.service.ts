@@ -10,13 +10,36 @@ import { IFilterRequest } from './specialRcm.interface';
 
 const getAllFromDB = async (
   filters: IFilterRequest,
-
   options: IPaginationOptions,
+  user: any,
 ): Promise<IGenericResponse<any[]>> => {
   const { searchTerm, ...filterData } = filters;
   const { page, limit, skip } = paginationHelpers.calculatePagination(options);
 
+  const findUser = await prisma.user.findUnique({
+    where: {
+      id: user.id,
+    },
+    select: {
+      myReferralCode: true,
+      specialRcmAt: true,
+    },
+  });
+  console.log(findUser, 'findUser');
+
   const andCondations = [];
+
+  andCondations.push({
+    referralCode: findUser?.myReferralCode,
+  });
+
+  if (findUser?.specialRcmAt) {
+    andCondations.push({
+      createdAt: {
+        gte: findUser.specialRcmAt,
+      },
+    });
+  }
 
   if (searchTerm) {
     andCondations.push({
@@ -55,6 +78,19 @@ const getAllFromDB = async (
       isSpecialRcm: true,
       specialRcmAt: true,
       wallet: true,
+      _count: {
+        select: { payment: true }, // Assuming `payments` relation in the `user` model
+      },
+      payment: {
+        // Payment details for each user
+        select: {
+          id: true,
+          priceAmount: true,
+          status: true,
+          createdAt: true,
+          updatedAt: true,
+        },
+      },
     },
     skip,
     take: limit,
