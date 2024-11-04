@@ -7,7 +7,6 @@ import { IGenericResponse } from '../../../interfaces/common';
 import { IPaginationOptions } from '../../../interfaces/pagination';
 import prisma from '../../../shared/prisma';
 import { IFilterRequest } from '../buyToken/buyToken.interface';
-import { withdrawSearchableFields } from './depositWalletTransfer.constants';
 
 type ITransfer = {
   amount: number;
@@ -85,19 +84,30 @@ const getAllNftToDepostis = async (
       filterData['userId'] = user.id;
     }
   }
-  const andCondations = [];
+  const andCondations: Prisma.DepositWalletWithdrawWhereInput[] = [];
 
   if (searchTerm) {
     andCondations.push({
-      OR: withdrawSearchableFields.map(field => ({
-        [field]: {
-          contains: searchTerm,
-          mode: 'insensitive',
+      OR: [
+        {
+          user: {
+            email: {
+              contains: searchTerm,
+              mode: 'insensitive',
+            },
+          },
         },
-      })),
+        // {
+        //   user: {
+        //     name: {
+        //       contains: searchTerm,
+        //       mode: 'insensitive',
+        //     },
+        //   },
+        // },
+      ],
     });
   }
-
   // filter data
   if (Object.keys(filterData).length > 0) {
     andCondations.push({

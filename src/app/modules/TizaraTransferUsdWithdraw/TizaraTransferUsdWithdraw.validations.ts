@@ -6,7 +6,7 @@ const transferZodSchema = z.object({
       .number({
         required_error: 'amount is required',
       })
-      .min(500, { message: 'Amount must be at least 500' }),
+      .min(1000, { message: 'Amount must be at least 1000' }),
   }),
 });
 

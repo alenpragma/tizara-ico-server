@@ -3,7 +3,7 @@ import httpStatus from 'http-status';
 import catchAsync from '../../../shared/catchAsync';
 import pick from '../../../shared/pick';
 import sendResponse from '../../../shared/sendResponse';
-import { transferFilterAbleFields } from './depositWalletTransfer.constants';
+import { withdrawFilterAbleFields } from './depositWalletTransfer.constants';
 import { Services } from './depositWalletTransfer.service';
 
 const withdrawFromDepositWallet = catchAsync(
@@ -24,7 +24,7 @@ const withdrawFromDepositWallet = catchAsync(
 
 const getAllDepositWalletHistoryFromDB = catchAsync(
   async (req: Request, res: Response) => {
-    const filters = pick(req.query, transferFilterAbleFields);
+    const filters = pick(req.query, withdrawFilterAbleFields);
     const options = pick(req.query, ['limit', 'page', 'sortOrder', 'sortBy']);
     const user = req.user;
 
