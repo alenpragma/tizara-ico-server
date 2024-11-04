@@ -9,7 +9,7 @@ import { IGenericResponse } from '../../../interfaces/common';
 import { IPaginationOptions } from '../../../interfaces/pagination';
 import prisma from '../../../shared/prisma';
 import { buyTokenHistorySearchableFields } from './buyToken.constants';
-import { IBuyTokenFilterRequest } from './buyToken.interface';
+import { IFilterRequest } from './buyToken.interface';
 
 type Idata = {
   coinAmount: number;
@@ -128,7 +128,7 @@ const getAllFromDB = async (
 // };
 
 const getAllFromDBForAdmin = async (
-  filters: IBuyTokenFilterRequest,
+  filters: IFilterRequest,
   options: IPaginationOptions,
 ): Promise<IGenericResponse<BuyCoinHistory[]>> => {
   // paginations

@@ -761,7 +761,7 @@ enum KycStatus {
 }
 
 // npx prisma generate
-// npx prisma migrate dev --name receiver-field
+// npx prisma migrate dev --name  mywallet-convart-depositwallet-withdraw
 
 // npx prisma studio
 
