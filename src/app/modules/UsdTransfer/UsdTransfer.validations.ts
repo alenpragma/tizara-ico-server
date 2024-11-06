@@ -20,7 +20,7 @@ const transferToUserZodSchema = z.object({
       .number({
         required_error: 'amount is required',
       })
-      .min(0, { message: 'Amount must be at least 1' })
+      .min(1, { message: 'Amount must be at least 1' })
       .max(1000, { message: 'Amount must be at most 1000' }),
   }),
 });

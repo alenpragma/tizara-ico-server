@@ -85,8 +85,8 @@ const transferUserToUserService = async (
 ): Promise<Wallet> => {
   // Find the sending user
 
-  if (data.amount < 10) {
-    throw new ApiError(httpStatus.BAD_REQUEST, 'Minimum transfer 10 USD');
+  if (data.amount < 5) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'Minimum transfer 5 USD');
   }
 
   const findUser = await prisma.user.findUnique({
