@@ -1,0 +1,167 @@
+import { Prisma } from '@prisma/client';
+import httpStatus from 'http-status';
+import ApiError from '../../../errors/ApiError';
+import { paginationHelpers } from '../../../helpers/paginationHelper';
+import { IGenericResponse } from '../../../interfaces/common';
+import { IPaginationOptions } from '../../../interfaces/pagination';
+import prisma from '../../../shared/prisma';
+import { RcmUserSearchableFields } from './specialRcm.constants';
+import { IFilterRequest } from './specialRcm.interface';
+
+const getAllFromDB = async (
+  filters: IFilterRequest,
+  options: IPaginationOptions,
+  user: any,
+): Promise<IGenericResponse<any[]>> => {
+  const { searchTerm, ...filterData } = filters;
+  const { page, limit, skip } = paginationHelpers.calculatePagination(options);
+
+  const findUser = await prisma.user.findUnique({
+    where: {
+      id: user.id,
+    },
+    select: {
+      myReferralCode: true,
+      specialRcmAt: true,
+    },
+  });
+  console.log(findUser, 'findUser');
+
+  const andCondations = [];
+
+  andCondations.push({
+    referralCode: findUser?.myReferralCode,
+  });
+
+  if (findUser?.specialRcmAt) {
+    andCondations.push({
+      createdAt: {
+        gte: findUser.specialRcmAt,
+      },
+    });
+  }
+
+  if (searchTerm) {
+    andCondations.push({
+      OR: RcmUserSearchableFields.map(field => ({
+        [field]: {
+          contains: searchTerm,
+          mode: 'insensitive',
+        },
+      })),
+    });
+  }
+
+  // filter data
+  if (Object.keys(filterData).length > 0) {
+    andCondations.push({
+      AND: Object.keys(filterData).map(key => {
+        const value = (filterData as any)[key];
+        return {
+          [key]: {
+            equals: value === 'true' ? true : value === 'false' ? false : value,
+          },
+        };
+      }),
+    });
+  }
+  const whereConditions: Prisma.UserWhereInput =
+    andCondations.length > 0 ? { AND: andCondations } : {};
+
+  const result = await prisma.user.findMany({
+    where: whereConditions,
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      isRcm: true,
+      isSpecialRcm: true,
+      specialRcmAt: true,
+      wallet: true,
+      _count: {
+        select: { payment: true }, // Assuming `payments` relation in the `user` model
+      },
+      payment: {
+        // Payment details for each user
+        select: {
+          id: true,
+          priceAmount: true,
+          status: true,
+          createdAt: true,
+          updatedAt: true,
+        },
+      },
+    },
+    skip,
+    take: limit,
+    orderBy:
+      options.sortBy && options.sortOrder
+        ? {
+            [options.sortBy]: options.sortOrder,
+          }
+        : {
+            createdAt: 'desc',
+          },
+  });
+  const total = await prisma.user.count({
+    where: {
+      AND: [...(andCondations.length > 0 ? [{ AND: andCondations }] : [])],
+    },
+  });
+
+  return {
+    meta: {
+      total,
+      page,
+      limit,
+    },
+    data: result,
+  };
+};
+
+const updateOneInDB = async (id: string, data: any): Promise<any> => {
+  const { isSpecialRcm } = data;
+
+  const updatedData: any = {
+    isSpecialRcm,
+  };
+
+  const findUser = await prisma.user.findFirst({
+    where: {
+      id,
+    },
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      isSpecialRcm: true,
+      specialRcmAt: true,
+    },
+  });
+  if (!findUser) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'User not found');
+  }
+  if (isSpecialRcm == true) {
+    updatedData.specialRcmAt = new Date();
+  }
+
+  const result = await prisma.user.update({
+    where: {
+      id: findUser.id,
+    },
+    data: updatedData,
+    select: {
+      name: true,
+      email: true,
+      isSpecialRcm: true,
+      specialRcmAt: true,
+    },
+  });
+
+  return result;
+};
+
+export const Services = {
+  getAllFromDB,
+  updateOneInDB,
+};

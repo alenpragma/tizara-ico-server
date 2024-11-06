@@ -13,7 +13,6 @@ import distributeDailyRoyalty from './app/cron';
 import nftBonsuProfitBounty from './app/cron/nftBonsuProfitBounty';
 import distributeMonthlyNFTRoi from './app/cron/nftRoiCorn';
 import profitBounty from './app/cron/profitBounty';
-import allTransaction from './app/cron/transactionPaymentCorn';
 
 const app: Application = express();
 
@@ -28,7 +27,7 @@ const limiter = rateLimit({
   windowMs: 3 * 60 * 60 * 1000,
   max: 6,
   message: 'Too many requests, please try again later.',
-  headers: true, // Send custom rate limit header with limit and remaining
+  headers: true,
 });
 
 app.use('/api/v1/limit', routes);
@@ -38,11 +37,6 @@ app.use('/api/v1/limit', limiter);
 app.use('/api/v1', routes);
 
 app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
-
-cron.schedule('*/10 * * * *', allTransaction, {
-  scheduled: true,
-  timezone: 'UTC',
-});
 
 cron.schedule('0 3 * * *', distributeDailyRoyalty, {
   scheduled: true,

@@ -17,6 +17,8 @@ const updateWalletById = async (
   id: string,
   payload: Wallet,
 ): Promise<Wallet | null> => {
+  console.log(payload);
+
   const currentWallet = await prisma.wallet.findUnique({
     where: { userId: id },
   });
@@ -31,6 +33,8 @@ const updateWalletById = async (
       currentWallet.depositWallet + payload.depositWallet < 0) ||
     (payload.icoWallet !== undefined &&
       currentWallet.icoWallet + payload.icoWallet < 0) ||
+    (payload.rcmWallet !== undefined &&
+      currentWallet.rcmWallet + payload.rcmWallet < 0) ||
     (payload.nativeWallet !== undefined &&
       currentWallet.nativeWallet + payload.nativeWallet < 0)
   ) {
@@ -58,6 +62,12 @@ const updateWalletById = async (
     };
   }
 
+  if (payload.rcmWallet !== undefined) {
+    updateData.rcmWallet = {
+      increment: payload.rcmWallet,
+    };
+  }
+
   const result = await prisma.wallet.update({
     where: {
       userId: id,
@@ -74,13 +84,14 @@ const updateWalletById = async (
   const dynamicKey = Object.keys(updateData)[0];
 
   const amountValue = updateData[dynamicKey]?.increment;
+  const positiveAmountValue = Math.abs(amountValue);
   const trxId = generateUniqueEightDGCode();
 
   const depositData: any = {
     userId: id,
     depositMethodId: depositMethod.id,
     isAdminUpdate: true,
-    amount: amountValue.toString(),
+    amount: positiveAmountValue.toString(),
     address: `Processed by admin to ${dynamicKey.toLowerCase()}`,
     trxId: trxId,
   };

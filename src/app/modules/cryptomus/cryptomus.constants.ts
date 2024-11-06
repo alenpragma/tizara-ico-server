@@ -3,12 +3,11 @@ export const depositsFilterAbleFields: string[] = [
   'status',
   'userId',
   'orderId',
-  'userId.name',
-  'userId.email',
 ];
 
-export const depositsSearchableFields: string[] = [
-  'orderId',
-  'userId',
-  'userId',
-];
+export const depositsSearchableFields: string[] = ['userId', 'orderId'];
+
+// export const depositsRelationalFields: string[] = ['userId'];
+// export const depositsRelationalFieldsMapper: { [key: string]: string } = {
+//   userId: 'user',
+// };

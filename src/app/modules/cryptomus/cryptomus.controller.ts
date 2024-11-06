@@ -38,14 +38,47 @@ const getAllFromDB = catchAsync(async (req: Request, res: Response) => {
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
-    message: 'Deposit Method get successfully',
+    message: 'Payments get successfully',
     data: result,
   });
 });
+
+const getAllTeamDeposit = catchAsync(async (req: Request, res: Response) => {
+  const user = req.user;
+
+  const result = await Services.getAllTeamDeposits(user);
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: 'team deposit get successfully',
+    data: result,
+  });
+});
+
+const getAllTeamDepositForAdmin = catchAsync(
+  async (req: Request, res: Response) => {
+    const id = req.params.id;
+
+    const user = {
+      id,
+    };
+    console.log(user);
+
+    const result = await Services.getAllTeamDeposits(user);
+    sendResponse(res, {
+      statusCode: httpStatus.OK,
+      success: true,
+      message: 'user team deposit get successfully',
+      data: result,
+    });
+  },
+);
 
 export const Controller = {
   createPayment2,
   ipn,
 
   getAllFromDB,
+  getAllTeamDeposit,
+  getAllTeamDepositForAdmin,
 };

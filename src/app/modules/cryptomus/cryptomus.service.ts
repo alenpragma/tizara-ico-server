@@ -1,5 +1,6 @@
 import { Payment, Prisma } from '@prisma/client';
 import axios from 'axios';
+import { endOfMonth, startOfMonth, subMonths } from 'date-fns';
 import httpStatus from 'http-status';
 import { JwtPayload } from 'jsonwebtoken';
 import config from '../../../config';
@@ -7,6 +8,7 @@ import ApiError from '../../../errors/ApiError';
 import { paginationHelpers } from '../../../helpers/paginationHelper';
 import { IGenericResponse } from '../../../interfaces/common';
 import { IPaginationOptions } from '../../../interfaces/pagination';
+import { errorlogger } from '../../../shared/logger';
 import prisma from '../../../shared/prisma';
 import { depositsSearchableFields } from './cryptomus.constants';
 import { IFilterRequest } from './cryptomus.interface';
@@ -27,7 +29,7 @@ const createPaymentForUser = async (
         userId: user.id,
         orderId: paymentData.order_id,
         desc: paymentData.order_description,
-        priceAmount: paymentData.price_amount,
+        payAmountNum: Number(paymentData.price_amount),
       },
     });
 
@@ -38,11 +40,12 @@ const createPaymentForUser = async (
 };
 
 const iPn = async (data: any) => {
-  const { payment_status, order_id } = data;
+  const { payment_status, payment_id } = data;
+  console.log('hook', data);
 
-  if (payment_status === 'finished') {
+  if (payment_status === 'finished' || payment_status === 'partially_paid') {
     const response = await axios.get(
-      `https://api.nowpayments.io/v1/payment/${order_id}`,
+      `https://api.nowpayments.io/v1/payment/${payment_id}`,
       {
         headers: {
           'x-api-key': config.now_payment_key,
@@ -52,7 +55,7 @@ const iPn = async (data: any) => {
     );
 
     if (response.data) {
-      const paymentIdString = String(response.data.payment_id);
+      const paymentIdString = String(response.data.order_id);
 
       const findUserOrder = await prisma.payment.findFirst({
         where: {
@@ -60,39 +63,38 @@ const iPn = async (data: any) => {
         },
       });
 
-      // Check if the order exists
       if (!findUserOrder) {
         throw new ApiError(httpStatus.NOT_FOUND, 'Order not found');
       }
 
-      // Update the payment status to 'COMPLETED' (or another status)
+      if (findUserOrder.status != 'PENDING') {
+        throw new ApiError(httpStatus.NOT_FOUND, 'Invalid order');
+      }
+
       await prisma.payment.update({
         where: {
-          id: findUserOrder.id, // Use the unique payment ID
+          id: findUserOrder.id,
         },
         data: {
-          status: 'APPROVE', // Or other status based on the business logic
+          status: 'APPROVE',
+          hash: response.data.pay_address,
+          payAmount: String(response.data.actually_paid),
         },
       });
 
-      // Update the user's wallet with the deposit
       await prisma.wallet.update({
         where: {
-          userId: findUserOrder.userId, // Reference the userId from the payment record
+          userId: findUserOrder.userId,
         },
         data: {
           depositWallet: {
-            increment: parseFloat(findUserOrder.priceAmount || '0'), // Increment wallet with the payment amount
+            increment: response.data.actually_paid ?? 0,
           },
         },
       });
     }
-
-    // await updateUserDepositWallet(order_id, amount_paid, pay_currency);
-    // return 'IPN received, deposit wallet updated';
   } else {
-    console.log('Payment not completed, no update to deposit wallet');
-    // res.status(200).send('IPN received, no action taken');
+    errorlogger.error('Payment not completed, no update to deposit wallet');
   }
   return;
 };
@@ -150,12 +152,11 @@ const getAllFromDB = async (
             createdAt: 'desc',
           },
   });
-  const total = await prisma.depositMethod.count({});
-  // const total = await prisma.depositMethod.count({
-  //   where: {
-  //     AND: [...(andCondations.length > 0 ? [{ AND: andCondations }] : [])],
-  //   },
-  // });
+  const total = await prisma.payment.count({
+    where: {
+      AND: [...(andCondations.length > 0 ? [{ AND: andCondations }] : [])],
+    },
+  });
 
   return {
     meta: {
@@ -167,9 +168,144 @@ const getAllFromDB = async (
   };
 };
 
+const getAllTeamDeposits = async (user: any): Promise<any> => {
+  const now = new Date();
+
+  // Date ranges for the current month and last month
+  const currentMonthStart = startOfMonth(now);
+  const currentMonthEnd = endOfMonth(now);
+  const lastMonthStart = startOfMonth(subMonths(now, 1));
+  const lastMonthEnd = endOfMonth(subMonths(now, 1));
+
+  let currentMonthPaymentSumTotal = 0;
+  let lastMonthPaymentSumTotal = 0;
+
+  // Fetch the root user and their referrals
+  const rootUser: any = await prisma.user.findUnique({
+    where: { id: user.id },
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      referralCode: true,
+      myReferralCode: true,
+      referralCount: true,
+      isSpecialRcm: true,
+      specialRcmAt: true,
+      // payment: {
+      //   select: {
+      //     payAmountNum: true,
+      //     createdAt: true,
+      //   },
+      // },
+    },
+  });
+
+  if (rootUser && !rootUser.isSpecialRcm) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'Your are not special rcm');
+  }
+
+  // Recursive function to fetch referrals
+  async function fetchReferrals(user: any) {
+    const referrals = await prisma.user.findMany({
+      where: {
+        referralCode: user.myReferralCode,
+        createdAt: {
+          gte: rootUser.specialRcmAt,
+        },
+      },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        referralCode: true,
+        myReferralCode: true,
+        referralCount: true,
+        payment: {
+          where: {
+            status: 'APPROVE',
+          },
+          select: {
+            id: true,
+            payAmountNum: true,
+            status: true,
+            createdAt: true,
+          },
+        },
+      },
+    });
+
+    // Calculate payment sums for current and last months for each referral
+    for (const referral of referrals) {
+      // Sum of payments for the current month
+      const currentMonthPayments = await prisma.payment.aggregate({
+        _sum: {
+          payAmountNum: true,
+        },
+        where: {
+          userId: referral.id,
+          status: 'APPROVE',
+
+          createdAt: {
+            gte: currentMonthStart,
+            lte: currentMonthEnd,
+          },
+        },
+      });
+
+      // Sum of payments for the last month
+      const lastMonthPayments = await prisma.payment.aggregate({
+        _sum: {
+          payAmountNum: true,
+        },
+        where: {
+          userId: referral.id,
+          status: 'APPROVE',
+          createdAt: {
+            gte: lastMonthStart,
+            lte: lastMonthEnd,
+          },
+        },
+      });
+      (referral as any).currentMonthPaymentSum =
+        currentMonthPayments._sum.payAmountNum || 0;
+
+      (referral as any).lastMonthPaymentSum =
+        lastMonthPayments._sum.payAmountNum || 0;
+
+      // current month total sum
+      currentMonthPaymentSumTotal +=
+        currentMonthPayments?._sum?.payAmountNum || 0;
+
+      lastMonthPaymentSumTotal += lastMonthPayments?._sum?.payAmountNum || 0;
+
+      // Recursively fetch referrals for each referral
+      (referral as any).referrals = await fetchReferrals(referral);
+    }
+    console.log(currentMonthPaymentSumTotal, 'currentMonthPaymentSumTotal');
+    console.log(lastMonthPaymentSumTotal, 'lastMonthPaymentSumTotal');
+
+    return referrals;
+  }
+
+  // Build the tree of referrals
+  // rootUser.referrals = await fetchReferrals(rootUser);
+  await fetchReferrals(rootUser);
+
+  return {
+    teamDeposit: {
+      currentMonthPaymentSumTotal,
+      lastMonthPaymentSumTotal,
+    },
+    // user: rootUser,
+  };
+};
+
 export const Services = {
   createPaymentForUser,
   iPn,
 
   getAllFromDB,
+
+  getAllTeamDeposits,
 };

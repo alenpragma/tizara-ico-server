@@ -7,6 +7,12 @@ const router = express();
 
 router.post('/', auth(ENUM_USER_ROLE.USER), Controller.withdrowRequest);
 
+router.patch(
+  '/update-wihdraw/:id',
+  // auth(ENUM_USER_ROLE.ADMIN),
+  Controller.updateWihdrawRequest,
+);
+
 router.get(
   '/get-my-withdraw-history',
   auth(ENUM_USER_ROLE.USER),

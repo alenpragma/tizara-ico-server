@@ -2,11 +2,7 @@ import { Prisma, TizaraWithdrowHistory } from '@prisma/client';
 import httpStatus from 'http-status';
 import { JwtPayload } from 'jsonwebtoken';
 import config from '../../../config';
-import {
-  adminWallet,
-  contact_address,
-  paymentDomainName,
-} from '../../../config/constant';
+import { contact_address, paymentDomainName } from '../../../config/constant';
 import ApiError from '../../../errors/ApiError';
 import { paginationHelpers } from '../../../helpers/paginationHelper';
 import { IGenericResponse } from '../../../interfaces/common';
@@ -25,7 +21,7 @@ const withdrowRequests = async (
   data: IWithdrawData,
 ): Promise<void> => {
   if (!user) {
-    throw new ApiError(httpStatus.BAD_REQUEST, 'Token not provided');
+    throw new ApiError(httpStatus.BAD_REQUEST, 'user not provided');
   }
 
   const findUser = await prisma.user.findUnique({
@@ -98,21 +94,24 @@ const withdrowRequests = async (
       createdAt: 'desc',
     },
   });
+  if (lastWithdraw && lastWithdraw!.status === null) {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      'Already have an Pending Request',
+    );
+  }
 
-  if (findUser.email != 'test1@gmail.com') {
-    if (
-      lastWithdraw &&
-      lastWithdraw.createdAt >
-        new Date(
-          Date.now() -
-            settings?.withdrawCooldownPeriodDays * 24 * 60 * 60 * 1000,
-        )
-    ) {
-      throw new ApiError(
-        httpStatus.BAD_REQUEST,
-        `You can only Bridge once every ${settings.withdrawCooldownPeriodDays} days.`,
-      );
-    }
+  if (
+    lastWithdraw &&
+    lastWithdraw.createdAt >
+      new Date(
+        Date.now() - settings?.withdrawCooldownPeriodDays * 24 * 60 * 60 * 1000,
+      )
+  ) {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      `You can only Bridge once every ${settings.withdrawCooldownPeriodDays} days.`,
+    );
   }
 
   const withdrowData = {
@@ -129,44 +128,74 @@ const withdrowRequests = async (
 
   withdrowData.value -= settings.fee;
 
-  try {
-    const response = await fetch(
-      'https://web3.blockmaster.info/api/send-usdt-transaction',
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(withdrowData),
-      },
-    );
+  await prisma.wallet.update({
+    where: { id: wallet.id },
+    data: {
+      icoWallet: { decrement: data.amount },
+    },
+  });
 
-    const resData = await response?.json();
+  await prisma.tizaraWithdrowHistory.create({
+    data: {
+      to: data.to,
+      amount: data.amount,
+      from: 'admin',
+      userId: user.id,
+      hash: ' ',
+      desc: settings.fee.toString(),
+    },
+  });
+};
 
-    if (!resData?.tx_hash) {
-      throw new ApiError(httpStatus.BAD_REQUEST, 'Bridged Request Failed');
-    }
+const updateWithdrowRequests = async (
+  id: any,
+  data: {
+    status: boolean;
+  },
+): Promise<any> => {
+  const findRequestById = await prisma.tizaraWithdrowHistory.findUnique({
+    where: { id },
+  });
+  console.log(findRequestById, 'findRequestById');
 
-    if (resData?.tx_hash) {
-      await prisma.wallet.update({
-        where: { id: wallet.id },
-        data: {
-          icoWallet: { decrement: data.amount },
-        },
-      });
-
-      await prisma.tizaraWithdrowHistory.create({
-        data: {
-          to: data.to,
-          amount: data.amount,
-          from: adminWallet,
-          userId: user.id,
-          hash: resData.tx_hash || ' ',
-          desc: settings.fee.toString(),
-        },
-      });
-    }
-  } catch (error) {
-    throw new ApiError(httpStatus.INTERNAL_SERVER_ERROR, 'An error occurred');
+  if (!findRequestById) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'Request not found');
   }
+
+  if (findRequestById?.status != null) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'Already updated');
+  }
+  // Use a transaction to ensure atomicity of the operations
+  const updatedRequest = await prisma.$transaction(async prisma => {
+    // If status is false, refund the amount to the user’s icoWallet
+    if (data.status === false) {
+      const userWallet = await prisma.wallet.findUnique({
+        where: { userId: findRequestById.userId },
+      });
+      console.log(userWallet);
+
+      if (!userWallet) {
+        throw new ApiError(httpStatus.NOT_FOUND, 'User wallet not found');
+      }
+
+      await prisma.wallet.update({
+        where: { id: userWallet.id },
+        data: {
+          icoWallet: { increment: findRequestById.amount }, // Refund the amount
+        },
+      });
+    }
+
+    // Update the withdrow request status
+    return prisma.tizaraWithdrowHistory.update({
+      where: { id },
+      data: {
+        status: data.status,
+      },
+    });
+  });
+
+  return updatedRequest;
 };
 
 const getUserWithdrawHistory = async (
@@ -294,6 +323,7 @@ const getAllAdminWithdrawHistory = async (
 
 export const Services = {
   withdrowRequests,
+  updateWithdrowRequests,
   getUserWithdrawHistory,
   getAllAdminWithdrawHistory,
 };

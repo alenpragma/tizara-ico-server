@@ -5,8 +5,8 @@ import ApiError from '../../../errors/ApiError';
 
 export async function createPayment(paylode: any) {
   function generateUniqueOrderId() {
-    const timestamp = Date.now(); // Current timestamp in milliseconds
-    const randomNum = Math.floor(1000 + Math.random() * 9000); // Random 4-digit number
+    const timestamp = Date.now(); //   timestamp in milliseconds
+    const randomNum = Math.floor(1000 + Math.random() * 9000); // Random 4-digit
     return `${timestamp}${randomNum}`; // Combine timestamp and random number
   }
 
@@ -18,9 +18,9 @@ export async function createPayment(paylode: any) {
     pay_currency: 'USDTBSC',
     order_id: orderid,
     order_description: 'Payment for services',
-    ipn_callback_url: 'https://api.tizara.co/api/v1/pay/ipn', // IPN callback URL for status updates
-    success_url: 'https://official.tizaracoin.com/pay/success', // Redirect URL on successful payment
-    cancel_url: 'https://official.tizaracoin.com/pay/cancel', // Redirect URL on payment cancellation
+    ipn_callback_url: 'https://api.tizara.co/api/v1/pay/ipn',
+    success_url: 'https://official.tizaracoin.com/pay/success',
+    cancel_url: 'https://official.tizaracoin.com/pay/cancel',
   };
 
   try {
