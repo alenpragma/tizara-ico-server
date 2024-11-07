@@ -156,7 +156,7 @@ const updateWithdrowRequests = async (
   const findRequestById = await prisma.tizaraWithdrowHistory.findUnique({
     where: { id },
   });
-  console.log(findRequestById, 'findRequestById');
+  // console.log(findRequestById, 'findRequestById');
 
   if (!findRequestById) {
     throw new ApiError(httpStatus.BAD_REQUEST, 'Request not found');

@@ -63,9 +63,22 @@ const getAllForAdmin = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const softDelete = catchAsync(async (req: Request, res: Response) => {
+  const { id } = req.params;
+
+  const result = await Services.softDeleteUserStake(id);
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: 'Successfully deleted',
+    data: result,
+  });
+});
+
 export const Controller = {
   createToDb,
   getAllFromDB,
   updateOneInDB,
   getAllForAdmin,
+  softDelete,
 };

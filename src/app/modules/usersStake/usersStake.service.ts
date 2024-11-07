@@ -282,6 +282,7 @@ const getAllFromDB = async (
 
   const { ...filterData } = filters;
   filterData.userId = userId;
+  filterData.isDeleted = false;
   const andCondations = [];
 
   // filter data
@@ -318,6 +319,7 @@ const getAllFromDB = async (
   const total = await prisma.userStake.count({
     where: {
       userId: userId,
+      isDeleted: false,
     },
   });
 
@@ -349,30 +351,42 @@ const updateDataById = async (
     },
     data: payload,
   });
-  console.log(result);
 
   return result;
 };
 
 const getAllAdminData = async (
-  filters: {
-    searchTerm?: string;
-  },
+  filters: IFilterRequest,
   options: IPaginationOptions,
 ): Promise<IGenericResponse<UserStake[]>> => {
   const { page, limit, skip } = paginationHelpers.calculatePagination(options);
   const { searchTerm, ...filterData } = filters;
+  filterData.isDeleted = false;
 
-  const andConditons = [];
+  const andConditons: Prisma.UserStakeWhereInput[] = [];
 
+  // if (searchTerm) {
+  //   andConditons.push({
+  //     OR: ['email'].map(field => ({
+  //       [field]: {
+  //         contains: searchTerm,
+  //         mode: 'insensitive',
+  //       },
+  //     })),
+  //   });
+  // }
   if (searchTerm) {
     andConditons.push({
-      OR: ['email'].map(field => ({
-        [field]: {
-          contains: searchTerm,
-          mode: 'insensitive',
+      OR: [
+        {
+          user: {
+            email: {
+              contains: searchTerm,
+              mode: 'insensitive',
+            },
+          },
         },
-      })),
+      ],
     });
   }
 
@@ -410,7 +424,11 @@ const getAllAdminData = async (
           },
   });
 
-  const total = await prisma.userStake.count();
+  const total = await prisma.userStake.count({
+    where: {
+      AND: [...(andConditons.length > 0 ? [{ AND: andConditons }] : [])],
+    },
+  });
 
   return {
     meta: {
@@ -421,10 +439,51 @@ const getAllAdminData = async (
     data: result,
   };
 };
+const softDeleteUserStake = async (id: string): Promise<UserStake | null> => {
+  // Fetch the UserStake record and include the related Wallet details to simplify subsequent logic
+  const userStake = await prisma.userStake.findUnique({
+    where: { id },
+    include: { user: { select: { id: true } } },
+  });
+
+  // Handle case where the record does not exist or is already soft-deleted
+  if (!userStake) {
+    throw new ApiError(httpStatus.NOT_FOUND, 'UserStake record not found');
+  }
+
+  if (userStake.isDeleted) {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      'UserStake record already deleted',
+    );
+  }
+
+  // Update wallet balances within a transaction to ensure atomicity
+  return await prisma.$transaction(async prisma => {
+    await prisma.wallet.update({
+      where: { userId: userStake.userId },
+      data: {
+        stakeWallet: {
+          decrement: userStake.stakeAmount,
+        },
+        newIcoWallet: {
+          increment: userStake.stakeAmount,
+        },
+      },
+    });
+
+    // Mark the UserStake record as deleted
+    return prisma.userStake.update({
+      where: { id },
+      data: { isDeleted: true, status: 'INACTIVE' },
+    });
+  });
+};
 
 export const Services = {
   create,
   getAllFromDB,
   updateDataById,
   getAllAdminData,
+  softDeleteUserStake,
 };
