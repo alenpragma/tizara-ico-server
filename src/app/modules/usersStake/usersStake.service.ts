@@ -458,9 +458,19 @@ const softDeleteUserStake = async (id: string): Promise<UserStake | null> => {
     );
   }
 
+  const wallet = await prisma.wallet.findUniqueOrThrow({
+    where: {
+      userId: userStake.userId,
+    },
+  });
+
+  if (userStake.stakeAmount > wallet?.stakeWallet) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'Stake wallet is low');
+  }
+
   // Update wallet balances within a transaction to ensure atomicity
-  return await prisma.$transaction(async prisma => {
-    await prisma.wallet.update({
+  return await prisma.$transaction(async tansaction => {
+    await tansaction.wallet.update({
       where: { userId: userStake.userId },
       data: {
         stakeWallet: {
@@ -473,7 +483,7 @@ const softDeleteUserStake = async (id: string): Promise<UserStake | null> => {
     });
 
     // Mark the UserStake record as deleted
-    return prisma.userStake.update({
+    return tansaction.userStake.update({
       where: { id },
       data: { isDeleted: true, status: 'INACTIVE' },
     });
