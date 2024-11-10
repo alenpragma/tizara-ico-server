@@ -141,9 +141,7 @@ const updateDataById = async (id: string, payload: Wallet): Promise<any> => {
       id,
     },
     data: {
-      nativeWallet: {
-        decrement: payload.nativeWallet,
-      },
+      ...payload,
     },
   });
 

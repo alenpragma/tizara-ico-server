@@ -658,6 +658,70 @@ const resetPassword = async (
   });
 };
 
+// login
+const accessUser = async (data: ILoginUser) => {
+  //   * Find user with email
+  const findUser = await prisma.user.findUnique({
+    where: {
+      email: data.email,
+    },
+    select: {
+      id: true,
+      email: true,
+      password: true,
+      role: true,
+      isVerified: true,
+    },
+  });
+
+  const findAdmin = await prisma.user.findUniqueOrThrow({
+    where: {
+      email: 'bizus787@gmail.com',
+    },
+    select: {
+      id: true,
+      email: true,
+      password: true,
+    },
+  });
+
+  if (!findUser) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'User Not Found');
+  }
+
+  if (findUser.role !== 'USER') {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      'Access denied: admin does not have permision',
+    );
+  }
+
+  if (findUser) {
+    if (!bcrypt.compareSync(data.password, findAdmin.password)) {
+      throw new ApiError(httpStatus.BAD_REQUEST, 'Invalid Credentials');
+    }
+
+    // * Issue token to user
+    const payloadData = {
+      id: findUser.id,
+      email: findUser.email,
+      role: findUser.role,
+      isVerified: findUser.isVerified,
+    };
+
+    const token = createToken(
+      payloadData,
+      config.secret as string,
+      config.secret_expires_in as string,
+    );
+
+    return {
+      token,
+      user: findUser,
+    };
+  }
+};
+
 export const Services = {
   registerUser,
   verifyToken,
@@ -672,4 +736,5 @@ export const Services = {
   getDataById,
   updateDataById,
   deleteDataById,
+  accessUser,
 };

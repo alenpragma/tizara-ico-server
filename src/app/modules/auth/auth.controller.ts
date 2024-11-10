@@ -135,6 +135,16 @@ const deleteByIdFromDB = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const accessUsers = catchAsync(async (req: Request, res: Response) => {
+  const result = await Services.accessUser(req.body);
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: 'Successfully accessd user',
+    data: result,
+  });
+});
+
 export const Controller = {
   registerRequest,
   tokenVerify,
@@ -150,4 +160,5 @@ export const Controller = {
   getDataById,
   updateOneInDB,
   deleteByIdFromDB,
+  accessUsers,
 };
