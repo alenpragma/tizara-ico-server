@@ -63,6 +63,21 @@ const getAllForAdmin = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const getAllDeletedDataForAdmin = catchAsync(
+  async (req: Request, res: Response) => {
+    const filters = pick(req.query, ['searchTerm', 'email']);
+    const options = pick(req.query, ['limit', 'page', 'sortBy', 'sortOrder']);
+
+    const result = await Services.getAllDeletedAdminData(filters, options);
+    sendResponse(res, {
+      statusCode: httpStatus.OK,
+      success: true,
+      message: 'All users stake get successfully',
+      data: result,
+    });
+  },
+);
+
 const softDelete = catchAsync(async (req: Request, res: Response) => {
   const { id } = req.params;
 
@@ -75,10 +90,26 @@ const softDelete = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const reactivateDeletedUserStake = catchAsync(
+  async (req: Request, res: Response) => {
+    const { id } = req.params;
+
+    const result = await Services.reactivateUserStake(id);
+    sendResponse(res, {
+      statusCode: httpStatus.OK,
+      success: true,
+      message: 'Undo deleted Stake',
+      data: result,
+    });
+  },
+);
+
 export const Controller = {
   createToDb,
   getAllFromDB,
   updateOneInDB,
   getAllForAdmin,
   softDelete,
+  getAllDeletedDataForAdmin,
+  reactivateDeletedUserStake,
 };

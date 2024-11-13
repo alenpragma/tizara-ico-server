@@ -148,9 +148,31 @@ const updateDataById = async (id: string, payload: Wallet): Promise<any> => {
   return result;
 };
 
+const findwallet = async (): Promise<any> => {
+  const findWallet = await prisma.wallet.findMany({
+    where: {
+      icoWallet: {
+        gt: 1000,
+      },
+    },
+    take: 10,
+    select: {
+      icoWallet: true,
+      user: {
+        select: {
+          email: true,
+        },
+      },
+    },
+  });
+
+  return findWallet;
+};
+
 export const Services = {
   getWalletById,
   getWalleCount,
   updateWalletById,
   updateDataById,
+  findwallet,
 };

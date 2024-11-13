@@ -21,6 +21,12 @@ router.get(
   Controller.getwalletCount,
 );
 
+// router.get(
+//   '/admin-max-wallet',
+//   auth(ENUM_USER_ROLE.ADMIN),
+//   Controller.findwallet,
+// );
+
 router.patch('/reset/:id', Controller.updateOneInDB);
 
 export const walletRoutes = router;

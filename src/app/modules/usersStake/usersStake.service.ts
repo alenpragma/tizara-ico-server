@@ -365,16 +365,6 @@ const getAllAdminData = async (
 
   const andConditons: Prisma.UserStakeWhereInput[] = [];
 
-  // if (searchTerm) {
-  //   andConditons.push({
-  //     OR: ['email'].map(field => ({
-  //       [field]: {
-  //         contains: searchTerm,
-  //         mode: 'insensitive',
-  //       },
-  //     })),
-  //   });
-  // }
   if (searchTerm) {
     andConditons.push({
       OR: [
@@ -409,6 +399,11 @@ const getAllAdminData = async (
         select: {
           name: true,
           email: true,
+          wallet: {
+            select: {
+              stakeWallet: true,
+            },
+          },
         },
       },
     },
@@ -439,6 +434,86 @@ const getAllAdminData = async (
     data: result,
   };
 };
+const getAllDeletedAdminData = async (
+  filters: IFilterRequest,
+  options: IPaginationOptions,
+): Promise<IGenericResponse<UserStake[]>> => {
+  const { page, limit, skip } = paginationHelpers.calculatePagination(options);
+  const { searchTerm, ...filterData } = filters;
+  filterData.isDeleted = true;
+
+  const andConditons: Prisma.UserStakeWhereInput[] = [];
+
+  if (searchTerm) {
+    andConditons.push({
+      OR: [
+        {
+          user: {
+            email: {
+              contains: searchTerm,
+              mode: 'insensitive',
+            },
+          },
+        },
+      ],
+    });
+  }
+
+  if (Object.keys(filterData).length > 0) {
+    andConditons.push({
+      AND: Object.keys(filterData).map(key => ({
+        [key]: {
+          equals: (filterData as any)[key],
+        },
+      })),
+    });
+  }
+  const whereConditons: Prisma.UserStakeWhereInput =
+    andConditons.length > 0 ? { AND: andConditons } : {};
+
+  const result = await prisma.userStake.findMany({
+    where: whereConditons,
+    include: {
+      user: {
+        select: {
+          name: true,
+          email: true,
+          wallet: {
+            select: {
+              stakeWallet: true,
+            },
+          },
+        },
+      },
+    },
+    skip,
+    take: limit,
+    orderBy:
+      options.sortBy && options.sortOrder
+        ? {
+            [options.sortBy]: options.sortOrder,
+          }
+        : {
+            createdAt: 'desc',
+          },
+  });
+
+  const total = await prisma.userStake.count({
+    where: {
+      AND: [...(andConditons.length > 0 ? [{ AND: andConditons }] : [])],
+    },
+  });
+
+  return {
+    meta: {
+      total,
+      page,
+      limit,
+    },
+    data: result,
+  };
+};
+
 const softDeleteUserStake = async (id: string): Promise<UserStake | null> => {
   // Fetch the UserStake record and include the related Wallet details to simplify subsequent logic
   const userStake = await prisma.userStake.findUnique({
@@ -454,7 +529,7 @@ const softDeleteUserStake = async (id: string): Promise<UserStake | null> => {
   if (userStake.isDeleted) {
     throw new ApiError(
       httpStatus.BAD_REQUEST,
-      'UserStake record already deleted',
+      'User Stake record already deleted',
     );
   }
 
@@ -490,10 +565,62 @@ const softDeleteUserStake = async (id: string): Promise<UserStake | null> => {
   });
 };
 
+const reactivateUserStake = async (id: string): Promise<UserStake | null> => {
+  // Fetch the UserStake record and include related user ID to handle transaction logic
+  const userStake = await prisma.userStake.findUnique({
+    where: { id },
+    include: { user: { select: { id: true } } },
+  });
+  console.log(userStake);
+
+  if (!userStake) {
+    throw new ApiError(httpStatus.NOT_FOUND, 'UserStake record not found');
+  }
+
+  if (!userStake.isDeleted) {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      'User Stake record is already active',
+    );
+  }
+
+  const wallet = await prisma.wallet.findUniqueOrThrow({
+    where: {
+      userId: userStake.userId,
+    },
+  });
+  console.log(wallet);
+
+  if (userStake.stakeAmount > wallet.newIcoWallet) {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      'Insufficient balance in ICO wallet',
+    );
+  }
+
+  return await prisma.$transaction(async transaction => {
+    await transaction.wallet.update({
+      where: { userId: userStake.userId },
+      data: {
+        stakeWallet: { increment: userStake.stakeAmount },
+        newIcoWallet: { decrement: userStake.stakeAmount },
+      },
+    });
+
+    return transaction.userStake.update({
+      where: { id },
+      data: { isDeleted: false, status: 'ACTIVE' },
+    });
+  });
+};
+
 export const Services = {
   create,
   getAllFromDB,
   updateDataById,
   getAllAdminData,
+
+  getAllDeletedAdminData,
   softDeleteUserStake,
+  reactivateUserStake,
 };
