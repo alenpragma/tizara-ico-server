@@ -8,7 +8,6 @@ import { paginationHelpers } from '../../../helpers/paginationHelper';
 import { IGenericResponse } from '../../../interfaces/common';
 import { IPaginationOptions } from '../../../interfaces/pagination';
 import prisma from '../../../shared/prisma';
-import { buyTokenHistorySearchableFields } from './buyToken.constants';
 import { IFilterRequest } from './buyToken.interface';
 
 type Idata = {
@@ -136,16 +135,31 @@ const getAllFromDBForAdmin = async (
   // search data
   const { searchTerm, ...filterData } = filters;
 
-  const andCondations = [];
+  const andCondations: Prisma.BuyCoinHistoryWhereInput[] = [];
+
+  // if (searchTerm) {
+  //   andCondations.push({
+  //     OR: buyTokenHistorySearchableFields.map(field => ({
+  //       [field]: {
+  //         contains: searchTerm,
+  //         mode: 'insensitive',
+  //       },
+  //     })),
+  //   });
+  // }
 
   if (searchTerm) {
     andCondations.push({
-      OR: buyTokenHistorySearchableFields.map(field => ({
-        [field]: {
-          contains: searchTerm,
-          mode: 'insensitive',
+      OR: [
+        {
+          user: {
+            email: {
+              contains: searchTerm,
+              mode: 'insensitive',
+            },
+          },
         },
-      })),
+      ],
     });
   }
 

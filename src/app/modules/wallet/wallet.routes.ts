@@ -27,6 +27,7 @@ router.get(
 //   Controller.findwallet,
 // );
 
+// upate wallet my manually
 router.patch('/reset/:id', Controller.updateOneInDB);
 
 export const walletRoutes = router;
