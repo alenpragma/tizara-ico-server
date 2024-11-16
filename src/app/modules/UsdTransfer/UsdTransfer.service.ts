@@ -99,6 +99,10 @@ const transferUserToUserService = async (
     throw new ApiError(httpStatus.BAD_REQUEST, 'User Not Found!');
   }
 
+  if (findUser.kycStatus != 'APPROVE') {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'You are not KYC verified');
+  }
+
   // Find the receiving user
   const findReciverUser = await prisma.user.findUnique({
     where: {
