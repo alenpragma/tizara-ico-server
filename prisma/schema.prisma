@@ -679,6 +679,8 @@ model AnnouncementPopup {
   endDate   DateTime?
   createdAt DateTime  @default(now())
   updatedAt DateTime  @default(now())
+
+  @@map("announcementPopup")
 }
 
 model MyWalletToDepositWallet {
