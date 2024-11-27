@@ -129,16 +129,20 @@ const getAllAdminTransferHistoryFromDB = async (
   const { page, limit, skip } = paginationHelpers.calculatePagination(options);
   // console.log(filterData, 'filterData');
 
-  const andCondations = [];
+  const andCondations: Prisma.ExchangeHistoryWhereInput[] = [];
 
   if (searchTerm) {
     andCondations.push({
-      OR: exchangeSearchableFields.map(field => ({
-        [field]: {
-          contains: searchTerm,
-          mode: 'insensitive',
+      OR: [
+        {
+          user: {
+            email: {
+              contains: searchTerm,
+              mode: 'insensitive',
+            },
+          },
         },
-      })),
+      ],
     });
   }
 

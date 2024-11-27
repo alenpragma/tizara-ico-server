@@ -9,7 +9,7 @@ router.post('/', auth(ENUM_USER_ROLE.USER), Controller.withdrowRequest);
 
 router.patch(
   '/update-wihdraw/:id',
-  // auth(ENUM_USER_ROLE.ADMIN),
+  auth(ENUM_USER_ROLE.ADMIN),
   Controller.updateWihdrawRequest,
 );
 

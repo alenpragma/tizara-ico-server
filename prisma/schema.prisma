@@ -70,6 +70,8 @@ model User {
   receivedDeposits             DepositToDepositWallet[]       @relation("Receiver")
   myWalletToDepositWallet      MyWalletToDepositWallet[]
   depositWalletWithdraw        DepositWalletWithdraw[]
+  ticket                       Ticket[]
+  ticketUpdate                 TicketUpdate[]
 
   @@map("users")
 }
@@ -717,6 +719,37 @@ model DepositWalletWithdraw {
   @@map("depositWalletWithdraw")
 }
 
+model Ticket {
+  id          String         @id @default(uuid())
+  title       String
+  description String
+  status      TicketStatus   @default(OPEN)
+  userId      String
+  user        User           @relation(fields: [userId], references: [id])
+  updates     TicketUpdate[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("ticket")
+}
+
+model TicketUpdate {
+  id      String @id @default(uuid())
+  message String
+
+  ticketId String
+  ticket   Ticket @relation(fields: [ticketId], references: [id])
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("ticketUpdate")
+}
+
 //  emial verify
 model IsVerifideEmail {
   id String @id @default(uuid())
@@ -762,6 +795,13 @@ enum KycStatus {
   PENDING
   APPROVE
   REJECT
+}
+
+enum TicketStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
 }
 
 // npx prisma generate

@@ -34,6 +34,10 @@ const updateWihdrawRequest = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+/**
+ * @access ADMIN
+ * /withdrow-request/admin-get-withdraw-history
+ */
 const getAllAdminWithdrawRequest = catchAsync(
   async (req: Request, res: Response) => {
     const filters = pick(req.query, withdrawFilterAbleFields);

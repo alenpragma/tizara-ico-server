@@ -8,7 +8,6 @@ import { paginationHelpers } from '../../../helpers/paginationHelper';
 import { IGenericResponse } from '../../../interfaces/common';
 import { IPaginationOptions } from '../../../interfaces/pagination';
 import prisma from '../../../shared/prisma';
-import { withdrawSearchableFields } from './withdraw.constants';
 import { IWithdrawFilterRequest } from './withdraw.interface';
 
 type IWithdrawData = {
@@ -249,6 +248,10 @@ const getUserWithdrawHistory = async (
   };
 };
 
+/**
+ * @access ADMIN
+ * /withdrow-request/admin-get-withdraw-history
+ */
 const getAllAdminWithdrawHistory = async (
   filters: IWithdrawFilterRequest,
   options: IPaginationOptions,
@@ -257,16 +260,20 @@ const getAllAdminWithdrawHistory = async (
   const { searchTerm, ...filterData } = filters;
   const { page, limit, skip } = paginationHelpers.calculatePagination(options);
 
-  const andCondations = [];
+  const andCondations: Prisma.TizaraWithdrowHistoryWhereInput[] = [];
 
   if (searchTerm) {
     andCondations.push({
-      OR: withdrawSearchableFields.map(field => ({
-        [field]: {
-          contains: searchTerm,
-          mode: 'insensitive',
+      OR: [
+        {
+          user: {
+            email: {
+              contains: searchTerm,
+              mode: 'insensitive',
+            },
+          },
         },
-      })),
+      ],
     });
   }
 
@@ -306,7 +313,7 @@ const getAllAdminWithdrawHistory = async (
           },
   });
 
-  const total = await prisma.convartHistory.count({
+  const total = await prisma.tizaraWithdrowHistory.count({
     where: {
       AND: [...(andCondations.length > 0 ? [{ AND: andCondations }] : [])],
     },
