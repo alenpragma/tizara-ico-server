@@ -16,8 +16,18 @@ const create = async (data: AnnouncementPopup): Promise<AnnouncementPopup> => {
   return result;
 };
 
-const getAllFromDB = async (): Promise<AnnouncementPopup[]> => {
-  const result = await prisma.announcementPopup.findMany({});
+const getAllFromDB = async (): Promise<AnnouncementPopup | null> => {
+  const result = await prisma.announcementPopup.findFirst({
+    where: {
+      isActive: true,
+    },
+  });
+
+  return result;
+};
+
+const getAdminsFromDB = async (): Promise<AnnouncementPopup | null> => {
+  const result = await prisma.announcementPopup.findFirst({});
 
   return result;
 };
@@ -39,4 +49,5 @@ export const Services = {
   create,
   getAllFromDB,
   updateDataById,
+  getAdminsFromDB,
 };

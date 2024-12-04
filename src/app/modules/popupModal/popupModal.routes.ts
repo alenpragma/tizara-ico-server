@@ -4,14 +4,16 @@ import auth from '../../middlewares/auth';
 import { Controller } from './popupModal.controller';
 const router = express();
 
+router.get('/', auth(ENUM_USER_ROLE.USER), Controller.getAllFromDB);
+
+//  admins
 router.get(
-  '/',
-  // auth(ENUM_USER_ROLE.USER),
-  Controller.getAllFromDB,
+  '/admin',
+  auth(ENUM_USER_ROLE.ADMIN),
+  Controller.getAllAdminsDataFromDB,
 );
 
 router.post('/', auth(ENUM_USER_ROLE.ADMIN), Controller.createToDb);
-
 router.patch('/:id', auth(ENUM_USER_ROLE.ADMIN), Controller.updateOneInDB);
 
 export const PopupModalRoutes = router;

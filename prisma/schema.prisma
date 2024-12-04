@@ -720,13 +720,15 @@ model DepositWalletWithdraw {
 }
 
 model Ticket {
-  id          String         @id @default(uuid())
+  id          String  @id @default(uuid())
   title       String
   description String
-  status      TicketStatus   @default(OPEN)
-  userId      String
-  user        User           @relation(fields: [userId], references: [id])
-  updates     TicketUpdate[]
+  image       String?
+
+  status  TicketStatus   @default(OPEN)
+  userId  String
+  user    User           @relation(fields: [userId], references: [id])
+  updates TicketUpdate[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -737,6 +739,9 @@ model Ticket {
 model TicketUpdate {
   id      String @id @default(uuid())
   message String
+
+  image String?
+  role  RoleType?
 
   ticketId String
   ticket   Ticket @relation(fields: [ticketId], references: [id])

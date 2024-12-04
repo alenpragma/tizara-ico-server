@@ -25,6 +25,7 @@ import { RoyBonusHistoryRoutes } from '../modules/royHistory/royHistory.routes';
 import { SpecialRcm } from '../modules/specialRcm/specialRcm.routes';
 import { StackCoinSettingsRoutes } from '../modules/stackCoinSettings/stakeCoinSettings.routes';
 import { StakelevelBonusRoutes } from '../modules/stakelevelBonus/stakelevelBonus.routes';
+import { TicketRoutes } from '../modules/ticket/ticket.routes';
 import { TizaraMyWalletTransferAndUsdWithdraw } from '../modules/TizaraTransferUsdWithdraw/TizaraTransferUsdWithdraw.routes';
 import { TransactionHistory } from '../modules/transaction/transaction.routes';
 import { TransferAndExchangeToDeposit } from '../modules/UsdTransfer/UsdTransfer.routes';
@@ -187,6 +188,11 @@ const moduleRoutes = [
   {
     path: '/popup',
     route: PopupModalRoutes,
+  },
+
+  {
+    path: '/ticket',
+    route: TicketRoutes,
   },
 ];
 

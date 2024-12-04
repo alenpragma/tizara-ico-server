@@ -20,10 +20,22 @@ const getAllFromDB = catchAsync(async (req: Request, res: Response) => {
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
-    message: 'Bridge settings get successfully',
+    message: 'pop up settings get successfully',
     data: result,
   });
 });
+
+const getAllAdminsDataFromDB = catchAsync(
+  async (req: Request, res: Response) => {
+    const result = await Services.getAdminsFromDB();
+    sendResponse(res, {
+      statusCode: httpStatus.OK,
+      success: true,
+      message: 'admin pop up settings get successfully',
+      data: result,
+    });
+  },
+);
 
 const updateOneInDB = catchAsync(async (req: Request, res: Response) => {
   const { id } = req.params;
@@ -31,7 +43,7 @@ const updateOneInDB = catchAsync(async (req: Request, res: Response) => {
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
-    message: 'Bridge settings update successfully',
+    message: 'pop up settings update successfully',
     data: result,
   });
 });
@@ -39,5 +51,6 @@ const updateOneInDB = catchAsync(async (req: Request, res: Response) => {
 export const Controller = {
   createToDb,
   getAllFromDB,
+  getAllAdminsDataFromDB,
   updateOneInDB,
 };
