@@ -171,7 +171,7 @@ const updateWithdrowRequests = async (
       const userWallet = await prisma.wallet.findUnique({
         where: { userId: findRequestById.userId },
       });
-      console.log(userWallet);
+      // console.log(userWallet);
 
       if (!userWallet) {
         throw new ApiError(httpStatus.NOT_FOUND, 'User wallet not found');
