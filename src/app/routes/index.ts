@@ -17,6 +17,7 @@ import { NftLevelBonusRoutes } from '../modules/nftLevelBonus/nftLevelBonus.rout
 import { NftProfitBountySettingsRoutes } from '../modules/nftProfitBountyBonusSettings/profitBountySettings.routes';
 import { NftPurchaseRoutes } from '../modules/nftPurchase/nftPurchase.routes';
 import { NFTWalletRoutes } from '../modules/nftWallet/nftWallet.routes';
+import { PopupModalRoutes } from '../modules/popupModal/popupModal.routes';
 import { profileRoutes } from '../modules/profile/profile.routes';
 import { ProfitBountySettingsRoutes } from '../modules/profitBountyBonus/profitBountySettings.routes';
 import { RcmRoutes } from '../modules/rcmSetting/rcm.routes';
@@ -24,6 +25,7 @@ import { RoyBonusHistoryRoutes } from '../modules/royHistory/royHistory.routes';
 import { SpecialRcm } from '../modules/specialRcm/specialRcm.routes';
 import { StackCoinSettingsRoutes } from '../modules/stackCoinSettings/stakeCoinSettings.routes';
 import { StakelevelBonusRoutes } from '../modules/stakelevelBonus/stakelevelBonus.routes';
+import { TicketRoutes } from '../modules/ticket/ticket.routes';
 import { TizaraMyWalletTransferAndUsdWithdraw } from '../modules/TizaraTransferUsdWithdraw/TizaraTransferUsdWithdraw.routes';
 import { TransactionHistory } from '../modules/transaction/transaction.routes';
 import { TransferAndExchangeToDeposit } from '../modules/UsdTransfer/UsdTransfer.routes';
@@ -181,6 +183,16 @@ const moduleRoutes = [
   {
     path: '/deposit-wallet',
     route: DepositWalletWithdraw,
+  },
+
+  {
+    path: '/popup',
+    route: PopupModalRoutes,
+  },
+
+  {
+    path: '/ticket',
+    route: TicketRoutes,
   },
 ];
 

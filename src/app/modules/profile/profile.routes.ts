@@ -32,7 +32,7 @@ router.patch(
     { name: 'nidPassback', maxCount: 1 },
   ]),
   (req: Request, res: Response, next: NextFunction) => {
-    console.log(req.body.data);
+    // console.log(req.body.data);
 
     req.body = ProfileValidation.update.parse(JSON.parse(req.body.data));
     return ProfileController.updateOneInDB(req, res, next);

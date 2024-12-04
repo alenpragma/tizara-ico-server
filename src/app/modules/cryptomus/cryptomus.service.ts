@@ -8,7 +8,7 @@ import ApiError from '../../../errors/ApiError';
 import { paginationHelpers } from '../../../helpers/paginationHelper';
 import { IGenericResponse } from '../../../interfaces/common';
 import { IPaginationOptions } from '../../../interfaces/pagination';
-import { errorlogger } from '../../../shared/logger';
+import { errorlogger, logger } from '../../../shared/logger';
 import prisma from '../../../shared/prisma';
 import { depositsSearchableFields } from './cryptomus.constants';
 import { IFilterRequest } from './cryptomus.interface';
@@ -41,7 +41,7 @@ const createPaymentForUser = async (
 
 const iPn = async (data: any) => {
   const { payment_status, payment_id } = data;
-  console.log('hook', data);
+  logger.info('ipn info all hook', data);
 
   if (payment_status === 'finished' || payment_status === 'partially_paid') {
     const response = await axios.get(
