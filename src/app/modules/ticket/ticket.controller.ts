@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import httpStatus from 'http-status';
+import { baseUrl } from '../../../config/constant';
 import catchAsync from '../../../shared/catchAsync';
 import pick from '../../../shared/pick';
 import sendResponse from '../../../shared/sendResponse';
@@ -7,8 +8,13 @@ import { Services } from './ticket.service';
 
 const createToDb = catchAsync(async (req: Request, res: Response) => {
   const user = req.user;
+  const data = req.body;
 
-  const result = await Services.create(user, req.body);
+  if (req.file) {
+    data.image = `${baseUrl}/uploads/ticket/${req?.file?.filename}`;
+  }
+
+  const result = await Services.create(user, data);
 
   sendResponse(res, {
     statusCode: httpStatus.OK,

@@ -120,16 +120,16 @@ const registerUser = async (data: User): Promise<any> => {
       return { token };
     });
 
-    const verifyCode = await generateUniqueNumber();
-    await sendTokenEmail(
-      data.email,
-      verifyCode,
-      `<div>
-        <p>Hi, ${data.name}</p>
-        <p>Welcome to Tizara Ecosystem!</p>
-        <p>Your verification code: ${verifyCode}</p>
-      </div>`,
-    );
+    // const verifyCode = await generateUniqueNumber();
+    // await sendTokenEmail(
+    //   data.email,
+    //   verifyCode,
+    //   `<div>
+    //     <p>Hi, ${data.name}</p>
+    //     <p>Welcome to Tizara Ecosystem!</p>
+    //     <p>Your verification code: ${verifyCode}</p>
+    //   </div>`,
+    // );
 
     return token;
   } catch (error) {

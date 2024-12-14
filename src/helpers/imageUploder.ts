@@ -39,7 +39,7 @@ const processImage = async (req: any, res: any, next: any) => {
     // Compress and save the image
     await sharp(req.file.buffer)
       .resize(300, 300, { fit: 'cover' }) // Resize to 300x300
-      .jpeg({ quality: 80 }) // Compress
+      .jpeg({ quality: 20 }) // Compress
       .toFile(path.join(uploadPath, fileName));
 
     // Attach the generated file name to req.file

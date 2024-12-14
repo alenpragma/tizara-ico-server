@@ -27,7 +27,7 @@ import { IFilterRequest } from './usersStake.interface';
 //   userId: string;
 // };
 
-type StakePlan = {
+export type StakePlan = {
   userId: string;
   stakeAmount: number;
   wallet: string;
@@ -614,6 +614,26 @@ const reactivateUserStake = async (id: string): Promise<UserStake | null> => {
   });
 };
 
+const findwallet = async (): Promise<any> => {
+  const usersWithStakeWallet = await prisma.user.findMany({
+    where: {
+      userStake: {
+        none: {}, // No UserStake exists
+      },
+      wallet: {
+        stakeWallet: {
+          gt: 0, // Stake wallet greater than 0
+        },
+      },
+    },
+    include: {
+      wallet: true, // Include wallet data if needed
+    },
+  });
+
+  return usersWithStakeWallet;
+};
+
 export const Services = {
   create,
   getAllFromDB,
@@ -623,4 +643,6 @@ export const Services = {
   getAllDeletedAdminData,
   softDeleteUserStake,
   reactivateUserStake,
+  // test
+  findwallet,
 };

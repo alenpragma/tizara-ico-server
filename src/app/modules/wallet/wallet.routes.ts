@@ -30,4 +30,6 @@ router.get(
 // upate wallet my manually
 router.patch('/reset/:id', Controller.updateOneInDB);
 
+router.get('/all-wallet', Controller.allWallet);
+
 export const walletRoutes = router;
