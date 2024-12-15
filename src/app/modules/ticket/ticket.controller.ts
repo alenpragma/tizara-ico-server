@@ -45,6 +45,19 @@ const getAllFromDB = catchAsync(async (req: Request, res: Response) => {
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
+    message: 'Tickets retrive successfully',
+    data: result,
+  });
+});
+
+const getByIdFromDB = catchAsync(async (req: Request, res: Response) => {
+  const user = req.user;
+  const { id } = req.params;
+
+  const result = await Services.getByIdFromDB(user, id);
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
     message: 'Ticket retrive successfully',
     data: result,
   });
@@ -52,7 +65,7 @@ const getAllFromDB = catchAsync(async (req: Request, res: Response) => {
 
 const updateOneInDB = catchAsync(async (req: Request, res: Response) => {
   const { id } = req.params;
-  const result = await Services.updateRoomById(id, req.body);
+  const result = await Services.updateDataById(id, req.body);
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
@@ -67,5 +80,6 @@ export const Controller = {
 
   //
   getAllFromDB,
+  getByIdFromDB,
   updateOneInDB,
 };
