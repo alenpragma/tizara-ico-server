@@ -1,10 +1,9 @@
 import prisma from '../../../shared/prisma';
 
 // Main function to handle stake event for user X
-const handleStakeEvent = async (userId: string): Promise<void> => {
+const handleStakeEvent = async (): Promise<void> => {
   // Fetch the user X's details
   const currentStake = await prisma.userStake.findFirstOrThrow({
-    where: { userId },
     include: {
       user: {
         select: {
@@ -91,7 +90,7 @@ const getUplineUsers = async (
     referralCode = uplineUser.referralCode;
   }
 
-  console.log(uplineIds, 'uplineIds');
+  // console.log(uplineIds, 'uplineIds');
 
   return uplineIds;
 };
@@ -103,7 +102,7 @@ const calculateTotalStake = async (leaderId: string) => {
     where: { id: leaderId },
     select: { myReferralCode: true },
   });
-  console.log(leader, 'leader');
+  // console.log(leader, 'leader');
 
   if (!leader) {
     throw new Error('Leader not found');
