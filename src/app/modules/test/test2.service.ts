@@ -1,9 +1,20 @@
+import { endOfDay, startOfDay, subDays } from 'date-fns'; // For date manipulation
 import prisma from '../../../shared/prisma';
 
 // Main function to handle stake event for user X
 const handleStakeEvent = async (): Promise<void> => {
-  // Fetch the user X's details
-  const currentStake = await prisma.userStake.findFirstOrThrow({
+  // Fetch and process last day's stakes
+  const yesterday = subDays(new Date(), 1); // Get yesterday's date
+  const startOfYesterday = startOfDay(yesterday); // Start of yesterday
+  const endOfYesterday = endOfDay(yesterday); // End of yesterday
+
+  const lastDayStakes = await prisma.userStake.findMany({
+    where: {
+      createdAt: {
+        gte: startOfYesterday, // Greater than or equal to the start of the day
+        lte: endOfYesterday, // Less than or equal to the end of the day
+      },
+    },
     include: {
       user: {
         select: {
@@ -15,9 +26,22 @@ const handleStakeEvent = async (): Promise<void> => {
     },
   });
 
-  const response = await teamStakeCount(currentStake.user);
+  if (lastDayStakes.length === 0) {
+    console.log('No stakes found for the last day.');
+    return;
+  }
+
+  for (const stake of lastDayStakes) {
+    const response = await teamStakeCount(stake.user);
+    console.log(
+      `Processed stake for user ${stake.user.id}. Response:`,
+      response,
+    );
+  }
+
+  // const response = await teamStakeCount(lastDayStakes.user);
   // usrs check
-  console.log('Badge eligibility check completed:', response);
+  // console.log('Badge eligibility check completed:', response);
   return;
 };
 

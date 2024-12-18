@@ -104,24 +104,25 @@ const getTeamAndStake = async (user: any) => {
     return [];
   }
 
-  // Recursive function to build the downline tree, including staking details
+  // Recursive function to build the downline tree
   const buildDownlineTree = async (
     referralCode: string,
-    depth = 9,
+    processedReferralCodes = new Set<string>(), // Track processed referral codes
   ): Promise<any[]> => {
-    if (depth > 10) {
+    if (processedReferralCodes.has(referralCode)) {
       console.warn(
-        `Maximum recursion depth reached for referralCode: ${referralCode}`,
+        `Circular reference detected for referralCode: ${referralCode}`,
       );
       return [];
     }
 
     console.log(`Fetching downlines for referralCode: ${referralCode}`);
+    processedReferralCodes.add(referralCode); // Mark referralCode as processed
 
-    // Find all users who have this referralCode as their `myReferralCode`
+    // Fetch all users who were referred by the current referralCode
     const downlines = await prisma.user.findMany({
       where: {
-        referralCode: referralCode, // Match the sponsor's referralCode
+        referralCode: referralCode,
       },
       select: {
         id: true,
@@ -133,39 +134,50 @@ const getTeamAndStake = async (user: any) => {
       },
     });
 
-    console.log(
-      `Found ${downlines.length} downlines for referralCode: ${referralCode}`,
+    if (downlines.length === 0) {
+      console.log(`No downlines found for referralCode: ${referralCode}`);
+      return [];
+    }
+
+    // Fetch all staking details for these downlines in a single batch
+    const stakeData = await prisma.userStake.findMany({
+      where: {
+        userId: { in: downlines.map(user => user.id) },
+      },
+      select: {
+        userId: true,
+        stakeAmount: true,
+        createdAt: true,
+      },
+    });
+
+    // Group staking details by userId
+    const stakesByUserId = stakeData.reduce(
+      (acc, stake) => {
+        if (!acc[stake.userId]) acc[stake.userId] = [];
+        acc[stake.userId].push(stake);
+        return acc;
+      },
+      {} as Record<string, any[]>,
     );
 
-    // Recursively fetch their children and include staking details
-    return await Promise.all(
+    // Recursively build the downline tree for each user
+    const results = await Promise.all(
       downlines.map(async downline => {
-        // Fetch the user's staking details
-        const stakes = await prisma.userStake.findMany({
-          where: { userId: downline.id },
-          select: {
-            stakeAmount: true,
-            createdAt: true,
-          },
-        });
-
-        // Recursively fetch children
         const children = await buildDownlineTree(
           downline.myReferralCode,
-          depth + 1,
-        );
-
-        console.log(
-          `Downline ${downline.id} (${downline.name}) has ${children.length} children and ${stakes.length} stakes.`,
+          processedReferralCodes,
         );
 
         return {
           ...downline,
-          stakes, // Include staking details
+          stakes: stakesByUserId[downline.id] || [], // Add stakes data
           children, // Include recursive children
         };
       }),
     );
+
+    return results;
   };
 
   // Start building the tree from the sponsor's referralCode
