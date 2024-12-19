@@ -6,8 +6,8 @@ const router = express();
 
 router.get('/', auth(ENUM_USER_ROLE.USER), Controller.getAllFromDB);
 
-router.patch('/:id', auth(ENUM_USER_ROLE.ADMIN), Controller.updateToRcm);
-
 router.get('/team', auth(ENUM_USER_ROLE.USER), Controller.teamStake);
+
+router.get('/next-rank', Controller.thiredRank);
 
 export const Test = router;

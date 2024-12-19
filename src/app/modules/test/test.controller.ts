@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import httpStatus from 'http-status';
 import catchAsync from '../../../shared/catchAsync';
 import sendResponse from '../../../shared/sendResponse';
+import { RankServices } from './test.rank';
 import { Services } from './test.service';
 import { Services2 } from './test2.service';
 
@@ -13,19 +14,6 @@ const getAllFromDB = catchAsync(async (req: Request, res: Response) => {
     statusCode: httpStatus.OK,
     success: true,
     message: 'users get successfully',
-    data: result,
-  });
-});
-
-const updateToRcm = catchAsync(async (req: Request, res: Response) => {
-  const { id } = req.params;
-
-  const result = await Services.updateOneInDB(id, req.body);
-
-  sendResponse(res, {
-    statusCode: httpStatus.OK,
-    success: true,
-    message: 'Special Rcm created successfully',
     data: result,
   });
 });
@@ -43,8 +31,19 @@ const teamStake = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const thiredRank = catchAsync(async (req: Request, res: Response) => {
+  const result = await RankServices.handleStakeEvent();
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: 'Thired rank stake',
+    data: result,
+  });
+});
+
 export const Controller = {
   getAllFromDB,
-  updateToRcm,
   teamStake,
+  thiredRank,
 };

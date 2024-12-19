@@ -129,6 +129,7 @@ const getTeamAndStake = async (user: any) => {
         name: true,
         email: true,
         phone: true,
+        message: true,
         referralCode: true, // Their own referralCode
         myReferralCode: true, // Who referred them
       },
