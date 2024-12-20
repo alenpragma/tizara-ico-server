@@ -2,9 +2,9 @@ import { Request, Response } from 'express';
 import httpStatus from 'http-status';
 import catchAsync from '../../../shared/catchAsync';
 import sendResponse from '../../../shared/sendResponse';
-import { RankServices } from './test.rank';
+import { handleRankOneTwo } from '../../cron/stakingRank';
+import handlelRankLastFour from '../../cron/stakingRankLastFour';
 import { Services } from './test.service';
-import { Services2 } from './test2.service';
 
 const getAllFromDB = catchAsync(async (req: Request, res: Response) => {
   const user = req.user;
@@ -18,32 +18,30 @@ const getAllFromDB = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
-const teamStake = catchAsync(async (req: Request, res: Response) => {
-  const user = req.user;
-
-  const result = await Services2.handleStakeEvent();
+const countTotalteamStake = catchAsync(async (req: Request, res: Response) => {
+  const result = await handleRankOneTwo();
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
-    message: 'team stake',
+    message: 'total team stake count and provide rank',
     data: result,
   });
 });
 
 const thiredRank = catchAsync(async (req: Request, res: Response) => {
-  const result = await RankServices.handleStakeEvent();
+  const result = await handlelRankLastFour();
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
-    message: 'Thired rank stake',
+    message: 'Checked all rank and update to next',
     data: result,
   });
 });
 
 export const Controller = {
   getAllFromDB,
-  teamStake,
+  countTotalteamStake,
   thiredRank,
 };
