@@ -151,7 +151,7 @@ const calculateTotalStake = async (leaderId: string) => {
   if (totalStakedAmount >= 100000) {
     await prisma.user.update({
       where: { id: leaderId },
-      data: { message: 'Rank 1' },
+      data: { rank: 'Rank 1' },
     });
 
     logger.info(
@@ -161,7 +161,7 @@ const calculateTotalStake = async (leaderId: string) => {
   } else if (totalStakedAmount >= 500000) {
     await prisma.user.update({
       where: { id: leaderId },
-      data: { message: 'Rank 2' },
+      data: { rank: 'Rank 2' },
     });
     logger.info(
       `Leader ${leaderId} earned Rank 1 with a total stake of ${totalStakedAmount}.`,

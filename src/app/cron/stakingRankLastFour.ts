@@ -20,7 +20,7 @@ const assignRanks = async (userId: string): Promise<void> => {
         id: true,
         referralCode: true,
         // myReferralCode: true,
-        message: true, // Fetch current rank
+        rank: true, // Fetch current rank
       },
     });
     // console.log(user);
@@ -31,7 +31,7 @@ const assignRanks = async (userId: string): Promise<void> => {
     }
 
     // Prevent overwriting Rank 6
-    if (user.message === RANKS.RANK_6) {
+    if (user.rank === RANKS.RANK_6) {
       console.log(`User ${userId} already has Rank 6. Skipping...`);
       return;
     }
@@ -56,7 +56,7 @@ const evaluateRanks = async (userId: string): Promise<void> => {
       select: {
         id: true,
         myReferralCode: true,
-        message: true,
+        rank: true,
         email: true,
       },
     });
@@ -66,7 +66,7 @@ const evaluateRanks = async (userId: string): Promise<void> => {
     // Fetch direct referrals
     const directReferrals = await prisma.user.findMany({
       where: { referralCode: user.myReferralCode },
-      select: { id: true, message: true, email: true },
+      select: { id: true, rank: true, email: true },
     });
 
     // Count direct referrals by rank
@@ -78,10 +78,10 @@ const evaluateRanks = async (userId: string): Promise<void> => {
     };
 
     directReferrals.forEach(referral => {
-      if (referral.message === RANKS.RANK_2) rankCounts.rank2++;
-      if (referral.message === RANKS.RANK_3) rankCounts.rank3++;
-      if (referral.message === RANKS.RANK_4) rankCounts.rank4++;
-      if (referral.message === RANKS.RANK_5) rankCounts.rank5++;
+      if (referral.rank === RANKS.RANK_2) rankCounts.rank2++;
+      if (referral.rank === RANKS.RANK_3) rankCounts.rank3++;
+      if (referral.rank === RANKS.RANK_4) rankCounts.rank4++;
+      if (referral.rank === RANKS.RANK_5) rankCounts.rank5++;
     });
 
     // Fetch the entire downline
@@ -99,13 +99,13 @@ const evaluateRanks = async (userId: string): Promise<void> => {
           id: { in: downlineIds },
           referralCode: { not: user.myReferralCode },
         },
-        select: { id: true, message: true },
+        select: { id: true, rank: true },
       });
 
       downlineUsers.forEach(downlineUser => {
-        if (downlineUser.message === RANKS.RANK_3) teamRanks.rank3++;
-        if (downlineUser.message === RANKS.RANK_4) teamRanks.rank4++;
-        if (downlineUser.message === RANKS.RANK_5) teamRanks.rank5++;
+        if (downlineUser.rank === RANKS.RANK_3) teamRanks.rank3++;
+        if (downlineUser.rank === RANKS.RANK_4) teamRanks.rank4++;
+        if (downlineUser.rank === RANKS.RANK_5) teamRanks.rank5++;
       });
     }
 
@@ -113,10 +113,10 @@ const evaluateRanks = async (userId: string): Promise<void> => {
     console.log(teamRanks, 'team users rank count');
 
     // Rank assignment logic
-    if (rankCounts.rank2 >= 3 && user.message !== RANKS.RANK_3) {
+    if (rankCounts.rank2 >= 3 && user.rank !== RANKS.RANK_3) {
       await prisma.user.update({
         where: { id: userId },
-        data: { message: RANKS.RANK_3 },
+        data: { rank: RANKS.RANK_3 },
       });
       console.log(`User ${userId} earned Rank 3`);
     }
@@ -124,11 +124,11 @@ const evaluateRanks = async (userId: string): Promise<void> => {
     if (
       rankCounts.rank3 >= 4 &&
       teamRanks.rank3 >= 1 &&
-      user.message !== RANKS.RANK_4
+      user.rank !== RANKS.RANK_4
     ) {
       await prisma.user.update({
         where: { id: userId },
-        data: { message: RANKS.RANK_4 },
+        data: { rank: RANKS.RANK_4 },
       });
       console.log(`User ${userId} earned Rank 4`);
     }
@@ -136,11 +136,11 @@ const evaluateRanks = async (userId: string): Promise<void> => {
     if (
       rankCounts.rank4 >= 4 &&
       teamRanks.rank4 >= 3 &&
-      user.message !== RANKS.RANK_5
+      user.rank !== RANKS.RANK_5
     ) {
       await prisma.user.update({
         where: { id: userId },
-        data: { message: RANKS.RANK_5 },
+        data: { rank: RANKS.RANK_5 },
       });
       console.log(`User ${userId} earned Rank 5`);
     }
@@ -148,11 +148,11 @@ const evaluateRanks = async (userId: string): Promise<void> => {
     if (
       rankCounts.rank5 >= 4 &&
       teamRanks.rank5 >= 6 &&
-      user.message !== RANKS.RANK_6
+      user.rank !== RANKS.RANK_6
     ) {
       await prisma.user.update({
         where: { id: userId },
-        data: { message: RANKS.RANK_6 },
+        data: { rank: RANKS.RANK_6 },
       });
       console.log(`User ${userId} earned Rank 6`);
     }
@@ -169,12 +169,14 @@ const getUplineUsers = async (
   try {
     const uplineUser = await prisma.user.findUnique({
       where: { myReferralCode: referralCode },
-      select: { id: true, referralCode: true },
+      select: { id: true, referralCode: true, role: true },
     });
 
     if (!uplineUser) return uplineUsers;
 
-    uplineUsers.push(uplineUser);
+    if (uplineUser.role == 'USER') {
+      uplineUsers.push(uplineUser);
+    }
     return await getUplineUsers(uplineUser.referralCode, uplineUsers);
   } catch (error) {
     console.error(

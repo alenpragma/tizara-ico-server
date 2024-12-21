@@ -42,6 +42,7 @@ model User {
   kycStatus     KycStatus?
 
   message      String?
+  rank         String?
   isSpecialRcm Boolean   @default(false)
   specialRcmAt DateTime?
 
@@ -72,6 +73,9 @@ model User {
   depositWalletWithdraw        DepositWalletWithdraw[]
   ticket                       Ticket[]
   ticketUpdate                 TicketUpdate[]
+  userStakeLogs                UserStakeLogs[]
+  dailyStakeLogsBonus          DailyStakeLogsBonus[]
+  StakeLogsBountyHistory       StakeLogsBountyHistory[]
 
   @@map("users")
 }
@@ -767,6 +771,66 @@ model IsVerifideEmail {
   updatedAt DateTime @default(now())
 
   @@map("IsVerifideEmail")
+}
+
+//  stake v2
+
+model UserStakeLogs {
+  id          String  @id @default(uuid())
+  planName    String
+  duration    String
+  wallet      String?
+  apy         Int
+  stakeAmount Float
+  dailyRoy    Float
+
+  status Status @default(ACTIVE)
+
+  user   User   @relation(fields: [userId], references: [id])
+  userId String
+
+  createdAt           DateTime              @default(now())
+  updatedAt           DateTime              @updatedAt
+  dailyStakeLogsBonus DailyStakeLogsBonus[]
+
+  @@map("userStakeLogs")
+}
+
+model DailyStakeLogsBonus {
+  id       String @id @default(uuid())
+  dailyRoy Float
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  userStakeId String
+  userStake   UserStakeLogs @relation(fields: [userStakeId], references: [id])
+
+  status Boolean @default(false)
+
+  createdAt              DateTime                 @default(now())
+  updatedAt              DateTime                 @updatedAt
+  stakeLogsBountyHistory StakeLogsBountyHistory[]
+
+  @@map("dailyStakeLogsBonus")
+}
+
+model StakeLogsBountyHistory {
+  id String @id @default(uuid())
+
+  profit Float
+  level  String
+
+  bonusId    String
+  dailyBonus DailyStakeLogsBonus @relation(fields: [bonusId], references: [id])
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("stakeLogsBountyHistorys")
 }
 
 enum RoleType {
