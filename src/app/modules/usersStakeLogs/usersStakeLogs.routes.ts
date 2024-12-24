@@ -10,7 +10,6 @@ router.get('/', auth(ENUM_USER_ROLE.USER), Controller.getAllFromDB);
 router.get('/admin', auth(ENUM_USER_ROLE.ADMIN), Controller.getAllForAdmin);
 
 // stake logs reword
-
 router.get(
   '/reward-history',
   auth(ENUM_USER_ROLE.USER),
@@ -21,6 +20,20 @@ router.get(
   '/reward-history-admin',
   auth(ENUM_USER_ROLE.ADMIN),
   Controller.getAlLogsForAdmin,
+);
+
+// profit bounty
+
+router.get(
+  '/admin-bounty-historys',
+  auth(ENUM_USER_ROLE.ADMIN),
+  Controller.getAllAdminHisotrysFromDB,
+);
+
+router.get(
+  '/my-bounty-historys',
+  auth(ENUM_USER_ROLE.USER),
+  Controller.getAllHisotrysFromDB,
 );
 
 export const StakeLogsRoutes = router;

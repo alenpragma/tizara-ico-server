@@ -60,10 +60,43 @@ const getAlLogsForAdmin = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+// get all historys data
+const getAllHisotrysFromDB = catchAsync(async (req: Request, res: Response) => {
+  const user = req.user;
+  const options = pick(req.query, ['limit', 'page', 'sortBy', 'sortOrder']);
+
+  const result = await Services.getAllHistoryFromDB(user!.id, options);
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: 'My stake logs Profit bounty historys get successfully',
+    data: result,
+  });
+});
+
+// get all historys data
+const getAllAdminHisotrysFromDB = catchAsync(
+  async (req: Request, res: Response) => {
+    const options = pick(req.query, ['limit', 'page', 'sortBy', 'sortOrder']);
+
+    const result = await Services.getAllAdminHistoryFromDB(options);
+    sendResponse(res, {
+      statusCode: httpStatus.OK,
+      success: true,
+      message: 'All users stake logs Profit bounty get successfully',
+      data: result,
+    });
+  },
+);
+
 export const Controller = {
   getAllFromDB,
   getAllForAdmin,
   //
   getAlllogsReword,
   getAlLogsForAdmin,
+  //
+
+  getAllAdminHisotrysFromDB,
+  getAllHisotrysFromDB,
 };
