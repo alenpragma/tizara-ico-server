@@ -8,8 +8,6 @@ import routes from './app/routes';
 
 import rateLimit from 'express-rate-limit';
 
-import cron from 'node-cron';
-import stakeLogProfitBounty from './app/cron/stakeLogProfitBounty';
 // import distributeDailyRoyalty from './app/cron';
 // import nftBonsuProfitBounty from './app/cron/nftBonsuProfitBounty';
 // import distributeMonthlyNFTRoi from './app/cron/nftRoiCorn';
@@ -65,10 +63,10 @@ app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 //   timezone: 'UTC',
 // });
 
-cron.schedule('*/2 * * * *', stakeLogProfitBounty, {
-  scheduled: true,
-  timezone: 'UTC',
-});
+// cron.schedule('*/2 * * * *', stakeLogProfitBounty, {
+//   scheduled: true,
+//   timezone: 'UTC',
+// });
 
 //global error handler
 app.use(globalErrorHandler);
