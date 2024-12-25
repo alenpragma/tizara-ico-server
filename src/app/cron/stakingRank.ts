@@ -11,7 +11,7 @@ export const handleRankOneTwo = async (): Promise<void> => {
   const startOfYesterday = startOfDay(yesterday);
   const endOfYesterday = endOfDay(yesterday);
 
-  const lastDayStakes = await prisma.userStake.findMany({
+  const lastDayStakes = await prisma.userStakeLogs.findMany({
     where: {
       createdAt: {
         gte: startOfYesterday,
@@ -136,7 +136,7 @@ const calculateTotalStake = async (leaderId: string) => {
   }
 
   // Sum the stakes for all downline users
-  const totalStake = await prisma.userStake.aggregate({
+  const totalStake = await prisma.userStakeLogs.aggregate({
     where: {
       userId: { in: downlineUserIds },
     },
@@ -148,7 +148,7 @@ const calculateTotalStake = async (leaderId: string) => {
   const totalStakedAmount = totalStake._sum.stakeAmount || 0;
 
   // Award badges based on total stake
-  if (totalStakedAmount >= 100000) {
+  if (totalStakedAmount >= 10000) {
     await prisma.user.update({
       where: { id: leaderId },
       data: { rank: 'Rank 1' },
@@ -158,7 +158,7 @@ const calculateTotalStake = async (leaderId: string) => {
       `Leader ${leader.email} earned Rank 1 with a total stake of ${totalStakedAmount}.`,
     );
     return { totalStake: totalStakedAmount, badgeEarned: true };
-  } else if (totalStakedAmount >= 500000) {
+  } else if (totalStakedAmount >= 20000) {
     await prisma.user.update({
       where: { id: leaderId },
       data: { rank: 'Rank 2' },

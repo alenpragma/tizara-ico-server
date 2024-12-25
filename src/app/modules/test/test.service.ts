@@ -19,7 +19,7 @@ const getTeamAndStake2 = async (user: any) => {
   });
 
   // Log sponsor info for debugging
-  console.log('Sponsor Info:', sponsor);
+  // console.log('Sponsor Info:', sponsor);
 
   if (!sponsor || !sponsor.referralCode) {
     console.warn('User has no referralCode. No downline possible.');
@@ -38,7 +38,7 @@ const getTeamAndStake2 = async (user: any) => {
       return [];
     }
 
-    console.log(`Fetching downlines for referralCode: ${referralCode}`);
+    // console.log(`Fetching downlines for referralCode: ${referralCode}`);
 
     // Find all users who have this referralCode as their `myReferralCode`
     const downlines = await prisma.user.findMany({
@@ -86,6 +86,9 @@ const getTeamAndStake2 = async (user: any) => {
 };
 
 const getTeamAndStake = async (user: any) => {
+  const MAX_USERS = 50; // Maximum number of users to include
+  let totalProcessedUsers = 0; // Counter to track total users processed
+
   // Fetch the sponsor's referral details
   const sponsor = await prisma.user.findUnique({
     where: { id: user.id },
@@ -93,7 +96,7 @@ const getTeamAndStake = async (user: any) => {
       id: true,
       name: true,
       email: true,
-      myReferralCode: true, // The user's own referral code
+      myReferralCode: true,
     },
   });
 
@@ -116,8 +119,13 @@ const getTeamAndStake = async (user: any) => {
       return [];
     }
 
-    console.log(`Fetching downlines for referralCode: ${referralCode}`);
-    processedReferralCodes.add(referralCode); // Mark referralCode as processed
+    if (totalProcessedUsers >= MAX_USERS) {
+      console.warn('Maximum user limit reached. Stopping further processing.');
+      return [];
+    }
+
+    // console.log(`Fetching downlines for referralCode: ${referralCode}`);
+    processedReferralCodes.add(referralCode);
 
     // Fetch all users who were referred by the current referralCode
     const downlines = await prisma.user.findMany({
@@ -129,19 +137,19 @@ const getTeamAndStake = async (user: any) => {
         name: true,
         email: true,
         phone: true,
-        message: true,
-        referralCode: true, // Their own referralCode
-        myReferralCode: true, // Who referred them
+        rank: true,
+        referralCode: true,
+        myReferralCode: true,
       },
     });
 
     if (downlines.length === 0) {
-      console.log(`No downlines found for referralCode: ${referralCode}`);
+      // console.log(`No downlines found for referralCode: ${referralCode}`);
       return [];
     }
 
     // Fetch all staking details for these downlines in a single batch
-    const stakeData = await prisma.userStake.findMany({
+    const stakeData = await prisma.userStakeLogs.findMany({
       where: {
         userId: { in: downlines.map(user => user.id) },
       },
@@ -163,20 +171,28 @@ const getTeamAndStake = async (user: any) => {
     );
 
     // Recursively build the downline tree for each user
-    const results = await Promise.all(
-      downlines.map(async downline => {
-        const children = await buildDownlineTree(
-          downline.myReferralCode,
-          processedReferralCodes,
+    const results = [];
+    for (const downline of downlines) {
+      if (totalProcessedUsers >= MAX_USERS) {
+        console.warn(
+          'Maximum user limit reached. Stopping further processing.',
         );
+        break;
+      }
 
-        return {
-          ...downline,
-          stakes: stakesByUserId[downline.id] || [], // Add stakes data
-          children, // Include recursive children
-        };
-      }),
-    );
+      totalProcessedUsers++;
+
+      const children = await buildDownlineTree(
+        downline.myReferralCode,
+        processedReferralCodes,
+      );
+
+      results.push({
+        ...downline,
+        stakes: stakesByUserId[downline.id] || [],
+        children,
+      });
+    }
 
     return results;
   };
@@ -184,10 +200,10 @@ const getTeamAndStake = async (user: any) => {
   // Start building the tree from the sponsor's referralCode
   const downlineTree = await buildDownlineTree(sponsor.myReferralCode);
 
-  console.log(
-    'Final Downline Tree with Stakes:',
-    JSON.stringify(downlineTree, null, 2),
-  );
+  // console.log(
+  //   'Final Downline Tree with Stakes:',
+  //   JSON.stringify(downlineTree, null, 2),
+  // );
 
   return downlineTree;
 };
