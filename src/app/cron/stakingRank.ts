@@ -54,6 +54,7 @@ const teamStakeCount = async (user: any): Promise<any> => {
       id: true,
       referralCode: true,
       myReferralCode: true,
+      rank: true,
     },
   });
 
@@ -61,6 +62,7 @@ const teamStakeCount = async (user: any): Promise<any> => {
     errorlogger.error('User not found');
     return;
   }
+  // console.log(findUser);
 
   // Fetch all upline users
   const uplineUserIds = await getUplineUsers(findUser.referralCode);
@@ -99,7 +101,13 @@ const getUplineUsers = async (
   while (referralCode) {
     const uplineUser = await prisma.user.findUnique({
       where: { myReferralCode: referralCode },
-      select: { id: true, referralCode: true, email: true, role: true },
+      select: {
+        id: true,
+        referralCode: true,
+        email: true,
+        role: true,
+        rank: true,
+      },
     });
 
     // Stop if no further upline user exists
@@ -120,7 +128,7 @@ const calculateTotalStake = async (leaderId: string) => {
   // Fetch the leader's referral code
   const leader = await prisma.user.findUnique({
     where: { id: leaderId },
-    select: { myReferralCode: true, email: true },
+    select: { myReferralCode: true, email: true, rank: true },
   });
 
   if (!leader) {
@@ -148,7 +156,7 @@ const calculateTotalStake = async (leaderId: string) => {
   const totalStakedAmount = totalStake._sum.stakeAmount || 0;
 
   // Award badges based on total stake
-  if (totalStakedAmount >= 10000) {
+  if (totalStakedAmount >= 10000 && leader.rank == null) {
     await prisma.user.update({
       where: { id: leaderId },
       data: { rank: 'Rank 1' },
@@ -158,13 +166,15 @@ const calculateTotalStake = async (leaderId: string) => {
       `Leader ${leader.email} earned Rank 1 with a total stake of ${totalStakedAmount}.`,
     );
     return { totalStake: totalStakedAmount, badgeEarned: true };
-  } else if (totalStakedAmount >= 20000) {
+  }
+
+  if (totalStakedAmount >= 20000 && leader.rank == 'Rank 1') {
     await prisma.user.update({
       where: { id: leaderId },
       data: { rank: 'Rank 2' },
     });
     logger.info(
-      `Leader ${leaderId} earned Rank 1 with a total stake of ${totalStakedAmount}.`,
+      `Leader ${leaderId} earned Rank 2 with a total stake of ${totalStakedAmount}.`,
     );
     return { totalStake: totalStakedAmount, badgeEarned: true };
   }
