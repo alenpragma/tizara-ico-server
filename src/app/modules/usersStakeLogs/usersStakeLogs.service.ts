@@ -1,5 +1,12 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { DailyStakeLogsBonus, Prisma, UserStakeLogs } from '@prisma/client';
+import {
+  DailyStakeLogsBonus,
+  Prisma,
+  StakeLogsBountyHistory,
+  UserStakeLogs,
+} from '@prisma/client';
+import httpStatus from 'http-status';
+import ApiError from '../../../errors/ApiError';
 import { paginationHelpers } from '../../../helpers/paginationHelper';
 import { IGenericResponse } from '../../../interfaces/common';
 import { IPaginationOptions } from '../../../interfaces/pagination';
@@ -272,10 +279,110 @@ const getAllLogsRewordForAdmin = async (
   };
 };
 
+const getAllHistoryFromDB = async (
+  id: string,
+  options: IPaginationOptions,
+): Promise<IGenericResponse<StakeLogsBountyHistory[]>> => {
+  if (!id) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'user not founr');
+  }
+  const { page, limit, skip } = paginationHelpers.calculatePagination(options);
+
+  const result = await prisma.stakeLogsBountyHistory.findMany({
+    where: {
+      userId: id,
+    },
+    include: {
+      dailyBonus: {
+        include: {
+          userStake: {
+            select: {
+              userId: true,
+              planName: true,
+              duration: true,
+              user: {
+                select: {
+                  email: true,
+                  name: true,
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+    skip,
+    take: limit,
+    orderBy: {
+      createdAt: 'desc',
+    },
+  });
+
+  const total = await prisma.stakeLogsBountyHistory.count({
+    where: {
+      userId: id,
+    },
+  });
+  return {
+    meta: {
+      total,
+      page,
+      limit,
+    },
+    data: result,
+  };
+};
+
+const getAllAdminHistoryFromDB = async (
+  options: IPaginationOptions,
+): Promise<IGenericResponse<StakeLogsBountyHistory[]>> => {
+  const { page, limit, skip } = paginationHelpers.calculatePagination(options);
+
+  const result = await prisma.stakeLogsBountyHistory.findMany({
+    include: {
+      dailyBonus: {
+        include: {
+          userStake: {
+            select: {
+              userId: true,
+              planName: true,
+              duration: true,
+              user: {
+                select: {
+                  email: true,
+                  name: true,
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+    skip,
+    take: limit,
+    orderBy: {
+      createdAt: 'desc',
+    },
+  });
+
+  const total = await prisma.stakeLogsBountyHistory.count({});
+  return {
+    meta: {
+      total,
+      page,
+      limit,
+    },
+    data: result,
+  };
+};
+
 export const Services = {
   getAllFromDB,
   getAllAdminData,
 
   getAllLogsRewordFromDB,
   getAllLogsRewordForAdmin,
+  //
+  getAllHistoryFromDB,
+  getAllAdminHistoryFromDB,
 };
