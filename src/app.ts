@@ -75,12 +75,13 @@ cron.schedule('30 1 * * *', profitBounty, {
   timezone: 'UTC',
 });
 
-//  stake cron
+//  stake logs cron
 cron.schedule('15 2 * * *', distributeDailyStakeLogBonus, {
   scheduled: true,
   timezone: 'UTC',
 });
 
+//  stake logs bounty cron
 cron.schedule('45 2 * * *', stakeLogProfitBounty, {
   scheduled: true,
   timezone: 'UTC',
