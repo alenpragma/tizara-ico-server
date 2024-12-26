@@ -30,6 +30,6 @@ router.get(
   Controller.getAllKycUsersFromDB,
 );
 
-router.patch('/:id', Controller.updateOneInDB);
+router.patch('/:id', auth(ENUM_USER_ROLE.ADMIN), Controller.updateOneInDB);
 
 export const UsersRoutes = router;

@@ -100,7 +100,7 @@ const getTeamAndStake = async (user: any) => {
     },
   });
 
-  console.log('Sponsor Info:', sponsor);
+  // console.log('Sponsor Info:', sponsor);
 
   if (!sponsor || !sponsor.myReferralCode) {
     console.warn('User has no referralCode. No downline possible.');

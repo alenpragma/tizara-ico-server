@@ -594,7 +594,7 @@ const getDataById = async (id: string): Promise<User | null> => {
 
   return result;
 };
-
+// admin access only
 const updateDataById = async (
   id: string,
   payload: Partial<User>,
