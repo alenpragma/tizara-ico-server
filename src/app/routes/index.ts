@@ -25,12 +25,14 @@ import { RoyBonusHistoryRoutes } from '../modules/royHistory/royHistory.routes';
 import { SpecialRcm } from '../modules/specialRcm/specialRcm.routes';
 import { StackCoinSettingsRoutes } from '../modules/stackCoinSettings/stakeCoinSettings.routes';
 import { StakelevelBonusRoutes } from '../modules/stakelevelBonus/stakelevelBonus.routes';
+import { Test } from '../modules/test/test.routes';
 import { TicketRoutes } from '../modules/ticket/ticket.routes';
 import { TizaraMyWalletTransferAndUsdWithdraw } from '../modules/TizaraTransferUsdWithdraw/TizaraTransferUsdWithdraw.routes';
 import { TransactionHistory } from '../modules/transaction/transaction.routes';
 import { TransferAndExchangeToDeposit } from '../modules/UsdTransfer/UsdTransfer.routes';
 import { UsersRoutes } from '../modules/users/users.routes';
 import { StakeNowRoutes } from '../modules/usersStake/usersStake.routes';
+import { StakeLogsRoutes } from '../modules/usersStakeLogs/usersStakeLogs.routes';
 import { walletRoutes } from '../modules/wallet/wallet.routes';
 import { WithdrawRoute } from '../modules/withdraw/withdraw.routes';
 import { withdrowSettingsRoutes } from '../modules/withdrawSettings/withdrawSettings.routes';
@@ -193,6 +195,18 @@ const moduleRoutes = [
   {
     path: '/ticket',
     route: TicketRoutes,
+  },
+  //
+
+  {
+    path: '/stake-logs',
+    route: StakeLogsRoutes,
+  },
+
+  //
+  {
+    path: '/test',
+    route: Test,
   },
 ];
 

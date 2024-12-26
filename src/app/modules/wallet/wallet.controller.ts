@@ -59,10 +59,21 @@ const findwallet = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+// const allWallet = catchAsync(async (req: Request, res: Response) => {
+//   const result = await transferNewIcoToNativeWallet();
+//   sendResponse(res, {
+//     statusCode: httpStatus.OK,
+//     success: true,
+//     message: 'all  wallet updated',
+//     data: result,
+//   });
+// });
+
 export const Controller = {
   getAllFromDB,
   getwalletCount,
   updateUserWalletById,
   updateOneInDB,
   findwallet,
+  // allWallet,
 };

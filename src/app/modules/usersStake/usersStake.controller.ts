@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import httpStatus from 'http-status';
+import { ManualStake } from '.';
 import catchAsync from '../../../shared/catchAsync';
 import pick from '../../../shared/pick';
 import sendResponse from '../../../shared/sendResponse';
@@ -104,6 +105,26 @@ const reactivateDeletedUserStake = catchAsync(
   },
 );
 
+const findwallet = catchAsync(async (req: Request, res: Response) => {
+  const result = await Services.findwallet();
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: 'find wallet Stake',
+    data: result,
+  });
+});
+
+const mamdfasfindwallet = catchAsync(async (req: Request, res: Response) => {
+  const result = await ManualStake.craesdrestak(req.body);
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: 'manual Staked',
+    data: result,
+  });
+});
+
 export const Controller = {
   createToDb,
   getAllFromDB,
@@ -112,4 +133,6 @@ export const Controller = {
   softDelete,
   getAllDeletedDataForAdmin,
   reactivateDeletedUserStake,
+  findwallet,
+  mamdfasfindwallet,
 };

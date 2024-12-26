@@ -81,7 +81,26 @@ const getAllFromDB = async (
   };
 };
 
-const updateRoomById = async (
+const getByIdFromDB = async (user: any, id: string): Promise<Ticket | null> => {
+  const userId = await prisma.user.findUnique({
+    where: {
+      email: user.id,
+    },
+  });
+
+  const result = await prisma.ticket.findUnique({
+    where: {
+      id: id,
+    },
+    include: {
+      updates: true,
+    },
+  });
+
+  return result;
+};
+
+const updateDataById = async (
   id: string,
   payload: Partial<Ticket>,
 ): Promise<Ticket> => {
@@ -100,5 +119,6 @@ export const Services = {
 
   //
   getAllFromDB,
-  updateRoomById,
+  updateDataById,
+  getByIdFromDB,
 };

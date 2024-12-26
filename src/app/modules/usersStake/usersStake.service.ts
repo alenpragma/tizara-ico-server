@@ -27,7 +27,7 @@ import { IFilterRequest } from './usersStake.interface';
 //   userId: string;
 // };
 
-type StakePlan = {
+export type StakePlan = {
   userId: string;
   stakeAmount: number;
   wallet: string;
@@ -118,8 +118,9 @@ const create = async (paylode: StakePlan, user: any): Promise<any> => {
 
   //  add others data in
 
-  const yearlyRoy = (paylode.stakeAmount / 100) * userPlan.apy;
-  const dailyRoy = yearlyRoy / 365;
+  // update all 2 year
+  const toalRoi = (paylode.stakeAmount / 100) * userPlan.apy;
+  const dailyRoy = toalRoi / 730;
 
   data.planName = userPlan.planName;
   data.duration = userPlan.duration;
@@ -130,7 +131,7 @@ const create = async (paylode: StakePlan, user: any): Promise<any> => {
   const referredUsers: any = [];
   let currentUserId = user.id;
 
-  // Loop to find up to six levels of referred users.
+  // Loop to find up to 10 levels of referred users.
 
   for (let level = 0; level < 10; level++) {
     const currentUser = await prisma.user.findUnique({
@@ -249,7 +250,7 @@ const create = async (paylode: StakePlan, user: any): Promise<any> => {
     }
     delete data.planId;
     // create new stake
-    const newStakePromise = transactionClient.userStake.create({
+    const newStakePromise = transactionClient.userStakeLogs.create({
       data: { ...data },
     });
 
@@ -614,6 +615,26 @@ const reactivateUserStake = async (id: string): Promise<UserStake | null> => {
   });
 };
 
+const findwallet = async (): Promise<any> => {
+  const usersWithStakeWallet = await prisma.user.findMany({
+    where: {
+      userStake: {
+        none: {}, // No UserStake exists
+      },
+      wallet: {
+        stakeWallet: {
+          gt: 0, // Stake wallet greater than 0
+        },
+      },
+    },
+    include: {
+      wallet: true, // Include wallet data if needed
+    },
+  });
+
+  return usersWithStakeWallet;
+};
+
 export const Services = {
   create,
   getAllFromDB,
@@ -623,4 +644,6 @@ export const Services = {
   getAllDeletedAdminData,
   softDeleteUserStake,
   reactivateUserStake,
+  // test
+  findwallet,
 };

@@ -149,24 +149,31 @@ const updateDataById = async (id: string, payload: Wallet): Promise<any> => {
 };
 
 const findwallet = async (): Promise<any> => {
-  const findWallet = await prisma.wallet.findMany({
+  const users = await prisma.wallet.findMany({
     where: {
-      icoWallet: {
-        gt: 1000,
+      stakeWallet: {
+        gt: 0, // Only users with a stakeWallet balance greater than 0
+      },
+      user: {
+        userStake: {
+          none: {
+            stakeAmount: { gt: 0 }, // Ensure no UserStake with a stakeAmount greater than 0 exists
+          },
+        },
       },
     },
-    take: 10,
-    select: {
-      icoWallet: true,
+    include: {
       user: {
         select: {
+          id: true,
           email: true,
+          name: true,
         },
       },
     },
   });
 
-  return findWallet;
+  return users;
 };
 
 export const Services = {

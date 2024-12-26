@@ -38,6 +38,7 @@ const getProfile = async (email: string): Promise<IUser | null> => {
       isRcm: true,
       isVerified: true,
       status: true,
+      rank: true,
       role: true,
       myReferralCode: true,
       referralCount: true,

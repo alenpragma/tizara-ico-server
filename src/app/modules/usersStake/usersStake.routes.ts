@@ -33,4 +33,8 @@ router.patch(
   Controller.reactivateDeletedUserStake,
 );
 
+// router.get('/stake-wallet', Controller.findwallet);
+
+// router.post('/manual-stake', Controller.mamdfasfindwallet);
+
 export const StakeNowRoutes = router;
