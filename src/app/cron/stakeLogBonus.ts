@@ -14,7 +14,7 @@ const distributeDailyStakeLogBonus = async () => {
     });
 
     for (const stake of activeStakes) {
-      console.log(stake, 'user stake');
+      // console.log(stake, 'user stake');
 
       const startDate = new Date(stake.createdAt);
       const endDate = new Date(startDate);

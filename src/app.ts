@@ -73,6 +73,7 @@ cron.schedule('45 2 * * *', stakeLogProfitBounty, {
   timezone: 'UTC',
 });
 
+// run for Rank 1 and Rank 2  = 12:10 am
 cron.schedule('10 0 * * *', handleRankOneTwo, {
   scheduled: true,
   timezone: 'UTC',
