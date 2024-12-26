@@ -3,7 +3,7 @@ import prisma from '../../shared/prisma';
 
 // Function to calculate daily royalty and update wallets
 const distributeDailyStakeLogBonus = async () => {
-  logger.info('Start Stake logs corn');
+  logger.info('Start Stake logs corn daily bonus');
   try {
     const now = new Date();
 

@@ -14,7 +14,6 @@ const stakeLogProfitBounty = async () => {
         },
       },
     });
-    console.log(allBonuses);
     // const profitBountyBonus = await prisma.profitBountyBonusLevel.findFirst({});
     // if (!profitBountyBonus) {
     //   logger.info('profitBountyBonusLevel not found');

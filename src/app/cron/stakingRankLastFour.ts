@@ -1,4 +1,5 @@
 import { endOfDay, startOfDay, subDays } from 'date-fns';
+import { logger } from '../../shared/logger';
 import prisma from '../../shared/prisma';
 
 // Define rank constants for consistency
@@ -63,9 +64,9 @@ const evaluateRanks = async (userId: string): Promise<void> => {
 
     if (!user) return;
 
-    // Fetch direct referrals
+    // Fetch direct referrals should be active
     const directReferrals = await prisma.user.findMany({
-      where: { referralCode: user.myReferralCode },
+      where: { referralCode: user.myReferralCode, isActive: true },
       select: { id: true, rank: true, email: true },
     });
 
@@ -109,8 +110,12 @@ const evaluateRanks = async (userId: string): Promise<void> => {
       });
     }
 
-    console.log(rankCounts, 'direct reffer users rank Count');
-    console.log(teamRanks, 'team users rank count');
+    console.log(
+      rankCounts,
+      'direct reffer rank Count',
+      teamRanks,
+      'team users rank count',
+    );
 
     // Rank assignment logic
     if (rankCounts.rank2 >= 3 && user.rank !== RANKS.RANK_3) {
@@ -118,7 +123,7 @@ const evaluateRanks = async (userId: string): Promise<void> => {
         where: { id: userId },
         data: { rank: RANKS.RANK_3 },
       });
-      console.log(`User ${userId} earned Rank 3`);
+      logger.info(`User ${user.email} earned Rank 3`);
     }
 
     if (
@@ -130,7 +135,7 @@ const evaluateRanks = async (userId: string): Promise<void> => {
         where: { id: userId },
         data: { rank: RANKS.RANK_4 },
       });
-      console.log(`User ${userId} earned Rank 4`);
+      logger.info(`User ${user.email} earned Rank 4`);
     }
 
     if (
@@ -142,7 +147,7 @@ const evaluateRanks = async (userId: string): Promise<void> => {
         where: { id: userId },
         data: { rank: RANKS.RANK_5 },
       });
-      console.log(`User ${userId} earned Rank 5`);
+      logger.info(`User ${user.email} earned Rank 5`);
     }
 
     if (
@@ -154,7 +159,7 @@ const evaluateRanks = async (userId: string): Promise<void> => {
         where: { id: userId },
         data: { rank: RANKS.RANK_6 },
       });
-      console.log(`User ${userId} earned Rank 6`);
+      logger.info(`User ${user.email} earned Rank 6`);
     }
   } catch (error) {
     console.error(`Error evaluating ranks for user ${userId}:`, error);
@@ -220,14 +225,14 @@ const getDownlineUsers = async (
 
 // Main function to handle stake events
 const handlelRankLastFour = async (): Promise<void> => {
-  // console.log('hello');
+  console.log('hello');
 
   try {
     const yesterday = subDays(new Date(), 1);
     const startOfYesterday = startOfDay(yesterday);
     const endOfYesterday = endOfDay(yesterday);
 
-    const lastDayStakes = await prisma.userStake.findMany({
+    const lastDayStakes = await prisma.userStakeLogs.findMany({
       where: {
         createdAt: {
           gte: startOfYesterday,

@@ -24,6 +24,7 @@ export const handleRankOneTwo = async (): Promise<void> => {
           id: true,
           myReferralCode: true,
           referralCode: true,
+          email: true,
         },
       },
     },
@@ -36,7 +37,7 @@ export const handleRankOneTwo = async (): Promise<void> => {
 
   for (const stake of lastDayStakes) {
     const response = await teamStakeCount(stake.user);
-    logger.info(response);
+    logger.info('res', response, stake.user.email);
   }
 
   return;
@@ -137,6 +138,7 @@ const calculateTotalStake = async (leaderId: string) => {
 
   // Get all downline users (direct and indirect referrals)
   const downlineUserIds = await getDownlineUsers(leader.myReferralCode);
+  // console.log(downlineUserIds, 'downlineUserIds');
 
   if (downlineUserIds.length === 0) {
     logger.info(`No downline users found if ${leader.email}`);
@@ -156,7 +158,7 @@ const calculateTotalStake = async (leaderId: string) => {
   const totalStakedAmount = totalStake._sum.stakeAmount || 0;
 
   // Award badges based on total stake
-  if (totalStakedAmount >= 10000 && leader.rank == null) {
+  if (totalStakedAmount >= 100000 && leader.rank == null) {
     await prisma.user.update({
       where: { id: leaderId },
       data: { rank: 'Rank 1' },
@@ -168,13 +170,13 @@ const calculateTotalStake = async (leaderId: string) => {
     return { totalStake: totalStakedAmount, badgeEarned: true };
   }
 
-  if (totalStakedAmount >= 20000 && leader.rank == 'Rank 1') {
+  if (totalStakedAmount >= 500000 && leader.rank == 'Rank 1') {
     await prisma.user.update({
       where: { id: leaderId },
       data: { rank: 'Rank 2' },
     });
     logger.info(
-      `Leader ${leaderId} earned Rank 2 with a total stake of ${totalStakedAmount}.`,
+      `Leader ${leader.email} earned Rank 2 with a total stake of ${totalStakedAmount}.`,
     );
     return { totalStake: totalStakedAmount, badgeEarned: true };
   }
@@ -191,14 +193,13 @@ const getDownlineUsers = async (
   downlineIds: string[] = [],
 ): Promise<string[]> => {
   // Fetch all direct referrals
+  // shoule be active
   const directReferrals = await prisma.user.findMany({
     where: {
       referralCode: myReferralCode,
     },
     select: { id: true, myReferralCode: true },
   });
-
-  // console.log(directReferrals, 'directReferrals');
 
   if (directReferrals.length === 0) {
     return downlineIds; // No further referrals, return the current downline
