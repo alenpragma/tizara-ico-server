@@ -63,6 +63,7 @@ const distributeDailyStakeLogBonus = async () => {
   } catch (error) {
     errorlogger.error('Error distributing daily stake logs bonus:', error);
   }
+  logger.info('Complete Stake logs corn daily bonus provide');
 };
 
 export default distributeDailyStakeLogBonus;
