@@ -49,9 +49,31 @@ const updateOneInDB = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const findwallet = catchAsync(async (req: Request, res: Response) => {
+  const result = await Services.findwallet();
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: 'Max wallet successfully',
+    data: result,
+  });
+});
+
+// const allWallet = catchAsync(async (req: Request, res: Response) => {
+//   const result = await transferNewIcoToNativeWallet();
+//   sendResponse(res, {
+//     statusCode: httpStatus.OK,
+//     success: true,
+//     message: 'all  wallet updated',
+//     data: result,
+//   });
+// });
+
 export const Controller = {
   getAllFromDB,
   getwalletCount,
   updateUserWalletById,
   updateOneInDB,
+  findwallet,
+  // allWallet,
 };

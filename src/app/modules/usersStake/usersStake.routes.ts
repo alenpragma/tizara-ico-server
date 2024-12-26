@@ -17,6 +17,24 @@ router.post(
 
 router.get('/admin', auth(ENUM_USER_ROLE.ADMIN), Controller.getAllForAdmin);
 
-router.patch('/:id', Controller.updateOneInDB);
+router.get(
+  '/admin-deleted',
+  auth(ENUM_USER_ROLE.ADMIN),
+  Controller.getAllDeletedDataForAdmin,
+);
+
+router.patch('/:id', auth(ENUM_USER_ROLE.ADMIN), Controller.updateOneInDB);
+
+router.patch('/delete/:id', auth(ENUM_USER_ROLE.ADMIN), Controller.softDelete);
+
+router.patch(
+  '/undo-data/:id',
+  auth(ENUM_USER_ROLE.ADMIN),
+  Controller.reactivateDeletedUserStake,
+);
+
+// router.get('/stake-wallet', Controller.findwallet);
+
+// router.post('/manual-stake', Controller.mamdfasfindwallet);
 
 export const StakeNowRoutes = router;

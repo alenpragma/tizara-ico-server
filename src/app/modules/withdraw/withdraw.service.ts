@@ -8,7 +8,6 @@ import { paginationHelpers } from '../../../helpers/paginationHelper';
 import { IGenericResponse } from '../../../interfaces/common';
 import { IPaginationOptions } from '../../../interfaces/pagination';
 import prisma from '../../../shared/prisma';
-import { withdrawSearchableFields } from './withdraw.constants';
 import { IWithdrawFilterRequest } from './withdraw.interface';
 
 type IWithdrawData = {
@@ -156,7 +155,7 @@ const updateWithdrowRequests = async (
   const findRequestById = await prisma.tizaraWithdrowHistory.findUnique({
     where: { id },
   });
-  console.log(findRequestById, 'findRequestById');
+  // console.log(findRequestById, 'findRequestById');
 
   if (!findRequestById) {
     throw new ApiError(httpStatus.BAD_REQUEST, 'Request not found');
@@ -172,7 +171,7 @@ const updateWithdrowRequests = async (
       const userWallet = await prisma.wallet.findUnique({
         where: { userId: findRequestById.userId },
       });
-      console.log(userWallet);
+      // console.log(userWallet);
 
       if (!userWallet) {
         throw new ApiError(httpStatus.NOT_FOUND, 'User wallet not found');
@@ -249,6 +248,10 @@ const getUserWithdrawHistory = async (
   };
 };
 
+/**
+ * @access ADMIN
+ * /withdrow-request/admin-get-withdraw-history
+ */
 const getAllAdminWithdrawHistory = async (
   filters: IWithdrawFilterRequest,
   options: IPaginationOptions,
@@ -257,16 +260,20 @@ const getAllAdminWithdrawHistory = async (
   const { searchTerm, ...filterData } = filters;
   const { page, limit, skip } = paginationHelpers.calculatePagination(options);
 
-  const andCondations = [];
+  const andCondations: Prisma.TizaraWithdrowHistoryWhereInput[] = [];
 
   if (searchTerm) {
     andCondations.push({
-      OR: withdrawSearchableFields.map(field => ({
-        [field]: {
-          contains: searchTerm,
-          mode: 'insensitive',
+      OR: [
+        {
+          user: {
+            email: {
+              contains: searchTerm,
+              mode: 'insensitive',
+            },
+          },
         },
-      })),
+      ],
     });
   }
 
@@ -306,7 +313,7 @@ const getAllAdminWithdrawHistory = async (
           },
   });
 
-  const total = await prisma.convartHistory.count({
+  const total = await prisma.tizaraWithdrowHistory.count({
     where: {
       AND: [...(andCondations.length > 0 ? [{ AND: andCondations }] : [])],
     },

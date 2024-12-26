@@ -99,6 +99,10 @@ const transferUserToUserService = async (
     throw new ApiError(httpStatus.BAD_REQUEST, 'User Not Found!');
   }
 
+  if (findUser.kycStatus != 'APPROVE') {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'You are not KYC verified');
+  }
+
   // Find the receiving user
   const findReciverUser = await prisma.user.findUnique({
     where: {
@@ -191,16 +195,42 @@ const getAllUserToUserHistoryFromDB = async (
   const { limit, page, skip } = paginationHelpers.calculatePagination(options);
   const { searchTerm, ...filterData } = filters;
 
-  const andCondations = [];
+  const andCondations: Prisma.DepositToDepositWalletWhereInput[] = [];
 
   if (searchTerm) {
     andCondations.push({
-      OR: depositSearchableFields.map(field => ({
-        [field]: {
-          contains: searchTerm,
-          mode: 'insensitive',
+      OR: [
+        {
+          user: {
+            OR: [
+              {
+                email: {
+                  contains: searchTerm,
+                  mode: 'insensitive',
+                },
+              },
+              // {
+              //   name: {
+              //     contains: searchTerm,
+              //     mode: 'insensitive',
+              //   },
+              // },
+            ],
+          },
         },
-      })),
+        {
+          receiver: {
+            OR: [
+              {
+                email: {
+                  contains: searchTerm,
+                  mode: 'insensitive',
+                },
+              },
+            ],
+          },
+        },
+      ],
     });
   }
 
@@ -244,7 +274,7 @@ const getAllUserToUserHistoryFromDB = async (
             createdAt: 'desc',
           },
   });
-  const total = await prisma.payment.count({
+  const total = await prisma.depositToDepositWallet.count({
     where: {
       AND: [...(andCondations.length > 0 ? [{ AND: andCondations }] : [])],
     },

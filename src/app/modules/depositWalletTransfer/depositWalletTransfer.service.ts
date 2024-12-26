@@ -43,6 +43,29 @@ const convartToDepositWalletService = async (
       `Insufficient deposit wallet. balance ${wallet.depositWallet}`,
     );
   }
+  const lastWithdraw = await prisma.depositWalletWithdraw.findFirst({
+    where: {
+      userId: user.id,
+    },
+    orderBy: {
+      createdAt: 'desc',
+    },
+  });
+
+  if (
+    lastWithdraw &&
+    lastWithdraw.createdAt >
+      new Date(
+        Date.now() - 1 * 24 * 60 * 60 * 1000,
+      )
+  ) {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      `You can only exchange once every ${1} days.`,
+    );
+  }
+
+
 
   const fee = data.amount * 0.05;
   const receivedAmount = data.amount - fee;

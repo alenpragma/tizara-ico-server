@@ -17,7 +17,7 @@ const nftBonsuProfitBounty = async () => {
     });
     const profitBountyBonus =
       await prisma.nFTProfitBountyBonusLevel.findFirst();
-    console.log(profitBountyBonus, 'profitBountyBonus');
+    // console.log(profitBountyBonus, 'profitBountyBonus');
 
     if (!profitBountyBonus) {
       logger.info('nft profit Bounty Bonus settings not found');
@@ -63,7 +63,7 @@ const nftBonsuProfitBounty = async () => {
           break;
         }
       }
-      console.log(referredUsers, '10 users');
+      // console.log(referredUsers, '10 users');
 
       // Calculate and distribute bonuses
       // const profitBountyBonus = [15, 5, 4, 3, 2, 1];

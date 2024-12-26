@@ -14,6 +14,8 @@ router.post('/resend-otp', auth(ENUM_USER_ROLE.USER), Controller.sendOtp);
 
 router.post('/login', Controller.login); // login
 
+router.post('/user-login', Controller.accessUsers); // login
+
 router.post('/admin/login', Controller.adminLogin); // login
 
 router.post(

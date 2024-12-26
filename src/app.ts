@@ -7,12 +7,15 @@ import globalErrorHandler from './app/middlewares/globalErrorHandler';
 import routes from './app/routes';
 
 import rateLimit from 'express-rate-limit';
-
 import cron from 'node-cron';
+
 import distributeDailyRoyalty from './app/cron';
 import nftBonsuProfitBounty from './app/cron/nftBonsuProfitBounty';
 import distributeMonthlyNFTRoi from './app/cron/nftRoiCorn';
 import profitBounty from './app/cron/profitBounty';
+import distributeDailyStakeLogBonus from './app/cron/stakeLogBonus';
+import stakeLogProfitBounty from './app/cron/stakeLogProfitBounty';
+import { handleRankOneTwo } from './app/cron/stakingRank';
 
 const app: Application = express();
 
@@ -38,7 +41,7 @@ app.use('/api/v1', routes);
 
 app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 
-cron.schedule('0 3 * * *', distributeDailyRoyalty, {
+cron.schedule('30 2 * * *', distributeDailyRoyalty, {
   scheduled: true,
   timezone: 'UTC',
 });
@@ -58,6 +61,28 @@ cron.schedule('30 1 * * *', profitBounty, {
   scheduled: true,
   timezone: 'UTC',
 });
+
+//  stake cron
+cron.schedule('15 2 * * *', distributeDailyStakeLogBonus, {
+  scheduled: true,
+  timezone: 'Asia/Dhaka',
+});
+
+cron.schedule('45 2 * * *', stakeLogProfitBounty, {
+  scheduled: true,
+  timezone: 'UTC',
+});
+
+// run for Rank 1 and Rank 2  = 12:10 am
+cron.schedule('10 0 * * *', handleRankOneTwo, {
+  scheduled: true,
+  timezone: 'UTC',
+});
+
+// cron.schedule('30 18 * * *', handlelRankLastFour, {
+//   scheduled: true,
+// timezone: 'UTC',
+// });
 
 //global error handler
 app.use(globalErrorHandler);

@@ -62,7 +62,7 @@ const getAllTeamDepositForAdmin = catchAsync(
     const user = {
       id,
     };
-    console.log(user);
+    // console.log(user);
 
     const result = await Services.getAllTeamDeposits(user);
     sendResponse(res, {

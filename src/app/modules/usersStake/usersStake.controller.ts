@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import httpStatus from 'http-status';
+import { ManualStake } from '.';
 import catchAsync from '../../../shared/catchAsync';
 import pick from '../../../shared/pick';
 import sendResponse from '../../../shared/sendResponse';
@@ -63,9 +64,75 @@ const getAllForAdmin = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const getAllDeletedDataForAdmin = catchAsync(
+  async (req: Request, res: Response) => {
+    const filters = pick(req.query, ['searchTerm', 'email']);
+    const options = pick(req.query, ['limit', 'page', 'sortBy', 'sortOrder']);
+
+    const result = await Services.getAllDeletedAdminData(filters, options);
+    sendResponse(res, {
+      statusCode: httpStatus.OK,
+      success: true,
+      message: 'All users stake get successfully',
+      data: result,
+    });
+  },
+);
+
+const softDelete = catchAsync(async (req: Request, res: Response) => {
+  const { id } = req.params;
+
+  const result = await Services.softDeleteUserStake(id);
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: 'Successfully deleted',
+    data: result,
+  });
+});
+
+const reactivateDeletedUserStake = catchAsync(
+  async (req: Request, res: Response) => {
+    const { id } = req.params;
+
+    const result = await Services.reactivateUserStake(id);
+    sendResponse(res, {
+      statusCode: httpStatus.OK,
+      success: true,
+      message: 'Undo deleted Stake',
+      data: result,
+    });
+  },
+);
+
+const findwallet = catchAsync(async (req: Request, res: Response) => {
+  const result = await Services.findwallet();
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: 'find wallet Stake',
+    data: result,
+  });
+});
+
+const mamdfasfindwallet = catchAsync(async (req: Request, res: Response) => {
+  const result = await ManualStake.craesdrestak(req.body);
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: 'manual Staked',
+    data: result,
+  });
+});
+
 export const Controller = {
   createToDb,
   getAllFromDB,
   updateOneInDB,
   getAllForAdmin,
+  softDelete,
+  getAllDeletedDataForAdmin,
+  reactivateDeletedUserStake,
+  findwallet,
+  mamdfasfindwallet,
 };
