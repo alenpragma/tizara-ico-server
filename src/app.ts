@@ -10,6 +10,7 @@ import rateLimit from 'express-rate-limit';
 import cron from 'node-cron';
 
 import distributeDailyRoyalty from './app/cron';
+import { handleActiveTeamByStake } from './app/cron/activeTeamUsersByStake';
 import nftBonsuProfitBounty from './app/cron/nftBonsuProfitBounty';
 import distributeMonthlyNFTRoi from './app/cron/nftRoiCorn';
 import profitBounty from './app/cron/profitBounty';
@@ -41,6 +42,18 @@ app.use('/api/v1', routes);
 
 app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 
+// team activate by stake  start
+cron.schedule('0 */6 * * *', handleActiveTeamByStake, {
+  scheduled: true,
+  timezone: 'UTC',
+});
+
+cron.schedule('10 0 * * *', handleActiveTeamByStake, {
+  scheduled: true,
+  timezone: 'UTC',
+});
+// team activate by stake  end
+
 cron.schedule('30 2 * * *', distributeDailyRoyalty, {
   scheduled: true,
   timezone: 'UTC',
@@ -65,7 +78,7 @@ cron.schedule('30 1 * * *', profitBounty, {
 //  stake cron
 cron.schedule('15 2 * * *', distributeDailyStakeLogBonus, {
   scheduled: true,
-  timezone: 'Asia/Dhaka',
+  timezone: 'UTC',
 });
 
 cron.schedule('45 2 * * *', stakeLogProfitBounty, {

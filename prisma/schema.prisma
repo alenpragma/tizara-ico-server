@@ -41,6 +41,8 @@ model User {
   isKycVerifyed Boolean    @default(false)
   kycStatus     KycStatus?
 
+  isPartOfActiveTeam Boolean @default(false)
+
   message      String?
   rank         String?
   isSpecialRcm Boolean   @default(false)
@@ -784,7 +786,8 @@ model UserStakeLogs {
   stakeAmount Float
   dailyRoy    Float
 
-  status Status @default(ACTIVE)
+  status             Status  @default(ACTIVE)
+  isCheckedForActive Boolean @default(false)
 
   user   User   @relation(fields: [userId], references: [id])
   userId String

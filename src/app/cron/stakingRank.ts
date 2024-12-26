@@ -197,6 +197,7 @@ const getDownlineUsers = async (
   const directReferrals = await prisma.user.findMany({
     where: {
       referralCode: myReferralCode,
+      isPartOfActiveTeam: true,
     },
     select: { id: true, myReferralCode: true },
   });
