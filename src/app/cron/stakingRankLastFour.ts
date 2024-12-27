@@ -1,5 +1,5 @@
 import { endOfDay, startOfDay, subDays } from 'date-fns';
-import { logger } from '../../shared/logger';
+import { errorlogger, logger } from '../../shared/logger';
 import prisma from '../../shared/prisma';
 
 // Define rank constants for consistency
@@ -110,12 +110,12 @@ const evaluateRanks = async (userId: string): Promise<void> => {
       });
     }
 
-    console.log(
-      rankCounts,
-      'direct reffer rank Count',
-      teamRanks,
-      'team users rank count',
-    );
+    // console.log(
+    //   rankCounts,
+    //   'direct reffer rank Count',
+    //   teamRanks,
+    //   'team users rank count',
+    // );
 
     // Rank assignment logic
     if (rankCounts.rank2 >= 3 && user.rank !== RANKS.RANK_3) {
@@ -162,7 +162,7 @@ const evaluateRanks = async (userId: string): Promise<void> => {
       logger.info(`User ${user.email} earned Rank 6`);
     }
   } catch (error) {
-    console.error(`Error evaluating ranks for user ${userId}:`, error);
+    errorlogger.error(`Error evaluating ranks for user ${userId}:`, error);
   }
 };
 
@@ -184,7 +184,7 @@ const getUplineUsers = async (
     }
     return await getUplineUsers(uplineUser.referralCode, uplineUsers);
   } catch (error) {
-    console.error(
+    errorlogger.error(
       `Error fetching upline for referral code ${referralCode}:`,
       error,
     );
@@ -225,7 +225,7 @@ const getDownlineUsers = async (
 
 // Main function to handle stake events
 const handlelRankLastFour = async (): Promise<void> => {
-  console.log('hello');
+  // console.log('hello');
 
   try {
     const yesterday = subDays(new Date(), 1);
@@ -247,7 +247,7 @@ const handlelRankLastFour = async (): Promise<void> => {
     });
 
     if (lastDayStakes.length === 0) {
-      console.log('No stakes found for the last day.');
+      // console.log('No stakes found for the last day.');
       return;
     }
 
@@ -255,9 +255,9 @@ const handlelRankLastFour = async (): Promise<void> => {
       await assignRanks(stake.user.id);
     }
 
-    console.log('Rank evaluation completed for all stakes.');
+    logger.info('Rank evaluation completed for all stakes.');
   } catch (error) {
-    console.error('Error handling stake events:', error);
+    errorlogger.error('Error handling stake events:', error);
   }
 };
 

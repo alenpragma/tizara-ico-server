@@ -29,7 +29,7 @@ app.use(express.urlencoded({ extended: true }));
 
 const limiter = rateLimit({
   windowMs: 3 * 60 * 60 * 1000,
-  max: 6,
+  max: 10,
   message: 'Too many requests, please try again later.',
   headers: true,
 });
