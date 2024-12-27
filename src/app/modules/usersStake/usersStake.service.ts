@@ -120,7 +120,7 @@ const create = async (paylode: StakePlan, user: any): Promise<any> => {
 
   // update all 2 year
   const toalRoi = (paylode.stakeAmount / 100) * userPlan.apy;
-  const dailyRoy = toalRoi / 730;
+  const dailyRoy = toalRoi / Number(userPlan.duration);
 
   data.planName = userPlan.planName;
   data.duration = userPlan.duration;
