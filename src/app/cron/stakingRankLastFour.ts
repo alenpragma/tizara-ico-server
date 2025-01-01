@@ -142,11 +142,11 @@ const evaluateRanks = async (userId: string): Promise<void> => {
       });
     }
 
-    logger.info(
-      'direct reffer rank Count',
-      { ...teamRanks },
-      'team users rank count',
-    );
+    logger.info('Rank evaluation counts', `${user.email}`, {
+      userId,
+      rankCounts,
+      teamRanks,
+    });
 
     // Rank 3 assignment logic
     if (
@@ -234,8 +234,7 @@ const evaluateRanks = async (userId: string): Promise<void> => {
       logger.info(`User ${user.email} earned Rank 5`);
     }
 
-    //  rank 5 provide
-
+    //  rank 6 provide = pole_star
     if (
       rankCounts.rank5 >= 4 &&
       teamRanks.rank5 >= 6 &&
@@ -247,21 +246,96 @@ const evaluateRanks = async (userId: string): Promise<void> => {
         data: { rank: RANKS2.RANK_6 },
       });
 
-      // Update wallet balance for Rank 5
+      // Update wallet balance for Rank 6
       await prisma.wallet.update({
         where: { userId: userId },
-        data: { icoWallet: { increment: RANKSBONUS.RANK_5 } },
+        data: { icoWallet: { increment: RANKSBONUS.RANK_6 } },
       });
 
       await prisma.rankEarnedUser.create({
         data: {
           userId: userId,
-          bonus: RANKSBONUS.RANK_5,
-          desc: `Leader ${user.email} earned rank 5: (manager) with a total  direct rank: ${rankCounts.rank4} team rank ${teamRanks.rank4}`,
+          bonus: RANKSBONUS.RANK_6,
+          desc: `Leader ${user.email} earned rank 6: (pole_star) with a total  direct rank 5: ${rankCounts.rank5}, team rank 5: ${teamRanks.rank5}`,
         },
       });
 
       logger.info(`User ${user.email} earned Rank 6`);
+    }
+
+    //  rank 7 provide = Leader
+    if (
+      rankCounts.rank6 >= 4 &&
+      teamRanks.rank6 >= 11 &&
+      user.rank !== RANKS2.RANK_7 &&
+      user.rank == RANKS2.RANK_6
+    ) {
+      await prisma.user.update({
+        where: { id: userId },
+        data: { rank: RANKS2.RANK_7 },
+      });
+
+      // no token bonus
+
+      await prisma.rankEarnedUser.create({
+        data: {
+          userId: userId,
+          bonus: 7,
+          desc: `Leader ${user.email} earned rank 7: (leader) with a total  direct rank: ${rankCounts.rank6} team rank ${teamRanks.rank6}`,
+        },
+      });
+
+      logger.info(`User ${user.email} earned Rank 7`);
+    }
+
+    //  rank 8 provide = ambassador
+    if (
+      rankCounts.rank7 >= 5 &&
+      teamRanks.rank7 >= 20 &&
+      user.rank != RANKS2.RANK_8 &&
+      user.rank == RANKS2.RANK_7
+    ) {
+      await prisma.user.update({
+        where: { id: userId },
+        data: { rank: RANKS2.RANK_8 },
+      });
+
+      // no token bonus
+
+      await prisma.rankEarnedUser.create({
+        data: {
+          userId: userId,
+          bonus: 8,
+          desc: `Leader ${user.email} earned rank 7: (leader) with a total  direct rank: ${rankCounts.rank6} team rank ${teamRanks.rank6}`,
+        },
+      });
+
+      logger.info(`User ${user.email} earned Rank 7`);
+    }
+
+    //  rank 9 provide = director
+    if (
+      rankCounts.rank8 >= 5 &&
+      teamRanks.rank8 >= 45 &&
+      user.rank != RANKS2.RANK_9 &&
+      user.rank == RANKS2.RANK_8
+    ) {
+      await prisma.user.update({
+        where: { id: userId },
+        data: { rank: RANKS2.RANK_9 },
+      });
+
+      // no token bonus
+
+      await prisma.rankEarnedUser.create({
+        data: {
+          userId: userId,
+          bonus: 9,
+          desc: `Leader ${user.email} earned rank 9: (director) with a total  direct rank: ${rankCounts.rank8} team rank ${teamRanks.rank8}`,
+        },
+      });
+
+      logger.info(`User ${user.email} earned Rank 7`);
     }
   } catch (error) {
     errorlogger.error(`Error evaluating ranks for user ${userId}:`, error);
@@ -327,7 +401,7 @@ const getDownlineUsers = async (
 
 // Main function to handle stake events
 const handlelRankLastFour = async (): Promise<void> => {
-  logger.info('Rank cron 2:  start ');
+  logger.info('Rank cron 2:  start');
 
   try {
     const yesterday = subDays(new Date(), 1);
@@ -357,7 +431,9 @@ const handlelRankLastFour = async (): Promise<void> => {
       await assignRanks(stake.user.id);
     }
 
-    logger.info('Rank Cron 2:  Rank evaluation completed for all stakes.');
+    logger.info(
+      'Rank Cron 2:  Rank evaluation completed for all stakes. Rank cron 2: END',
+    );
   } catch (error) {
     errorlogger.error('Rank cron 2:  Error handling stake events:', error);
   }
