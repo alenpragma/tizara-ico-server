@@ -78,6 +78,7 @@ model User {
   userStakeLogs                UserStakeLogs[]
   dailyStakeLogsBonus          DailyStakeLogsBonus[]
   StakeLogsBountyHistory       StakeLogsBountyHistory[]
+  rankEarnedUser               RankEarnedUser[]
 
   @@map("users")
 }
@@ -834,6 +835,21 @@ model StakeLogsBountyHistory {
   updatedAt DateTime @updatedAt
 
   @@map("stakeLogsBountyHistorys")
+}
+
+model RankEarnedUser {
+  id String @id @default(uuid())
+
+  bonus Float
+  desc  String
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("rankEarnedUsers")
 }
 
 enum RoleType {

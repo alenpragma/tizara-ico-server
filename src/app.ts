@@ -48,7 +48,7 @@ cron.schedule('0 */6 * * *', handleActiveTeamByStake, {
   timezone: 'UTC',
 });
 
-cron.schedule('10 0 * * *', handleActiveTeamByStake, {
+cron.schedule('5 0 * * *', handleActiveTeamByStake, {
   scheduled: true,
   timezone: 'UTC',
 });

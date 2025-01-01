@@ -157,11 +157,25 @@ const calculateTotalStake = async (leaderId: string) => {
 
   const totalStakedAmount = totalStake._sum.stakeAmount || 0;
 
+  //  rank 1 = coordinator
   // Award badges based on total stake
   if (totalStakedAmount >= 100000 && leader.rank == null) {
     await prisma.user.update({
       where: { id: leaderId },
-      data: { rank: 'Rank 1' },
+      data: { rank: 'coordinator' },
+    });
+
+    await prisma.wallet.update({
+      where: { userId: leaderId },
+      data: { icoWallet: 5000 },
+    });
+
+    await prisma.rankEarnedUser.create({
+      data: {
+        userId: leaderId,
+        bonus: 5000,
+        desc: `Leader ${leader.email} earned coordinator with a total stake of ${totalStakedAmount}.`,
+      },
     });
 
     logger.info(
@@ -170,20 +184,32 @@ const calculateTotalStake = async (leaderId: string) => {
     return { totalStake: totalStakedAmount, badgeEarned: true };
   }
 
-  if (totalStakedAmount >= 500000 && leader.rank == 'Rank 1') {
+  //  rank 2 = executive
+
+  if (totalStakedAmount >= 500000 && leader.rank == 'coordinator') {
     await prisma.user.update({
       where: { id: leaderId },
-      data: { rank: 'Rank 2' },
+      data: { rank: 'executive' },
     });
+    // Update wallet balance for Rank 2 (10000 bonus)
+    await prisma.wallet.update({
+      where: { userId: leaderId },
+      data: { icoWallet: { increment: 10000 } },
+    });
+
+    await prisma.rankEarnedUser.create({
+      data: {
+        userId: leaderId,
+        bonus: 10000,
+        desc: `Leader ${leader.email} earned executive with a total stake of ${totalStakedAmount}.`,
+      },
+    });
+
     logger.info(
       `Leader ${leader.email} earned Rank 2 with a total stake of ${totalStakedAmount}.`,
     );
     return { totalStake: totalStakedAmount, badgeEarned: true };
   }
-
-  // console.log(
-  //   `Leader ${leaderId} has a total stake of ${totalStakedAmount}. No badge earned.`,
-  // );
   return { totalStake: totalStakedAmount, badgeEarned: false };
 };
 
