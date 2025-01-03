@@ -29,6 +29,7 @@ export const handleRankOneTwo = async (): Promise<void> => {
       },
     },
   });
+  console.log(lastDayStakes, 'lastDayStakes');
 
   if (lastDayStakes.length === 0) {
     logger.info('No stakes found for the last day.');

@@ -2,7 +2,7 @@ import { Request, Response } from 'express';
 import httpStatus from 'http-status';
 import catchAsync from '../../../shared/catchAsync';
 import sendResponse from '../../../shared/sendResponse';
-import { handleRankOneTwo } from '../../cron/stakingRank';
+import { handleRankOneTwoTest } from '../../cron/RankTest';
 import handlelRankLastFour from '../../cron/stakingRankLastFour';
 import { Services } from './test.service';
 
@@ -19,7 +19,7 @@ const getAllFromDB = catchAsync(async (req: Request, res: Response) => {
 });
 
 const countTotalteamStake = catchAsync(async (req: Request, res: Response) => {
-  const result = await handleRankOneTwo();
+  const result = await handleRankOneTwoTest();
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
