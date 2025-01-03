@@ -134,7 +134,7 @@ const transferUserToUserService = async (
       userId: user.id,
     },
   });
-  console.log(reciverWallet, wallet);
+  // console.log(reciverWallet, wallet);
 
   if (!wallet) {
     throw new ApiError(httpStatus.BAD_REQUEST, 'Wallet Not Found!');
@@ -147,7 +147,7 @@ const transferUserToUserService = async (
       'Insufficient deposit wallet balance',
     );
   }
-  console.log(reciverWallet, wallet);
+  // console.log(reciverWallet, wallet);
 
   // Proceed to update both wallets: deduct from sender and add to receiver
   const [updatedSenderWallet] = await prisma.$transaction([

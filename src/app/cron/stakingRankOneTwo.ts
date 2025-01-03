@@ -1,6 +1,7 @@
 import { endOfDay, startOfDay, subDays } from 'date-fns'; // For date manipulation
 import { errorlogger, logger } from '../../shared/logger';
 import prisma from '../../shared/prisma';
+import { getUplineUsers } from './utils/getUplineUsers';
 
 // Main function to handle stake event for user X
 export const handleRankOneTwo = async (): Promise<void> => {
@@ -29,7 +30,6 @@ export const handleRankOneTwo = async (): Promise<void> => {
       },
     },
   });
-  console.log(lastDayStakes, 'lastDayStakes');
 
   if (lastDayStakes.length === 0) {
     logger.info('No stakes found for the last day.');
@@ -38,8 +38,9 @@ export const handleRankOneTwo = async (): Promise<void> => {
 
   for (const stake of lastDayStakes) {
     const response = await teamStakeCount(stake.user);
-    logger.info('res', response, stake.user.email);
+    // console.log('res', response, stake.user.email);
   }
+  logger.info('END RANk stake count cron');
 
   return;
 };
@@ -64,10 +65,9 @@ const teamStakeCount = async (user: any): Promise<any> => {
     errorlogger.error('User not found');
     return;
   }
-  // console.log(findUser);
 
   // Fetch all upline users
-  const uplineUserIds = await getUplineUsers(findUser.referralCode);
+  const uplineUserIds = await getUplineUsers(findUser.referralCode); // send sponsor code
 
   const badgeResults: {
     uplineUserId: string;
@@ -77,14 +77,16 @@ const teamStakeCount = async (user: any): Promise<any> => {
 
   // Process each upline user to calculate their downline total stake
   for (const uplineUserId of uplineUserIds) {
-    const { totalStake, badgeEarned } = await calculateTotalStake(uplineUserId);
+    await calculateEveryTeamStake(uplineUserId);
+
+    // const { totalStake, badgeEarned } = await calculateTotalStake(uplineUserId);
 
     // if (badgeEarned) {
     //   console.log(`Badge awarded to upline user ${uplineUserId}`);
     // }
 
     // Track the result for each upline user
-    badgeResults.push({ uplineUserId, totalStake, badgeEarned });
+    // badgeResults.push({ uplineUserId, totalStake, badgeEarned });
   }
 
   return {
@@ -92,75 +94,67 @@ const teamStakeCount = async (user: any): Promise<any> => {
     badgeResults,
   };
 };
-
-// Get all upline users by tracking the referral code chain
-const getUplineUsers = async (
-  currentReferralCode: string,
-): Promise<string[]> => {
-  const uplineIds: string[] = [];
-  let referralCode = currentReferralCode;
-
-  while (referralCode) {
-    const uplineUser = await prisma.user.findUnique({
-      where: { myReferralCode: referralCode },
-      select: {
-        id: true,
-        referralCode: true,
-        email: true,
-        role: true,
-        rank: true,
-      },
-    });
-
-    // Stop if no further upline user exists
-    if (!uplineUser) break;
-
-    if (uplineUser.role === 'USER') {
-      uplineIds.push(uplineUser.id);
-    }
-    // Move to the next upline
-    referralCode = uplineUser.referralCode;
-  }
-
-  return uplineIds;
-};
-
-// Final function to calculate the total stake of downline users for an upline user
-const calculateTotalStake = async (leaderId: string) => {
-  // Fetch the leader's referral code
+const calculateEveryTeamStake = async (leaderId: string) => {
+  // Fetch leader's information
   const leader = await prisma.user.findUnique({
     where: { id: leaderId },
-    select: { myReferralCode: true, email: true, rank: true },
+    select: { id: true, email: true, myReferralCode: true, rank: true },
   });
 
   if (!leader) {
     throw new Error('Leader not found');
   }
 
-  // Get all downline users (direct and indirect referrals)
-  const downlineUserIds = await getDownlineUsers(leader.myReferralCode);
-  // console.log(downlineUserIds, 'downlineUserIds');
+  //  1 find
 
-  if (downlineUserIds.length === 0) {
-    logger.info(`No downline users found if ${leader.email}`);
-    return { totalStake: 0, badgeEarned: false };
-  }
-
-  // Sum the stakes for all downline users
-  const totalStake = await prisma.userStakeLogs.aggregate({
-    where: {
-      userId: { in: downlineUserIds },
-    },
-    _sum: {
-      stakeAmount: true,
-    },
+  // Fetch direct referrals of the leader
+  const directReferrals = await prisma.user.findMany({
+    where: { referralCode: leader.myReferralCode },
+    select: { id: true, myReferralCode: true, email: true },
   });
 
-  const totalStakedAmount = totalStake._sum.stakeAmount || 0;
+  let maxStakedTeamAmount = 0;
+  let maxStakedTeamId = null;
+  let totalOtherStakes = 0;
 
-  //  rank 1 = coordinator
-  // Award badges based on total stake
-  if (totalStakedAmount >= 100000 && leader.rank == null) {
+  const teamStakeAmounts: { referralId: string; stakeAmount: number }[] = [];
+
+  // Calculate the stake amount for each referral's team
+  for (const referral of directReferrals) {
+    const downlineIds = await getDownlineUsers(referral.myReferralCode);
+    downlineIds.push(referral.id); // Include the referral itself
+
+    const teamStakeAmount = await countTeamTotalStake(downlineIds);
+
+    teamStakeAmounts.push({
+      referralId: referral.id,
+      stakeAmount: teamStakeAmount,
+    });
+
+    if (teamStakeAmount > maxStakedTeamAmount) {
+      maxStakedTeamAmount = teamStakeAmount;
+      maxStakedTeamId = referral.id;
+    }
+  }
+
+  // Calculate totalOtherStakes by summing all team stakes except the maxStakedTeamAmount
+  totalOtherStakes = teamStakeAmounts
+    .filter(team => team.referralId !== maxStakedTeamId)
+    .reduce((sum, team) => sum + team.stakeAmount, 0);
+
+  console.log(
+    leader.email,
+    'Max Team :',
+    maxStakedTeamAmount,
+    'others team',
+    totalOtherStakes,
+  );
+
+  if (
+    maxStakedTeamAmount >= 40000 &&
+    totalOtherStakes >= 60000 &&
+    leader.rank == null
+  ) {
     await prisma.user.update({
       where: { id: leaderId },
       data: { rank: 'coordinator' },
@@ -175,19 +169,19 @@ const calculateTotalStake = async (leaderId: string) => {
       data: {
         userId: leaderId,
         bonus: 5000,
-        desc: `Leader ${leader.email} earned coordinator with a total stake of ${totalStakedAmount}.`,
+        desc: `Leader ${leader.email} earned coordinator with a max team staked ${maxStakedTeamAmount}, others team total stake: ${totalOtherStakes}`,
       },
     });
-
     logger.info(
-      `Leader ${leader.email} earned Rank 1 with a total stake of ${totalStakedAmount}.`,
+      `Leader ${leader.email} earned Rank 1 with a max stake team: ${maxStakedTeamAmount}. others total stake: ${totalOtherStakes}`,
     );
-    return { totalStake: totalStakedAmount, badgeEarned: true };
   }
 
-  //  rank 2 = executive
-
-  if (totalStakedAmount >= 500000 && leader.rank == 'coordinator') {
+  if (
+    maxStakedTeamAmount >= 200000 &&
+    totalOtherStakes >= 300000 &&
+    leader.rank == 'coordinator'
+  ) {
     await prisma.user.update({
       where: { id: leaderId },
       data: { rank: 'executive' },
@@ -202,16 +196,13 @@ const calculateTotalStake = async (leaderId: string) => {
       data: {
         userId: leaderId,
         bonus: 10000,
-        desc: `Leader ${leader.email} earned executive with a total stake of ${totalStakedAmount}.`,
+        desc: `Leader ${leader.email} earned executive with a max team staked ${maxStakedTeamAmount}, others team total stake: ${totalOtherStakes}`,
       },
     });
-
     logger.info(
-      `Leader ${leader.email} earned Rank 2 with a total stake of ${totalStakedAmount}.`,
+      `Leader ${leader.email} earned Rank 2 with a max stake team: ${maxStakedTeamAmount}. others total stake: ${totalOtherStakes}`,
     );
-    return { totalStake: totalStakedAmount, badgeEarned: true };
   }
-  return { totalStake: totalStakedAmount, badgeEarned: false };
 };
 
 // Optimized recursive downline calculation
@@ -224,7 +215,6 @@ const getDownlineUsers = async (
   const directReferrals = await prisma.user.findMany({
     where: {
       referralCode: myReferralCode,
-      isPartOfActiveTeam: true,
     },
     select: { id: true, myReferralCode: true },
   });
@@ -242,4 +232,13 @@ const getDownlineUsers = async (
   }
 
   return downlineIds; // Return all downline IDs
+};
+
+const countTeamTotalStake = async (downlineIds: any) => {
+  const teamStake = await prisma.userStakeLogs.aggregate({
+    where: { userId: { in: downlineIds } },
+    _sum: { stakeAmount: true },
+  });
+  const totalStake = teamStake._sum.stakeAmount || 0;
+  return totalStake;
 };

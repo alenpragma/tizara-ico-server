@@ -16,7 +16,7 @@ import distributeMonthlyNFTRoi from './app/cron/nftRoiCorn';
 import profitBounty from './app/cron/profitBounty';
 import distributeDailyStakeLogBonus from './app/cron/stakeLogBonus';
 import stakeLogProfitBounty from './app/cron/stakeLogProfitBounty';
-import { handleRankOneTwo } from './app/cron/stakingRank';
+import { handleRankOneTwo } from './app/cron/stakingRankOneTwo';
 
 const app: Application = express();
 

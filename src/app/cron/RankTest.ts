@@ -40,6 +40,7 @@ export const handleRankOneTwoTest = async (): Promise<void> => {
     const response = await teamStakeCount(stake.user);
     // console.log('res', response, stake.user.email);
   }
+  logger.info('END RANk stake count cron');
 
   return;
 };
@@ -67,7 +68,6 @@ const teamStakeCount = async (user: any): Promise<any> => {
 
   // Fetch all upline users
   const uplineUserIds = await getUplineUsers(findUser.referralCode); // send sponsor code
-  console.log(uplineUserIds, 'uplineUserIds');
 
   const badgeResults: {
     uplineUserId: string;
@@ -98,7 +98,7 @@ const calculateEveryTeamStake = async (leaderId: string) => {
   // Fetch leader's information
   const leader = await prisma.user.findUnique({
     where: { id: leaderId },
-    select: { id: true, myReferralCode: true, rank: true },
+    select: { id: true, email: true, myReferralCode: true, rank: true },
   });
 
   if (!leader) {
@@ -142,39 +142,67 @@ const calculateEveryTeamStake = async (leaderId: string) => {
     .filter(team => team.referralId !== maxStakedTeamId)
     .reduce((sum, team) => sum + team.stakeAmount, 0);
 
-  // Calculate and assign rank based on criteria
+  console.log(
+    leader.email,
+    'Max Team :',
+    maxStakedTeamAmount,
+    'others team',
+    totalOtherStakes,
+  );
+
   if (
-    maxStakedTeamAmount >= 4000 &&
-    totalOtherStakes >= 6000 &&
+    maxStakedTeamAmount >= 40000 &&
+    totalOtherStakes >= 60000 &&
     leader.rank == null
   ) {
     await prisma.user.update({
       where: { id: leaderId },
-      data: { rank: 'rank 1' },
+      data: { rank: 'coordinator' },
     });
-    console.log(`Leader ${leaderId} assigned rank 1`);
-  } else if (
-    maxStakedTeamAmount >= 200000 &&
-    totalOtherStakes >= 300000 &&
-    leader.rank == null
-  ) {
-    await prisma.user.update({
-      where: { id: leaderId },
-      data: { rank: 'rank 2' },
+
+    await prisma.wallet.update({
+      where: { userId: leaderId },
+      data: { icoWallet: 5000 },
     });
-    console.log(`Leader ${leaderId} assigned rank 2`);
+
+    await prisma.rankEarnedUser.create({
+      data: {
+        userId: leaderId,
+        bonus: 5000,
+        desc: `Leader ${leader.email} earned coordinator with a max team staked ${maxStakedTeamAmount}, others team total stake: ${totalOtherStakes}`,
+      },
+    });
+    logger.info(
+      `Leader ${leader.email} earned Rank 1 with a max stake team: ${maxStakedTeamAmount}. others total stake: ${totalOtherStakes}`,
+    );
   }
 
-  // Final results
-  console.log(`Max Staked Team ID: ${maxStakedTeamId}`);
-  console.log(`Max Staked Team Amount: ${maxStakedTeamAmount}`);
-  console.log(totalOtherStakes);
+  if (
+    maxStakedTeamAmount >= 200000 &&
+    totalOtherStakes >= 300000 &&
+    leader.rank == 'coordinator'
+  ) {
+    await prisma.user.update({
+      where: { id: leaderId },
+      data: { rank: 'executive' },
+    });
+    // Update wallet balance for Rank 2 (10000 bonus)
+    await prisma.wallet.update({
+      where: { userId: leaderId },
+      data: { icoWallet: { increment: 10000 } },
+    });
 
-  return {
-    maxStakedTeamId,
-    maxStakedTeamAmount,
-    totalOtherStakes,
-  };
+    await prisma.rankEarnedUser.create({
+      data: {
+        userId: leaderId,
+        bonus: 10000,
+        desc: `Leader ${leader.email} earned executive with a max team staked ${maxStakedTeamAmount}, others team total stake: ${totalOtherStakes}`,
+      },
+    });
+    logger.info(
+      `Leader ${leader.email} earned Rank 2 with a max stake team: ${maxStakedTeamAmount}. others total stake: ${totalOtherStakes}`,
+    );
+  }
 };
 
 // Optimized recursive downline calculation
