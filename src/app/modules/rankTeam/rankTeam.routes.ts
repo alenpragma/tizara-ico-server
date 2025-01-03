@@ -1,0 +1,23 @@
+import express from 'express';
+import { ENUM_USER_ROLE } from '../../../enums/user';
+import auth from '../../middlewares/auth';
+import { Controller } from './rankTeam.controller';
+const router = express();
+
+// get tree 500 user
+
+router.get(
+  '/team-and-staked',
+  auth(ENUM_USER_ROLE.USER),
+  Controller.getAllFromDB,
+);
+
+// get all ranked users
+
+router.get(
+  '/ranked-users',
+  auth(ENUM_USER_ROLE.ADMIN),
+  Controller.getRankedUsers,
+);
+
+export const RankRoutes = router;

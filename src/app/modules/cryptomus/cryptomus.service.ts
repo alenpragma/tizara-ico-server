@@ -41,7 +41,12 @@ const createPaymentForUser = async (
 
 const iPn = async (data: any) => {
   const { payment_status, payment_id } = data;
-  logger.info('ipn info all hook', data);
+  logger.info(
+    'Payment: ipn info all hook',
+    payment_status,
+    data.order_id,
+    payment_id,
+  );
 
   if (payment_status === 'finished' || payment_status === 'partially_paid') {
     const response = await axios.get(

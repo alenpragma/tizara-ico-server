@@ -2,8 +2,8 @@ import { Request, Response } from 'express';
 import httpStatus from 'http-status';
 import catchAsync from '../../../shared/catchAsync';
 import sendResponse from '../../../shared/sendResponse';
-import { handleRankOneTwo } from '../../cron/stakingRank';
 import handlelRankLastFour from '../../cron/stakingRankLastFour';
+import { handleRankOneTwo } from '../../cron/stakingRankOneTwo';
 import { Services } from './test.service';
 
 const getAllFromDB = catchAsync(async (req: Request, res: Response) => {

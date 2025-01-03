@@ -16,7 +16,7 @@ import distributeMonthlyNFTRoi from './app/cron/nftRoiCorn';
 import profitBounty from './app/cron/profitBounty';
 import distributeDailyStakeLogBonus from './app/cron/stakeLogBonus';
 import stakeLogProfitBounty from './app/cron/stakeLogProfitBounty';
-import { handleRankOneTwo } from './app/cron/stakingRank';
+import { handleRankOneTwo } from './app/cron/stakingRankOneTwo';
 
 const app: Application = express();
 
@@ -48,7 +48,7 @@ cron.schedule('0 */6 * * *', handleActiveTeamByStake, {
   timezone: 'UTC',
 });
 
-cron.schedule('10 0 * * *', handleActiveTeamByStake, {
+cron.schedule('5 0 * * *', handleActiveTeamByStake, {
   scheduled: true,
   timezone: 'UTC',
 });
