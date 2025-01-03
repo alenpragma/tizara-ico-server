@@ -20,6 +20,7 @@ import { NFTWalletRoutes } from '../modules/nftWallet/nftWallet.routes';
 import { PopupModalRoutes } from '../modules/popupModal/popupModal.routes';
 import { profileRoutes } from '../modules/profile/profile.routes';
 import { ProfitBountySettingsRoutes } from '../modules/profitBountyBonus/profitBountySettings.routes';
+import { RankRoutes } from '../modules/rankTeam/rankTeam.routes';
 import { RcmRoutes } from '../modules/rcmSetting/rcm.routes';
 import { RoyBonusHistoryRoutes } from '../modules/royHistory/royHistory.routes';
 import { SpecialRcm } from '../modules/specialRcm/specialRcm.routes';
@@ -201,6 +202,11 @@ const moduleRoutes = [
   {
     path: '/stake-logs',
     route: StakeLogsRoutes,
+  },
+
+  {
+    path: '/rank',
+    route: RankRoutes,
   },
 
   //
