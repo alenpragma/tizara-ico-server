@@ -842,6 +842,7 @@ model RankEarnedUser {
 
   bonus Float
   desc  String
+  rank  String?
 
   userId String
   user   User   @relation(fields: [userId], references: [id])

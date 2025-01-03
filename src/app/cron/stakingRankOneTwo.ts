@@ -78,15 +78,6 @@ const teamStakeCount = async (user: any): Promise<any> => {
   // Process each upline user to calculate their downline total stake
   for (const uplineUserId of uplineUserIds) {
     await calculateEveryTeamStake(uplineUserId);
-
-    // const { totalStake, badgeEarned } = await calculateTotalStake(uplineUserId);
-
-    // if (badgeEarned) {
-    //   console.log(`Badge awarded to upline user ${uplineUserId}`);
-    // }
-
-    // Track the result for each upline user
-    // badgeResults.push({ uplineUserId, totalStake, badgeEarned });
   }
 
   return {
@@ -105,9 +96,7 @@ const calculateEveryTeamStake = async (leaderId: string) => {
     throw new Error('Leader not found');
   }
 
-  //  1 find
-
-  // Fetch direct referrals of the leader
+  // Fetch direct referrals of the leader as team member
   const directReferrals = await prisma.user.findMany({
     where: { referralCode: leader.myReferralCode },
     select: { id: true, myReferralCode: true, email: true },
@@ -142,7 +131,7 @@ const calculateEveryTeamStake = async (leaderId: string) => {
     .filter(team => team.referralId !== maxStakedTeamId)
     .reduce((sum, team) => sum + team.stakeAmount, 0);
 
-  console.log(
+  logger.info(
     leader.email,
     'Max Team :',
     maxStakedTeamAmount,
@@ -169,7 +158,8 @@ const calculateEveryTeamStake = async (leaderId: string) => {
       data: {
         userId: leaderId,
         bonus: 5000,
-        desc: `Leader ${leader.email} earned coordinator with a max team staked ${maxStakedTeamAmount}, others team total stake: ${totalOtherStakes}`,
+        rank: 'coordinator',
+        desc: `Leader ${leader.email} earned Coordinator with a max team staked ${maxStakedTeamAmount}, others team total stake: ${totalOtherStakes}`,
       },
     });
     logger.info(
@@ -196,7 +186,8 @@ const calculateEveryTeamStake = async (leaderId: string) => {
       data: {
         userId: leaderId,
         bonus: 10000,
-        desc: `Leader ${leader.email} earned executive with a max team staked ${maxStakedTeamAmount}, others team total stake: ${totalOtherStakes}`,
+        rank: 'executive',
+        desc: `Leader ${leader.email} earned Executive with a max team staked ${maxStakedTeamAmount}, others team total stake: ${totalOtherStakes}`,
       },
     });
     logger.info(
@@ -215,6 +206,7 @@ const getDownlineUsers = async (
   const directReferrals = await prisma.user.findMany({
     where: {
       referralCode: myReferralCode,
+      isPartOfActiveTeam: true,
     },
     select: { id: true, myReferralCode: true },
   });
