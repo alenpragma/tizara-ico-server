@@ -13,7 +13,13 @@ router.get(
   Controller.getwalletCount,
 );
 
-router.get('/admin/all-data', Controller.getAdminPanelCount);
+router.get(
+  '/admin/all-data',
+  auth(ENUM_USER_ROLE.ADMIN),
+  Controller.getAdminPanelCount,
+);
+
+router.get('/user/count', auth(ENUM_USER_ROLE.USER), Controller.getUserCount);
 
 router.get('/find-user', Controller.finds);
 

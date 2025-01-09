@@ -36,4 +36,10 @@ router.get(
   Controller.getAllHisotrysFromDB,
 );
 
+router.get(
+  '/count-my-downline-stake',
+  auth(ENUM_USER_ROLE.USER),
+  Controller.countMyDownlineStake,
+);
+
 export const StakeLogsRoutes = router;
