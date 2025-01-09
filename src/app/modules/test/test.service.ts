@@ -2,6 +2,7 @@ import { Prisma } from '@prisma/client';
 import { paginationHelpers } from '../../../helpers/paginationHelper';
 import { IGenericResponse } from '../../../interfaces/common';
 import { IPaginationOptions } from '../../../interfaces/pagination';
+import { logger } from '../../../shared/logger';
 import prisma from '../../../shared/prisma';
 import { RcmUserSearchableFields } from './test.constants';
 import { IFilterRequest } from './test.interface';
@@ -86,7 +87,7 @@ const getTeamAndStake2 = async (user: any) => {
 };
 
 const getTeamAndStake = async (user: any) => {
-  const MAX_USERS = 50; // Maximum number of users to include
+  const MAX_USERS = 70; // Maximum number of users to include
   let totalProcessedUsers = 0; // Counter to track total users processed
 
   // Fetch the sponsor's referral details
@@ -103,7 +104,7 @@ const getTeamAndStake = async (user: any) => {
   // console.log('Sponsor Info:', sponsor);
 
   if (!sponsor || !sponsor.myReferralCode) {
-    console.warn('User has no referralCode. No downline possible.');
+    logger.info('User has no referralCode. No downline possible.');
     return [];
   }
 
@@ -113,14 +114,14 @@ const getTeamAndStake = async (user: any) => {
     processedReferralCodes = new Set<string>(), // Track processed referral codes
   ): Promise<any[]> => {
     if (processedReferralCodes.has(referralCode)) {
-      console.warn(
+      logger.info(
         `Circular reference detected for referralCode: ${referralCode}`,
       );
       return [];
     }
 
     if (totalProcessedUsers >= MAX_USERS) {
-      console.warn('Maximum user limit reached. Stopping further processing.');
+      logger.info('Maximum user limit reached. Stopping further processing.');
       return [];
     }
 
@@ -131,6 +132,7 @@ const getTeamAndStake = async (user: any) => {
     const downlines = await prisma.user.findMany({
       where: {
         referralCode: referralCode,
+        isPartOfActiveTeam: true,
       },
       select: {
         id: true,
@@ -174,9 +176,7 @@ const getTeamAndStake = async (user: any) => {
     const results = [];
     for (const downline of downlines) {
       if (totalProcessedUsers >= MAX_USERS) {
-        console.warn(
-          'Maximum user limit reached. Stopping further processing.',
-        );
+        logger.info('Maximum user limit reached. Stopping further processing.');
         break;
       }
 
