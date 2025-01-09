@@ -87,39 +87,44 @@ const getUserDashboardData = async (userId: string) => {
   // Fetch counts (e.g., userCount, transactionHistoryCount, etc.)
   const [
     transactionHistoryCount,
-    depositRequestCount,
-    buyCoinHistoryCount,
     dailyBonusCount,
     profitBountyHistory,
     dailyStakeLogsBonus,
     StakeLogsBountyHistory,
   ] = await Promise.all([
-    prisma.transactionHistory.count({
-      where: { userId: userId }, // Filter by userId
+    prisma.transactionHistory.aggregate({
+      where: { userId: userId },
+      _sum: {
+        amount: true,
+      },
     }),
-    prisma.depositRequest.count({
-      where: { userId: userId }, // Filter by userId
+    prisma.dailyBonus.aggregate({
+      where: { userId: userId },
+      _sum: {
+        dailyRoy: true,
+      },
     }),
-    prisma.buyCoinHistory.count({
-      where: { userId: userId }, // Filter by userId
+    prisma.profitBountyHistory.aggregate({
+      where: { userId: userId },
+      _sum: {
+        profit: true,
+      },
     }),
-    prisma.dailyBonus.count({
-      where: { userId: userId }, // Filter by userId
+    prisma.dailyStakeLogsBonus.aggregate({
+      where: { userId: userId },
+      _sum: {
+        dailyRoy: true,
+      },
     }),
-    prisma.profitBountyHistory.count({
-      where: { userId: userId }, // Filter by userId
-    }),
-    prisma.dailyStakeLogsBonus.count({
-      where: { userId: userId }, // Filter by userId
-    }),
-    prisma.stakeLogsBountyHistory.count({
-      where: { userId: userId }, // Filter by userId
+    prisma.stakeLogsBountyHistory.aggregate({
+      where: { userId: userId },
+      _sum: {
+        profit: true,
+      },
     }),
   ]);
   return {
     transactionHistoryCount,
-    depositRequestCount,
-    buyCoinHistoryCount,
     dailyBonusCount,
     profitBountyHistory,
     dailyStakeLogsBonus,
