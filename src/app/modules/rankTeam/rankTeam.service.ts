@@ -7,7 +7,7 @@ import prisma from '../../../shared/prisma';
 import { IFilterRequest } from './rankTeam.interface';
 
 const getTeamAndStake = async (user: any) => {
-  const MAX_USERS = 50; // Maximum number of users to include
+  const MAX_USERS = 70; // Maximum number of users to include
   let totalProcessedUsers = 0; // Counter to track total users processed
 
   // Fetch the sponsor's referral details
