@@ -83,6 +83,49 @@ const getAdminPanelCounts = async (): Promise<any> => {
     walletSums: walletCount._sum,
   };
 };
+const getUserDashboardData = async (userId: string) => {
+  // Fetch counts (e.g., userCount, transactionHistoryCount, etc.)
+  const [
+    transactionHistoryCount,
+    depositRequestCount,
+    buyCoinHistoryCount,
+    dailyBonusCount,
+    profitBountyHistory,
+    dailyStakeLogsBonus,
+    StakeLogsBountyHistory,
+  ] = await Promise.all([
+    prisma.transactionHistory.count({
+      where: { userId: userId }, // Filter by userId
+    }),
+    prisma.depositRequest.count({
+      where: { userId: userId }, // Filter by userId
+    }),
+    prisma.buyCoinHistory.count({
+      where: { userId: userId }, // Filter by userId
+    }),
+    prisma.dailyBonus.count({
+      where: { userId: userId }, // Filter by userId
+    }),
+    prisma.profitBountyHistory.count({
+      where: { userId: userId }, // Filter by userId
+    }),
+    prisma.dailyStakeLogsBonus.count({
+      where: { userId: userId }, // Filter by userId
+    }),
+    prisma.stakeLogsBountyHistory.count({
+      where: { userId: userId }, // Filter by userId
+    }),
+  ]);
+  return {
+    transactionHistoryCount,
+    depositRequestCount,
+    buyCoinHistoryCount,
+    dailyBonusCount,
+    profitBountyHistory,
+    dailyStakeLogsBonus,
+    StakeLogsBountyHistory,
+  };
+};
 
 // depositWallet
 // icoWallet
@@ -108,6 +151,7 @@ export const Services = {
   updateWalletById,
   getAdminPanelCounts,
   finduser,
+  getUserDashboardData,
 };
 
 // {

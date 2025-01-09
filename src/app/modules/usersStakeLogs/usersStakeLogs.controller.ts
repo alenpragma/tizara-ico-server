@@ -5,6 +5,7 @@ import pick from '../../../shared/pick';
 import sendResponse from '../../../shared/sendResponse';
 import { depositMethodFilterAbleFields } from './usersStakeLogs.constants';
 import { Services } from './usersStakeLogs.service';
+import { TeamStakeCount } from './userStakeLogs.teamTotalStake';
 
 const getAllFromDB = catchAsync(async (req: Request, res: Response) => {
   const filters = pick(req.query, depositMethodFilterAbleFields);
@@ -89,6 +90,19 @@ const getAllAdminHisotrysFromDB = catchAsync(
   },
 );
 
+// get all historys data
+const countMyDownlineStake = catchAsync(async (req: Request, res: Response) => {
+  const options = pick(req.query, ['limit', 'page', 'sortBy', 'sortOrder']);
+  const user = req.user;
+  const result = await TeamStakeCount.handleStakeEvent(user);
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: 'count My Downline Stake',
+    data: result,
+  });
+});
+
 export const Controller = {
   getAllFromDB,
   getAllForAdmin,
@@ -99,4 +113,5 @@ export const Controller = {
 
   getAllAdminHisotrysFromDB,
   getAllHisotrysFromDB,
+  countMyDownlineStake,
 };
