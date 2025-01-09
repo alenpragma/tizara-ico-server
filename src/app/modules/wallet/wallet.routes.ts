@@ -28,7 +28,11 @@ router.get(
 // );
 
 // upate wallet my manually
-// router.patch('/reset/:id', Controller.updateOneInDB);
+router.patch(
+  '/reset/:id',
+  auth(ENUM_USER_ROLE.ADMIN),
+  Controller.updateOneInDB,
+);
 
 // router.get('/all-wallet', Controller.allWallet);
 

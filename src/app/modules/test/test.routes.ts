@@ -6,7 +6,7 @@ const router = express();
 
 router.get('/', auth(ENUM_USER_ROLE.USER), Controller.getAllFromDB);
 
-router.get('/team-stake-count', Controller.countTotalteamStake);
+// router.get('/team-stake-count', Controller.countTotalteamStake);
 
 // router.get('/next-rank', Controller.thiredRank);
 

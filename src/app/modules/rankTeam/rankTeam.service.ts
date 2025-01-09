@@ -2,6 +2,7 @@ import { Prisma, RankEarnedUser } from '@prisma/client';
 import { paginationHelpers } from '../../../helpers/paginationHelper';
 import { IGenericResponse } from '../../../interfaces/common';
 import { IPaginationOptions } from '../../../interfaces/pagination';
+import { logger } from '../../../shared/logger';
 import prisma from '../../../shared/prisma';
 import { IFilterRequest } from './rankTeam.interface';
 
@@ -33,14 +34,14 @@ const getTeamAndStake = async (user: any) => {
     processedReferralCodes = new Set<string>(), // Track processed referral codes
   ): Promise<any[]> => {
     if (processedReferralCodes.has(referralCode)) {
-      console.warn(
+      logger.info(
         `Circular reference detected for referralCode: ${referralCode}`,
       );
       return [];
     }
 
     if (totalProcessedUsers >= MAX_USERS) {
-      console.warn('Maximum user limit reached. Stopping further processing.');
+      logger.info('Maximum user limit reached. Stopping further processing.');
       return [];
     }
 
@@ -51,12 +52,12 @@ const getTeamAndStake = async (user: any) => {
     const downlines = await prisma.user.findMany({
       where: {
         referralCode: referralCode,
+        isPartOfActiveTeam: true,
       },
       select: {
         id: true,
         name: true,
         email: true,
-        phone: true,
         rank: true,
         referralCode: true,
         myReferralCode: true,
@@ -94,9 +95,7 @@ const getTeamAndStake = async (user: any) => {
     const results = [];
     for (const downline of downlines) {
       if (totalProcessedUsers >= MAX_USERS) {
-        console.warn(
-          'Maximum user limit reached. Stopping further processing.',
-        );
+        logger.info('Maximum user limit reached. Stopping further processing.');
         break;
       }
 

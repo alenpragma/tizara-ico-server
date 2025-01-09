@@ -25,6 +25,18 @@ const getwalletCount = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const getUserCount = catchAsync(async (req: Request, res: Response) => {
+  const user = req.user;
+
+  const result = await Services.getUserDashboardData(user!.id);
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: 'User Count Get successfully',
+    data: result,
+  });
+});
+
 const getAdminPanelCount = catchAsync(async (req: Request, res: Response) => {
   const result = await Services.getAdminPanelCounts();
   sendResponse(res, {
@@ -50,4 +62,5 @@ export const Controller = {
   getwalletCount,
   getAdminPanelCount,
   finds,
+  getUserCount,
 };
