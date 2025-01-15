@@ -1,4 +1,8 @@
-import { Prisma, TizaraWithdrowHistory } from '@prisma/client';
+import {
+  DepositWalletWithdraw,
+  Prisma,
+  TizaraWithdrowHistory,
+} from '@prisma/client';
 import httpStatus from 'http-status';
 import { JwtPayload } from 'jsonwebtoken';
 import config from '../../../config';
@@ -328,17 +332,18 @@ const getAllAdminWithdrawHistory = async (
     data: result,
   };
 };
+
 const withdrowDataUpdate = async (
   id: string,
-  paylode: TizaraWithdrowHistory,
+  paylode: DepositWalletWithdraw,
 ) => {
-  const findData = await prisma.tizaraWithdrowHistory.findUniqueOrThrow({
+  const findData = await prisma.depositWalletWithdraw.findFirst({
     where: {
       id,
     },
   });
 
-  const res = await prisma.tizaraWithdrowHistory.update({
+  const res = await prisma.depositWalletWithdraw.update({
     where: { id },
     data: {
       ...paylode,

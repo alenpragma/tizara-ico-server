@@ -27,7 +27,7 @@ router.get(
 
 router.patch(
   '/change-data/:id',
-  // auth(ENUM_USER_ROLE.ADMIN),
+  auth(ENUM_USER_ROLE.SUPER_ADMIN),
   Controller.withdrowDataUpdates,
 );
 
