@@ -18,8 +18,6 @@ const getAllFromDB = catchAsync(async (req: Request, res: Response) => {
 });
 
 /* 
-
-
 this is for ran test call cron function 
 */
 
