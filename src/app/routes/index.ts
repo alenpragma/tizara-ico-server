@@ -1,4 +1,5 @@
 import express from 'express';
+import { AdminRoutes } from '../modules/admins/admins.routes';
 import { authRoutes } from '../modules/auth/auth.routes';
 import { BuyTokenRoute } from '../modules/buyToken/buyToken.routes';
 import { cryptomusRoutes } from '../modules/cryptomus/cryptomus.routes';
@@ -44,6 +45,10 @@ const moduleRoutes = [
   {
     path: '/auth',
     route: authRoutes,
+  },
+  {
+    path: '/admin-auth',
+    route: AdminRoutes,
   },
   {
     path: '/profile',

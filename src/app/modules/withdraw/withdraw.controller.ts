@@ -68,9 +68,23 @@ const getMyWithdrawRequest = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const withdrowDataUpdates = catchAsync(async (req: Request, res: Response) => {
+  const id = req!.params.id;
+
+  const result = await Services.withdrowDataUpdate(id, req.body);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: 'Withdraw History get successfull',
+    data: result,
+  });
+});
+
 export const Controller = {
   withdrowRequest,
   updateWihdrawRequest,
   getAllAdminWithdrawRequest,
   getMyWithdrawRequest,
+  withdrowDataUpdates,
 };

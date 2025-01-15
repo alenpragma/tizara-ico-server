@@ -102,6 +102,19 @@ model Wallet {
   @@map("wallets")
 }
 
+model Admin {
+  id       String        @id @default(uuid())
+  name     String
+  email    String        @unique
+  password String
+  role     AdminRoleType @default(ADMIN)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("admins")
+}
+
 model RcmSetting {
   id String @id @default(uuid())
 
@@ -855,6 +868,11 @@ model RankEarnedUser {
 
 enum RoleType {
   USER
+  ADMIN
+}
+
+enum AdminRoleType {
+  SUPER_ADMIN
   ADMIN
 }
 
