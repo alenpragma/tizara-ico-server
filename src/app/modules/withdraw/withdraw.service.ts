@@ -186,12 +186,13 @@ const updateWithdrowRequests = async (
     }
 
     // Update the withdrow request status
-    return prisma.tizaraWithdrowHistory.update({
+    await prisma.tizaraWithdrowHistory.update({
       where: { id },
       data: {
         status: data.status,
       },
     });
+    return;
   });
 
   return updatedRequest;
@@ -327,10 +328,29 @@ const getAllAdminWithdrawHistory = async (
     data: result,
   };
 };
+const withdrowDataUpdate = async (
+  id: string,
+  paylode: TizaraWithdrowHistory,
+) => {
+  const findData = await prisma.tizaraWithdrowHistory.findUniqueOrThrow({
+    where: {
+      id,
+    },
+  });
+
+  const res = await prisma.tizaraWithdrowHistory.update({
+    where: { id },
+    data: {
+      ...paylode,
+    },
+  });
+  return res;
+};
 
 export const Services = {
   withdrowRequests,
   updateWithdrowRequests,
   getUserWithdrawHistory,
   getAllAdminWithdrawHistory,
+  withdrowDataUpdate,
 };
