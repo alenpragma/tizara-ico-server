@@ -23,7 +23,7 @@ const getTeamAndStake2 = async (user: any) => {
   // console.log('Sponsor Info:', sponsor);
 
   if (!sponsor || !sponsor.referralCode) {
-    console.warn('User has no referralCode. No downline possible.');
+    // console.warn('User has no referralCode. No downline possible.');
     return [];
   }
 
@@ -33,9 +33,9 @@ const getTeamAndStake2 = async (user: any) => {
     depth = 2,
   ): Promise<any[]> => {
     if (depth > 2) {
-      console.warn(
-        `Maximum recursion depth reached for referralCode: ${referralCode}`,
-      );
+      // console.warn(
+      //   `Maximum recursion depth reached for referralCode: ${referralCode}`,
+      // );
       return [];
     }
 
@@ -56,9 +56,9 @@ const getTeamAndStake2 = async (user: any) => {
       },
     });
 
-    console.log(
-      `Found ${downlines.length} downlines for referralCode: ${referralCode}`,
-    );
+    // console.log(
+    //   `Found ${downlines.length} downlines for referralCode: ${referralCode}`,
+    // );
 
     // Recursively fetch their children
     return await Promise.all(
@@ -81,7 +81,7 @@ const getTeamAndStake2 = async (user: any) => {
   // Start building the tree from the sponsor's referralCode
   const downlineTree = await buildDownlineTree(sponsor.referralCode);
 
-  console.log('Final Downline Tree:', JSON.stringify(downlineTree, null, 2));
+  // console.log('Final Downline Tree:', JSON.stringify(downlineTree, null, 2));
 
   return downlineTree;
 };
