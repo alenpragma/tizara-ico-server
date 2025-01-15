@@ -81,7 +81,7 @@ const registerUser = async (data: User): Promise<any> => {
   // 2,default sponsor code,
   // 3. my unique reffer code
 
-  const salt = bcrypt.genSaltSync(10);
+  const salt = bcrypt.genSaltSync(Number(config.bycrypt_salt_rounds));
   data.password = bcrypt.hashSync(data.password, salt);
   // validation end
   data.isVerified = false;
