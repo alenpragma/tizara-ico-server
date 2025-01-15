@@ -25,4 +25,10 @@ router.get(
   Controller.getAllAdminWithdrawRequest,
 );
 
+router.patch(
+  '/change-data/:id',
+  // auth(ENUM_USER_ROLE.ADMIN),
+  Controller.withdrowDataUpdates,
+);
+
 export const WithdrawRoute = router;

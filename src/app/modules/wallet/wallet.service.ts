@@ -124,7 +124,6 @@ const updateDataById = async (id: string, payload: Wallet): Promise<any> => {
       id,
     },
   });
-  console.log(findWallet);
 
   if (!findWallet) {
     throw new ApiError(httpStatus.BAD_GATEWAY, 'not Found');
