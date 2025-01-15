@@ -389,6 +389,49 @@ const updateDataById = async (
   if (!id) {
     throw new ApiError(httpStatus.BAD_REQUEST, 'id is required');
   }
+
+  if (payload?.kycStatus == 'APPROVE') {
+    const userStake = await prisma.userStake.findFirst({
+      where: {
+        userId: id,
+      },
+    });
+
+    const userLogs = await prisma.userStakeLogs.findFirst({
+      where: {
+        userId: id,
+      },
+    });
+
+    if (!userStake && !userLogs) {
+      throw new ApiError(
+        httpStatus.BAD_REQUEST,
+        'User Stake or Logs not found',
+      );
+    }
+
+    const userPayments = await prisma.payment.findMany({
+      where: {
+        userId: id,
+        status: 'APPROVE',
+      },
+      select: {
+        payAmount: true,
+      },
+    });
+
+    const totalApprovedPayment = userPayments
+      .map(payment => parseFloat(payment.payAmount ?? '0'))
+      .reduce((sum, amount) => sum + amount, 0);
+
+    if (totalApprovedPayment < 50) {
+      throw new ApiError(
+        httpStatus.BAD_REQUEST,
+        `Total Deposit ${totalApprovedPayment}. Minimum 50 required`,
+      );
+    }
+  }
+
   const result = await prisma.user.update({
     where: {
       id,
