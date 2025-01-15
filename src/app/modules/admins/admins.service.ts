@@ -1,7 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Admin } from '@prisma/client';
-import bcrypt from 'bcryptjs';
+import bcrypt, { compare, hash } from 'bcryptjs';
 import httpStatus from 'http-status';
+import { JwtPayload } from 'jsonwebtoken';
 import config from '../../../config';
 import ApiError from '../../../errors/ApiError';
 import prisma from '../../../shared/prisma';
@@ -60,7 +61,62 @@ const AdminLogin = async (data: ILoginUser) => {
   }
 };
 
+const changePassword = async (
+  userData: JwtPayload,
+  payload: {
+    oldPassword: string;
+    newPassword: string;
+    confirmPassword?: string;
+  },
+) => {
+  if (!userData.id) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'user is required.');
+  }
+
+  if (payload.newPassword != payload.confirmPassword) {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      "New password & confirm password does't match",
+    );
+  }
+  delete payload?.confirmPassword;
+
+  // Checking if the user exists
+  const user = await prisma.user.findFirst({
+    where: { id: userData.id },
+  });
+
+  if (!user) {
+    throw new ApiError(httpStatus.NOT_FOUND, 'This user is not found!');
+  }
+
+  // Validate the old password
+  const isPasswordValid = await compare(payload.oldPassword, user.password);
+  if (!isPasswordValid) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'Old password is incorrect!');
+  }
+
+  // Hash the new password
+  const newHashedPassword = await hash(
+    payload.newPassword,
+    Number(config.bycrypt_salt_rounds),
+  );
+  const data = {
+    password: newHashedPassword,
+  };
+
+  // console.log(data);
+
+  await prisma.user.update({
+    where: { id: userData.id },
+    data,
+  });
+
+  return null;
+};
+
 export const Services = {
   create,
   AdminLogin,
+  changePassword,
 };
