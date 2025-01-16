@@ -12,6 +12,10 @@ router.get(
 
 router.post('/', Controller.createToDb);
 
-router.patch('/:id', auth(ENUM_USER_ROLE.ADMIN), Controller.updateOneInDB);
+router.patch(
+  '/:id',
+  auth(ENUM_USER_ROLE.SUPER_ADMIN, ENUM_USER_ROLE.ADMIN),
+  Controller.updateOneInDB,
+);
 
 export const RcmRoutes = router;

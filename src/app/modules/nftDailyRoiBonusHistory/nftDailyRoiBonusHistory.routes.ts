@@ -6,7 +6,7 @@ const router = express();
 
 router.get(
   '/all-users-roi-history',
-  auth(ENUM_USER_ROLE.ADMIN),
+  auth(ENUM_USER_ROLE.SUPER_ADMIN, ENUM_USER_ROLE.ADMIN),
   Controller.getAllFromDBForAdmin,
 );
 
@@ -18,7 +18,7 @@ router.get(
 
 router.get(
   '/admin-profit-bounty-history',
-  auth(ENUM_USER_ROLE.ADMIN),
+  auth(ENUM_USER_ROLE.SUPER_ADMIN, ENUM_USER_ROLE.ADMIN),
   Controller.adminProfitBountyHistory,
 );
 
