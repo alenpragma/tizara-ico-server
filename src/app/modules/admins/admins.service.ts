@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { Admin } from '@prisma/client';
 import bcrypt, { hash } from 'bcryptjs';
 import httpStatus from 'http-status';
@@ -28,14 +27,13 @@ const create = async (paylode: Admin) => {
 };
 
 const AdminLogin = async (data: ILoginUser) => {
-  // * Find user with email
   const findUser = await prisma.admin.findUnique({
     where: {
       email: data.email,
     },
   });
   if (!findUser) {
-    throw new ApiError(httpStatus.BAD_REQUEST, 'User Not Found');
+    throw new ApiError(httpStatus.BAD_REQUEST, 'Admin not found');
   }
 
   if (findUser) {
