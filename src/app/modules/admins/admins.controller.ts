@@ -1,6 +1,5 @@
 import { Request, Response } from 'express';
 import httpStatus from 'http-status';
-import { JwtPayload } from 'jsonwebtoken';
 import catchAsync from '../../../shared/catchAsync';
 import sendResponse from '../../../shared/sendResponse';
 import { Services } from './admins.service';
@@ -26,10 +25,10 @@ const adminLogin = catchAsync(async (req: Request, res: Response) => {
 });
 
 const changePassword = catchAsync(async (req, res) => {
+  const id = req.params.id;
   const { ...data } = req.body;
-  const user = req.user;
 
-  const result = await Services.changePassword(user as JwtPayload, data);
+  const result = await Services.changePassword(id, data);
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
@@ -38,8 +37,33 @@ const changePassword = catchAsync(async (req, res) => {
   });
 });
 
+const resetPassword = catchAsync(async (req: Request, res: Response) => {
+  const token = req.headers.authorization || '';
+
+  await Services.resetPassword(req.body, token);
+
+  sendResponse(res, {
+    statusCode: 200,
+    success: true,
+    message: 'Account recovered!',
+  });
+});
+
+const findAllAdmins = catchAsync(async (req: Request, res: Response) => {
+  const data = await Services.getdata();
+
+  sendResponse(res, {
+    statusCode: 200,
+    success: true,
+    message: 'All admins retrive successfully',
+    data,
+  });
+});
+
 export const Controller = {
   create,
   adminLogin,
   changePassword,
+  resetPassword,
+  findAllAdmins,
 };

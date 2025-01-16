@@ -1,21 +1,22 @@
 import express from 'express';
-import { ENUM_USER_ROLE } from '../../../enums/user';
-import auth from '../../middlewares/auth';
 import validateRequest from '../../middlewares/validateRequest';
-import { AuthValidation } from '../auth/auth.validations';
 import { Controller } from './admins.controller';
+import { AuthValidation } from './admins.validations';
 const router = express();
 
 router.post('/create', Controller.create);
 
 router.post('/login', Controller.adminLogin);
 
-router.post(
-  '/change-password',
-  auth(ENUM_USER_ROLE.SUPER_ADMIN, ENUM_USER_ROLE.ADMIN),
-  validateRequest(AuthValidation.changePassZodSchema),
+router.patch(
+  '/change-password/:id',
+  // auth(ENUM_USER_ROLE.SUPER_ADMIN),
+  validateRequest(AuthValidation.changePassword),
   Controller.changePassword,
 );
+// router.post('/reset-password', Controller.resetPassword);
+
+router.get('/get-all-admins', Controller.findAllAdmins);
 
 // forgot pass
 // pass change

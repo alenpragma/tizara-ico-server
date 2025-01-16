@@ -1,10 +1,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Admin } from '@prisma/client';
-import bcrypt, { compare, hash } from 'bcryptjs';
+import bcrypt, { hash } from 'bcryptjs';
 import httpStatus from 'http-status';
-import { JwtPayload } from 'jsonwebtoken';
+import { Secret } from 'jsonwebtoken';
 import config from '../../../config';
 import ApiError from '../../../errors/ApiError';
+import { jwtHelpers } from '../../../helpers/jwtHelpers';
 import prisma from '../../../shared/prisma';
 import { ILoginUser } from '../auth/auth.interface';
 import { createToken } from '../auth/auth.utils';
@@ -61,15 +62,8 @@ const AdminLogin = async (data: ILoginUser) => {
   }
 };
 
-const changePassword = async (
-  userData: JwtPayload,
-  payload: {
-    oldPassword: string;
-    newPassword: string;
-    confirmPassword?: string;
-  },
-) => {
-  if (!userData.id) {
+const changePassword = async (id: string, payload: any) => {
+  if (!id) {
     throw new ApiError(httpStatus.BAD_REQUEST, 'user is required.');
   }
 
@@ -83,17 +77,11 @@ const changePassword = async (
 
   // Checking if the user exists
   const user = await prisma.user.findFirst({
-    where: { id: userData.id },
+    where: { id: id },
   });
 
   if (!user) {
     throw new ApiError(httpStatus.NOT_FOUND, 'This user is not found!');
-  }
-
-  // Validate the old password
-  const isPasswordValid = await compare(payload.oldPassword, user.password);
-  if (!isPasswordValid) {
-    throw new ApiError(httpStatus.BAD_REQUEST, 'Old password is incorrect!');
   }
 
   // Hash the new password
@@ -104,19 +92,66 @@ const changePassword = async (
   const data = {
     password: newHashedPassword,
   };
-
-  // console.log(data);
-
   await prisma.user.update({
-    where: { id: userData.id },
+    where: { id },
     data,
   });
 
   return null;
 };
 
+const resetPassword = async (
+  payload: { email: string; newPassword: string },
+  token: string,
+) => {
+  // console.log(token, 'token');
+  // console.log(payload.email, 'token');
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const isVarified = await jwtHelpers.verifyToken(
+    token,
+    config.secret as Secret,
+  );
+
+  const { newPassword } = payload;
+  const user = await prisma.user.findFirst({
+    where: {
+      email: isVarified.email,
+    },
+  });
+
+  if (!user) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'User not found!');
+  }
+
+  // console.log(isVarified, 'uertoken');
+
+  const password = await bcrypt.hash(
+    newPassword,
+    Number(config.bycrypt_salt_rounds),
+  );
+  // console.log(password);
+
+  await prisma.user.update({
+    where: {
+      email: isVarified.email,
+    },
+    data: {
+      password,
+    },
+  });
+};
+
+const getdata = async () => {
+  const data = await prisma.admin.findMany({
+    take: 50,
+  });
+  return data;
+};
+
 export const Services = {
   create,
   AdminLogin,
   changePassword,
+  resetPassword,
+  getdata,
 };
