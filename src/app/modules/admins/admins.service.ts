@@ -1,5 +1,5 @@
 import { Admin } from '@prisma/client';
-import bcrypt, { hash } from 'bcryptjs';
+import bcrypt from 'bcryptjs';
 import httpStatus from 'http-status';
 import { Secret } from 'jsonwebtoken';
 import config from '../../../config';
@@ -15,6 +15,16 @@ const create = async (paylode: Admin) => {
       email: paylode.email,
     },
   });
+
+  const findSuper = await prisma.admin.findFirst({
+    where: {
+      role: 'SUPER_ADMIN',
+    },
+  });
+  if (findSuper) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'SUPER ADMIN exist');
+  }
+
   if (findFirst) {
     throw new ApiError(httpStatus.BAD_REQUEST, 'Email already user');
   }
@@ -65,34 +75,34 @@ const changePassword = async (id: string, payload: any) => {
     throw new ApiError(httpStatus.BAD_REQUEST, 'user is required.');
   }
 
-  if (payload.newPassword != payload.confirmPassword) {
+  if (payload.password != payload.confirmPassword) {
     throw new ApiError(
       httpStatus.BAD_REQUEST,
       "New password & confirm password does't match",
     );
   }
-  delete payload?.confirmPassword;
+  if (payload.password) {
+    const salt = bcrypt.genSaltSync(11);
+    payload.password = bcrypt.hashSync(payload.password, salt);
+
+    delete payload.confirmPassword;
+  }
 
   // Checking if the user exists
-  const user = await prisma.user.findFirst({
+  const user = await prisma.admin.findUnique({
     where: { id: id },
   });
 
   if (!user) {
     throw new ApiError(httpStatus.NOT_FOUND, 'This user is not found!');
   }
+  console.log(payload);
 
-  // Hash the new password
-  const newHashedPassword = await hash(
-    payload.newPassword,
-    Number(config.bycrypt_salt_rounds),
-  );
-  const data = {
-    password: newHashedPassword,
-  };
-  await prisma.user.update({
+  await prisma.admin.update({
     where: { id },
-    data,
+    data: {
+      ...payload,
+    },
   });
 
   return null;
@@ -111,7 +121,7 @@ const resetPassword = async (
   );
 
   const { newPassword } = payload;
-  const user = await prisma.user.findFirst({
+  const user = await prisma.admin.findFirst({
     where: {
       email: isVarified.email,
     },

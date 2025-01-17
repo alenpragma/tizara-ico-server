@@ -32,7 +32,7 @@ const changePassword = catchAsync(async (req, res) => {
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
-    message: 'Password is updated successfully!',
+    message: 'Admin updated successfully!',
     data: result,
   });
 });
