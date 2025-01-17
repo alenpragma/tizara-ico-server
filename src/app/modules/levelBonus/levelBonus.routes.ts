@@ -6,16 +6,20 @@ const router = express();
 
 router.get(
   '/',
-  auth(ENUM_USER_ROLE.USER, ENUM_USER_ROLE.ADMIN),
+  auth(ENUM_USER_ROLE.USER, ENUM_USER_ROLE.ADMIN, ENUM_USER_ROLE.SUPER_ADMIN),
   Controller.getAllFromDB,
 );
 
 router.get(
   '/admin',
-  auth(ENUM_USER_ROLE.ADMIN),
+  auth(ENUM_USER_ROLE.SUPER_ADMIN, ENUM_USER_ROLE.ADMIN),
   Controller.getAllFromDBForAdmin,
 );
 
-// router.patch('/:id', auth(ENUM_USER_ROLE.ADMIN), Controller.updateOneInDB);
+router.patch(
+  '/:id',
+  auth(ENUM_USER_ROLE.SUPER_ADMIN, ENUM_USER_ROLE.ADMIN),
+  Controller.updateOneInDB,
+);
 
 export const LevelBonusRoutes = router;

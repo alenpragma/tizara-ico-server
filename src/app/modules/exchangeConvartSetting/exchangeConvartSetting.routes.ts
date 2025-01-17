@@ -6,25 +6,25 @@ const router = express();
 
 router.get(
   '/get-exchagne-history',
-  auth(ENUM_USER_ROLE.ADMIN, ENUM_USER_ROLE.USER),
+  auth(ENUM_USER_ROLE.SUPER_ADMIN, ENUM_USER_ROLE.ADMIN, ENUM_USER_ROLE.USER),
   Controller.getAllExchagneFromDB,
 );
 
 router.get(
   '/admin-get-exchagne-history',
-  auth(ENUM_USER_ROLE.ADMIN),
+  auth(ENUM_USER_ROLE.SUPER_ADMIN, ENUM_USER_ROLE.ADMIN),
   Controller.getAllAdminExchagneFromDB,
 );
 
 router.get(
   '/get-convart-history',
-  auth(ENUM_USER_ROLE.ADMIN, ENUM_USER_ROLE.USER),
+  auth(ENUM_USER_ROLE.SUPER_ADMIN, ENUM_USER_ROLE.ADMIN, ENUM_USER_ROLE.USER),
   Controller.getAllConvartFromDB,
 );
 
 router.get(
   '/admin-get-convart-history',
-  auth(ENUM_USER_ROLE.ADMIN),
+  auth(ENUM_USER_ROLE.SUPER_ADMIN, ENUM_USER_ROLE.ADMIN),
   Controller.getAllAdminConvartFromDB,
 );
 

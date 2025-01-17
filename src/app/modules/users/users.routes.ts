@@ -4,32 +4,40 @@ import auth from '../../middlewares/auth';
 import { Controller } from './users.controller';
 const router = express();
 
-router.get('/', auth(ENUM_USER_ROLE.ADMIN), Controller.getAllFromDB);
+router.get(
+  '/',
+  auth(ENUM_USER_ROLE.SUPER_ADMIN, ENUM_USER_ROLE.ADMIN),
+  Controller.getAllFromDB,
+);
 
 router.get(
   '/active-users',
-  auth(ENUM_USER_ROLE.ADMIN),
+  auth(ENUM_USER_ROLE.SUPER_ADMIN, ENUM_USER_ROLE.ADMIN),
   Controller.getAllActivesUsersFromDB,
 );
 
 router.get(
   '/Inactive-users',
-  auth(ENUM_USER_ROLE.ADMIN),
+  auth(ENUM_USER_ROLE.SUPER_ADMIN, ENUM_USER_ROLE.ADMIN),
   Controller.getAllInAtivesUsersFromDB,
 );
 
 router.get(
   '/rcm-users',
-  auth(ENUM_USER_ROLE.ADMIN),
+  auth(ENUM_USER_ROLE.SUPER_ADMIN, ENUM_USER_ROLE.ADMIN),
   Controller.getAllRcmUsersFromDB,
 );
 
 router.get(
   '/kyc-users',
-  auth(ENUM_USER_ROLE.ADMIN),
+  auth(ENUM_USER_ROLE.SUPER_ADMIN, ENUM_USER_ROLE.ADMIN),
   Controller.getAllKycUsersFromDB,
 );
 
-router.patch('/:id', auth(ENUM_USER_ROLE.ADMIN), Controller.updateOneInDB);
+router.patch(
+  '/:id',
+  auth(ENUM_USER_ROLE.SUPER_ADMIN, ENUM_USER_ROLE.ADMIN),
+  Controller.updateOneInDB,
+);
 
 export const UsersRoutes = router;

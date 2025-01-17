@@ -1,24 +1,30 @@
 import express from 'express';
 import { ENUM_USER_ROLE } from '../../../enums/user';
 import auth from '../../middlewares/auth';
-import validateRequest from '../../middlewares/validateRequest';
-import { AuthValidation } from '../auth/auth.validations';
 import { Controller } from './admins.controller';
 const router = express();
 
-router.post('/create', Controller.create);
+router.post('/create', auth(ENUM_USER_ROLE.SUPER_ADMIN), Controller.create);
 
 router.post('/login', Controller.adminLogin);
 
-router.post(
-  '/change-password',
-  auth(ENUM_USER_ROLE.SUPER_ADMIN, ENUM_USER_ROLE.ADMIN),
-  validateRequest(AuthValidation.changePassZodSchema),
+router.patch(
+  '/change-password/:id',
+  auth(ENUM_USER_ROLE.SUPER_ADMIN),
+  // validateRequest(AuthValidation.changePassword),
   Controller.changePassword,
 );
 
-// forgot pass
-// pass change
-// delete admin
+router.get(
+  '/get-all-admins',
+  auth(ENUM_USER_ROLE.SUPER_ADMIN),
+  Controller.findAllAdmins,
+);
+
+router.get(
+  '/profile',
+  auth(ENUM_USER_ROLE.SUPER_ADMIN, ENUM_USER_ROLE.ADMIN),
+  Controller.getProfile,
+);
 
 export const AdminRoutes = router;

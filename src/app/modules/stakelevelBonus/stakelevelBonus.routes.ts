@@ -6,13 +6,21 @@ import { Controller } from './stakelevelBonus.controller';
 import { LevelValidation } from './stakelevelBonus.validations';
 const router = express();
 
-router.get('/', auth(ENUM_USER_ROLE.ADMIN), Controller.getAllFromDB);
+router.get(
+  '/',
+  auth(ENUM_USER_ROLE.SUPER_ADMIN, ENUM_USER_ROLE.ADMIN),
+  Controller.getAllFromDB,
+);
 
-router.post('/', auth(ENUM_USER_ROLE.ADMIN), Controller.createToDb);
+router.post(
+  '/',
+  auth(ENUM_USER_ROLE.SUPER_ADMIN, ENUM_USER_ROLE.ADMIN),
+  Controller.createToDb,
+);
 
 router.patch(
   '/:id',
-  auth(ENUM_USER_ROLE.ADMIN),
+  auth(ENUM_USER_ROLE.SUPER_ADMIN, ENUM_USER_ROLE.ADMIN),
   validateRequest(LevelValidation.updateZodSchema),
   Controller.updateOneInDB,
 );

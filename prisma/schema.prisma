@@ -912,7 +912,7 @@ enum TicketStatus {
 }
 
 // npx prisma generate
-// npx prisma migrate dev --name  mywallet-convart-depositwallet-withdraw
+// npx prisma migrate dev --name  admin mywallet-convart-depositwallet-withdraw
 
 // npx prisma studio
 
@@ -920,3 +920,7 @@ enum TicketStatus {
 
 // $ npx prisma migrate dev --name migration-name --create-only
 // npx prisma migrate dev
+
+// prod 
+// npx prisma migrate deploy
+// npx prisma generate

@@ -16,7 +16,6 @@ const createToDb = catchAsync(async (req: Request, res: Response) => {
 });
 
 const getAllFromDB = catchAsync(async (req: Request, res: Response) => {
-  // const user = req.user;
   const result = await Services.getAllFromDB();
   sendResponse(res, {
     statusCode: httpStatus.OK,

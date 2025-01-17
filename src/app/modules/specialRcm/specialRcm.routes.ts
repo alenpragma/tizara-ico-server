@@ -6,6 +6,10 @@ const router = express();
 
 router.get('/', auth(ENUM_USER_ROLE.USER), Controller.getAllFromDB);
 
-router.patch('/:id', auth(ENUM_USER_ROLE.ADMIN), Controller.updateToRcm);
+router.patch(
+  '/:id',
+  auth(ENUM_USER_ROLE.SUPER_ADMIN, ENUM_USER_ROLE.ADMIN),
+  Controller.updateToRcm,
+);
 
 export const SpecialRcm = router;
