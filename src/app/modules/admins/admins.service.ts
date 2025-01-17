@@ -146,10 +146,22 @@ const getdata = async () => {
   return data;
 };
 
+const getProfile = async (id: string): Promise<Admin | null> => {
+  const result = await prisma.admin.findUnique({
+    where: { id },
+  });
+  if (!result) {
+    throw new ApiError(httpStatus.NOT_FOUND, 'User Not Found');
+  }
+
+  return result;
+};
+
 export const Services = {
   create,
   AdminLogin,
   changePassword,
   resetPassword,
   getdata,
+  getProfile,
 };

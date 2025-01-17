@@ -19,4 +19,10 @@ router.patch(
 
 router.get('/get-all-admins', Controller.findAllAdmins);
 
+router.get(
+  '/profile',
+  auth(ENUM_USER_ROLE.SUPER_ADMIN, ENUM_USER_ROLE.ADMIN),
+  Controller.getProfile,
+);
+
 export const AdminRoutes = router;

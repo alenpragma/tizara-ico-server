@@ -18,11 +18,7 @@ router.get(
   ProfileController.getByidentification,
 );
 
-router.get(
-  '/',
-  auth(ENUM_USER_ROLE.SUPER_ADMIN, ENUM_USER_ROLE.ADMIN, ENUM_USER_ROLE.USER),
-  ProfileController.getProfile,
-);
+router.get('/', auth(ENUM_USER_ROLE.USER), ProfileController.getProfile);
 
 router.patch(
   '/:id',

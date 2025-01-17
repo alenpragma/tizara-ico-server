@@ -60,10 +60,23 @@ const findAllAdmins = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const getProfile = catchAsync(async (req: Request, res: Response) => {
+  const user = req.user;
+  const result = await Services.getProfile(user?.id);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: 'Profile get Successfully',
+    data: result,
+  });
+});
+
 export const Controller = {
   create,
   adminLogin,
   changePassword,
   resetPassword,
   findAllAdmins,
+  getProfile,
 };
