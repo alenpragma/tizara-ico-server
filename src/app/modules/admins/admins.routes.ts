@@ -4,7 +4,7 @@ import auth from '../../middlewares/auth';
 import { Controller } from './admins.controller';
 const router = express();
 
-router.post('/create', Controller.create);
+router.post('/create', auth(ENUM_USER_ROLE.SUPER_ADMIN), Controller.create);
 
 router.post('/login', Controller.adminLogin);
 
