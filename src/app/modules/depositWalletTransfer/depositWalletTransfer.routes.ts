@@ -16,13 +16,13 @@ router.post(
 
 router.get(
   '/transfer-history',
-  auth(ENUM_USER_ROLE.USER, ENUM_USER_ROLE.ADMIN),
+  auth(ENUM_USER_ROLE.USER, ENUM_USER_ROLE.ADMIN, ENUM_USER_ROLE.SUPER_ADMIN),
   Controller.getAllDepositWalletHistoryFromDB,
 );
 
 router.patch(
   '/approve-reject/:id',
-  auth(ENUM_USER_ROLE.USER, ENUM_USER_ROLE.ADMIN),
+  auth(ENUM_USER_ROLE.USER, ENUM_USER_ROLE.ADMIN, ENUM_USER_ROLE.SUPER_ADMIN),
   validateRequest(
     DepositWalletValidation.depositWalletWithdrawRequestARZodSchema,
   ),

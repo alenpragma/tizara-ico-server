@@ -24,7 +24,11 @@ router.get(
   Controller.getAllActiveFromDB,
 );
 
-router.get('/', auth(ENUM_USER_ROLE.ADMIN), Controller.getAllFromDB);
+router.get(
+  '/',
+  auth(ENUM_USER_ROLE.SUPER_ADMIN, ENUM_USER_ROLE.ADMIN),
+  Controller.getAllFromDB,
+);
 
 router.patch(
   '/:id',

@@ -17,7 +17,7 @@ router.get('/history', auth(ENUM_USER_ROLE.USER), Controller.getAllFromDB);
 
 router.get(
   '/all-purchase-history-admin',
-  auth(ENUM_USER_ROLE.ADMIN),
+  auth(ENUM_USER_ROLE.SUPER_ADMIN, ENUM_USER_ROLE.ADMIN),
   Controller.getAllAdminFromDB,
 );
 

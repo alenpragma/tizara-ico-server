@@ -23,13 +23,13 @@ router.post(
 
 router.get(
   '/user-to-user-transfers',
-  auth(ENUM_USER_ROLE.USER, ENUM_USER_ROLE.ADMIN),
+  auth(ENUM_USER_ROLE.USER, ENUM_USER_ROLE.ADMIN, ENUM_USER_ROLE.SUPER_ADMIN),
   Controller.getAllFromDB,
 );
 
 router.get(
   '/nftwallet-to-deposit-transfers',
-  auth(ENUM_USER_ROLE.USER, ENUM_USER_ROLE.ADMIN),
+  auth(ENUM_USER_ROLE.USER, ENUM_USER_ROLE.ADMIN, ENUM_USER_ROLE.SUPER_ADMIN),
   Controller.getAllNftToDepostisFromDB,
 );
 

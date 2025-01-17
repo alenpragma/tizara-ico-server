@@ -6,7 +6,7 @@ const router = express();
 
 router.get(
   '/all-users',
-  auth(ENUM_USER_ROLE.ADMIN),
+  auth(ENUM_USER_ROLE.SUPER_ADMIN, ENUM_USER_ROLE.ADMIN),
   Controller.getAllFromDBForAdmin,
 );
 

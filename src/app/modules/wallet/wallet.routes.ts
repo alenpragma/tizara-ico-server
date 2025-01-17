@@ -10,14 +10,14 @@ router.get('/', auth(ENUM_USER_ROLE.USER), Controller.getAllFromDB);
 
 router.patch(
   '/:id',
-  auth(ENUM_USER_ROLE.ADMIN),
+  auth(ENUM_USER_ROLE.SUPER_ADMIN, ENUM_USER_ROLE.ADMIN),
   validateRequest(WalletValidation.updateZodSchema),
   Controller.updateUserWalletById,
 );
 
 router.get(
   '/admin/wallet-count',
-  auth(ENUM_USER_ROLE.ADMIN),
+  auth(ENUM_USER_ROLE.SUPER_ADMIN, ENUM_USER_ROLE.ADMIN),
   Controller.getwalletCount,
 );
 
@@ -30,7 +30,7 @@ router.get(
 // upate wallet my manually
 router.patch(
   '/reset/:id',
-  auth(ENUM_USER_ROLE.ADMIN),
+  auth(ENUM_USER_ROLE.SUPER_ADMIN, ENUM_USER_ROLE.ADMIN),
   Controller.updateOneInDB,
 );
 

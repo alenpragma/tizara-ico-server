@@ -7,7 +7,11 @@ const router = express();
 //  stake logs
 router.get('/', auth(ENUM_USER_ROLE.USER), Controller.getAllFromDB);
 
-router.get('/admin', auth(ENUM_USER_ROLE.ADMIN), Controller.getAllForAdmin);
+router.get(
+  '/admin',
+  auth(ENUM_USER_ROLE.SUPER_ADMIN, ENUM_USER_ROLE.ADMIN),
+  Controller.getAllForAdmin,
+);
 
 // stake logs reword
 router.get(
@@ -18,7 +22,7 @@ router.get(
 
 router.get(
   '/reward-history-admin',
-  auth(ENUM_USER_ROLE.ADMIN),
+  auth(ENUM_USER_ROLE.SUPER_ADMIN, ENUM_USER_ROLE.ADMIN),
   Controller.getAlLogsForAdmin,
 );
 
@@ -26,7 +30,7 @@ router.get(
 
 router.get(
   '/admin-bounty-historys',
-  auth(ENUM_USER_ROLE.ADMIN),
+  auth(ENUM_USER_ROLE.SUPER_ADMIN, ENUM_USER_ROLE.ADMIN),
   Controller.getAllAdminHisotrysFromDB,
 );
 

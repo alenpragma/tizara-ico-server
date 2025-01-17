@@ -15,26 +15,26 @@ router.get(
 
 router.get(
   '/',
-  auth(ENUM_USER_ROLE.USER, ENUM_USER_ROLE.ADMIN),
+  auth(ENUM_USER_ROLE.USER, ENUM_USER_ROLE.ADMIN, ENUM_USER_ROLE.SUPER_ADMIN),
   Controller.getAllFromDB,
 );
 
 // admin route
 router.get(
   '/all-deposit-request',
-  auth(ENUM_USER_ROLE.ADMIN),
+  auth(ENUM_USER_ROLE.SUPER_ADMIN, ENUM_USER_ROLE.ADMIN),
   Controller.getAllFromDBForAdmin,
 );
 router.patch(
   '/:id',
-  auth(ENUM_USER_ROLE.ADMIN),
+  auth(ENUM_USER_ROLE.SUPER_ADMIN, ENUM_USER_ROLE.ADMIN),
   validateRequest(DepositRequestValidation.update),
   Controller.updateOneInDB,
 );
 
 router.patch(
   '/processing/:id',
-  // auth(ENUM_USER_ROLE.ADMIN),
+  auth(ENUM_USER_ROLE.SUPER_ADMIN, ENUM_USER_ROLE.ADMIN),
   Controller.updateToProcessInDB,
 );
 
@@ -42,7 +42,7 @@ router.patch(
 // router.post(
 //   '/',
 //   auth(ENUM_USER_ROLE.USER),
-//   // validateRequest(DepositRequestValidation.create),
+// validateRequest(DepositRequestValidation.create),
 //   Controller.create,
 // );
 
