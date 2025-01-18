@@ -391,25 +391,31 @@ const updateDataById = async (
   }
 
   if (payload?.kycStatus == 'APPROVE') {
-    const userStake = await prisma.userStake.findFirst({
-      where: {
-        userId: id,
-      },
-    });
-
     const userLogs = await prisma.userStakeLogs.findFirst({
       where: {
         userId: id,
       },
     });
 
-    if (!userStake && !userLogs) {
-      throw new ApiError(
-        httpStatus.BAD_REQUEST,
-        'User Stake or Logs not found',
-      );
+    if (!userLogs) {
+      throw new ApiError(httpStatus.BAD_REQUEST, 'User Stake Logs not found');
     }
 
+    const totalBuyToken = await prisma.buyCoinHistory.aggregate({
+      where: {
+        userId: id,
+      },
+      _sum: {
+        coinAmount: true,
+      },
+    });
+    const totalTokensBought = totalBuyToken._sum.coinAmount ?? 0;
+    if (totalTokensBought < 3000) {
+      throw new ApiError(
+        httpStatus.BAD_REQUEST,
+        `Total tokens bought: ${totalTokensBought}. Minimum 3000 required`,
+      );
+    }
     const userPayments = await prisma.payment.findMany({
       where: {
         userId: id,
@@ -419,7 +425,6 @@ const updateDataById = async (
         payAmount: true,
       },
     });
-
     const totalApprovedPayment = userPayments
       .map(payment => parseFloat(payment.payAmount ?? '0'))
       .reduce((sum, amount) => sum + amount, 0);
@@ -431,7 +436,6 @@ const updateDataById = async (
       );
     }
   }
-
   const result = await prisma.user.update({
     where: {
       id,
