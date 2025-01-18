@@ -16,13 +16,15 @@ const create = async (paylode: Admin) => {
     },
   });
 
-  const findSuper = await prisma.admin.findFirst({
-    where: {
-      role: 'SUPER_ADMIN',
-    },
-  });
-  if (findSuper) {
-    throw new ApiError(httpStatus.BAD_REQUEST, 'SUPER ADMIN exist');
+  if (paylode.role === 'SUPER_ADMIN') {
+    const findSuper = await prisma.admin.findFirst({
+      where: {
+        role: 'SUPER_ADMIN',
+      },
+    });
+    if (findSuper) {
+      throw new ApiError(httpStatus.BAD_REQUEST, 'SUPER ADMIN exist');
+    }
   }
 
   if (findFirst) {
