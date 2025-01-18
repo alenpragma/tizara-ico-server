@@ -27,6 +27,10 @@ const convartToDepositWalletService = async (
     throw new ApiError(httpStatus.BAD_REQUEST, 'User Not Found!');
   }
 
+  if (findUser.kycStatus != 'APPROVE') {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'You are not KYC verified');
+  }
+
   const wallet = await prisma.wallet.findUnique({
     where: {
       userId: user.id,
@@ -54,18 +58,13 @@ const convartToDepositWalletService = async (
 
   if (
     lastWithdraw &&
-    lastWithdraw.createdAt >
-      new Date(
-        Date.now() - 1 * 24 * 60 * 60 * 1000,
-      )
+    lastWithdraw.createdAt > new Date(Date.now() - 1 * 24 * 60 * 60 * 1000)
   ) {
     throw new ApiError(
       httpStatus.BAD_REQUEST,
       `You can only exchange once every ${1} days.`,
     );
   }
-
-
 
   const fee = data.amount * 0.05;
   const receivedAmount = data.amount - fee;
