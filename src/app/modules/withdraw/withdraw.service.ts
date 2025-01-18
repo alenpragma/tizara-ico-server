@@ -31,8 +31,12 @@ const withdrowRequests = async (
     where: { id: user.id },
   });
 
+  // check is band
   if (user?.status == false) {
-    throw new ApiError(httpStatus.BAD_REQUEST, 'Somthing wrong!');
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      'Something went wrong! Please contact the author.',
+    );
   }
 
   if (!user || !user.id) {
