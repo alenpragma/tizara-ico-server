@@ -32,6 +32,10 @@ router.get('/', Controller.getAllFromDB);
 
 router.post('/', auth(ENUM_USER_ROLE.ADMIN), Controller.createToDb);
 
-router.patch('/:id', auth(ENUM_USER_ROLE.ADMIN), Controller.updateOneInDB);
+router.patch(
+  '/:id',
+  auth(ENUM_USER_ROLE.SUPER_ADMIN),
+  Controller.updateOneInDB,
+);
 
 export const ExchangeConvartSettingRoutes = router;

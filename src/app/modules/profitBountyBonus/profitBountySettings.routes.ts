@@ -14,7 +14,7 @@ router.get(
 
 router.post(
   '/settings',
-  auth(ENUM_USER_ROLE.SUPER_ADMIN, ENUM_USER_ROLE.ADMIN),
+  auth(ENUM_USER_ROLE.SUPER_ADMIN),
 
   validateRequest(BonusBountySettingsValidation.createZodSchema),
   Controller.createToDb,
@@ -22,7 +22,7 @@ router.post(
 
 router.patch(
   '/settings/:id',
-  auth(ENUM_USER_ROLE.SUPER_ADMIN, ENUM_USER_ROLE.ADMIN),
+  auth(ENUM_USER_ROLE.SUPER_ADMIN),
   validateRequest(BonusBountySettingsValidation.updateZodSchema),
   Controller.updateOneInDB,
 );
