@@ -87,6 +87,18 @@ const updateOneInDB = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const chackKycRequirment = catchAsync(async (req: Request, res: Response) => {
+  const user = req.user;
+
+  const result = await Services.chackKycRequired(user!.id);
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: 'KYC requirment find successfully',
+    data: result,
+  });
+});
+
 export const Controller = {
   getAllFromDB,
   getAllActivesUsersFromDB,
@@ -95,4 +107,5 @@ export const Controller = {
   updateOneInDB,
   //
   getAllKycUsersFromDB,
+  chackKycRequirment,
 };

@@ -215,9 +215,9 @@ const getAllTeamDeposits = async (user: any): Promise<any> => {
     const referrals = await prisma.user.findMany({
       where: {
         referralCode: user.myReferralCode,
-        createdAt: {
-          gte: rootUser.specialRcmAt,
-        },
+        // createdAt: {
+        //   gte: rootUser.specialRcmAt,
+        // },
       },
       select: {
         id: true,
@@ -306,6 +306,33 @@ const getAllTeamDeposits = async (user: any): Promise<any> => {
   };
 };
 
+const getMyRefferUsers = async (refferCode: string) => {
+  const users = await prisma.user.findMany({
+    where: {
+      referralCode: refferCode,
+    },
+    select: {
+      id: true,
+      name: true,
+      payment: {
+        select: {
+          payAmountNum: true,
+        },
+      },
+    },
+  });
+
+  const filteredUsers = users.filter(user => {
+    const totalPayAmountNum = user.payment.reduce(
+      (sum, payment) => sum + (payment.payAmountNum || 0),
+      0,
+    );
+    return totalPayAmountNum >= 30;
+  });
+
+  return filteredUsers;
+};
+
 export const Services = {
   createPaymentForUser,
   iPn,
@@ -314,3 +341,6 @@ export const Services = {
 
   getAllTeamDeposits,
 };
+
+//. find monthly team deposit 5000 usd
+// find last month reffer user and them should be 10 user mnimum deposit 200 use

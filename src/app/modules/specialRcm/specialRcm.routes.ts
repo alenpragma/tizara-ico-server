@@ -4,7 +4,23 @@ import auth from '../../middlewares/auth';
 import { Controller } from './specialRcm.controller';
 const router = express();
 
-router.get('/', auth(ENUM_USER_ROLE.USER), Controller.getAllFromDB);
+// router.post(
+//   '/get-total-team-depoit',
+//   auth(ENUM_USER_ROLE.USER),
+//   Controller.getLastTowMonthTotalTeamDeposit,
+// );
+
+// router.post(
+//   '/withdraw-rcm-coin',
+//   auth(ENUM_USER_ROLE.USER),
+//   Controller.withdrawRcmWalletCoin,
+// );
+
+// router.get(
+//   '/get-team deposit',
+//   auth(ENUM_USER_ROLE.USER),
+//   Controller.getAllFromDB,
+// );
 
 router.patch(
   '/:id',
