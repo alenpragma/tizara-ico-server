@@ -6,19 +6,19 @@ import sendResponse from '../../../shared/sendResponse';
 import { RcmUserFilterAbleFields } from './specialRcm.constants';
 import { Services } from './specialRcm.service';
 
-const getLastTowMonthTotalTeamDeposit = catchAsync(
-  async (req: Request, res: Response) => {
-    const user = req.user;
+// const getLastTowMonthTotalTeamDeposit = catchAsync(
+//   async (req: Request, res: Response) => {
+//     const user = req.user;
 
-    const result = await Services.getLastTowMonthTotalTeamDeposits(user);
-    sendResponse(res, {
-      statusCode: httpStatus.OK,
-      success: true,
-      message: 'Team Deposit get successfully',
-      data: result,
-    });
-  },
-);
+//     const result = await Services.getLastTowMonthTotalTeamDeposits(user);
+//     sendResponse(res, {
+//       statusCode: httpStatus.OK,
+//       success: true,
+//       message: 'Team Deposit get successfully',
+//       data: result,
+//     });
+//   },
+// );
 
 const withdrawRcmWalletCoin = catchAsync(
   async (req: Request, res: Response) => {
@@ -66,6 +66,6 @@ export const Controller = {
   getAllFromDB,
   updateToRcm,
 
-  getLastTowMonthTotalTeamDeposit,
+  // getLastTowMonthTotalTeamDeposit,
   withdrawRcmWalletCoin,
 };
