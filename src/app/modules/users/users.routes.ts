@@ -34,10 +34,17 @@ router.get(
   Controller.getAllKycUsersFromDB,
 );
 
+// access only admin
 router.patch(
   '/:id',
   auth(ENUM_USER_ROLE.SUPER_ADMIN, ENUM_USER_ROLE.ADMIN),
   Controller.updateOneInDB,
+);
+
+router.get(
+  '/get-kyc-requirment',
+  auth(ENUM_USER_ROLE.USER),
+  Controller.chackKycRequirment,
 );
 
 export const UsersRoutes = router;

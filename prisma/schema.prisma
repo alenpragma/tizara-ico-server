@@ -79,6 +79,7 @@ model User {
   dailyStakeLogsBonus          DailyStakeLogsBonus[]
   StakeLogsBountyHistory       StakeLogsBountyHistory[]
   rankEarnedUser               RankEarnedUser[]
+  rcmWalletWithdraw            RcmWalletWithdraw[]
 
   @@map("users")
 }
@@ -866,6 +867,22 @@ model RankEarnedUser {
   @@map("rankEarnedUsers")
 }
 
+model RcmWalletWithdraw {
+  id String @id @default(uuid())
+
+  amount  Float
+  recived Float
+  fee     Float?
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("rcmWalletWithdraw")
+}
+
 enum RoleType {
   USER
   ADMIN
@@ -922,5 +939,5 @@ enum TicketStatus {
 // npx prisma migrate dev
 
 // prod 
-// npx prisma migrate deploy
 // npx prisma generate
+// npx prisma migrate deploy

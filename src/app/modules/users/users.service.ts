@@ -445,6 +445,67 @@ const updateDataById = async (
   return result;
 };
 
+const chackKycRequired = async (id: string): Promise<any> => {
+  if (!id) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'id is required');
+  }
+
+  const existingUser = await prisma.user.findFirst({
+    where: { id: id },
+  });
+
+  const userLogs = await prisma.userStakeLogs.findFirst({
+    where: {
+      userId: id,
+    },
+  });
+
+  // if (!userLogs) {
+  //   throw new ApiError(httpStatus.BAD_REQUEST, 'User Stake Logs not found');
+  // }
+
+  const totalBuyToken = await prisma.buyCoinHistory.aggregate({
+    where: {
+      userId: id,
+    },
+    _sum: {
+      coinAmount: true,
+    },
+  });
+  const totalTokensBought = totalBuyToken._sum.coinAmount ?? 0;
+  // if (totalTokensBought < 3000) {
+  //   throw new ApiError(
+  //     httpStatus.BAD_REQUEST,
+  //     `Total tokens bought: ${totalTokensBought}. Minimum 3000 required`,
+  //   );
+  // }
+  const userPayments = await prisma.payment.findMany({
+    where: {
+      userId: id,
+      status: 'APPROVE',
+    },
+    select: {
+      payAmount: true,
+    },
+  });
+  const totalApprovedPayment = userPayments
+    .map(payment => parseFloat(payment.payAmount ?? '0'))
+    .reduce((sum, amount) => sum + amount, 0);
+
+  // if (totalApprovedPayment < 50) {
+  //   throw new ApiError(
+  //     httpStatus.BAD_REQUEST,
+  //     `Total Deposit ${totalApprovedPayment}. Minimum 50 required`,
+  //   );
+  // }
+
+  return {
+    totalApprovedPayment: totalApprovedPayment,
+    totalTokensBought: totalTokensBought,
+    userLogs: userLogs,
+  };
+};
+
 export const Services = {
   getAllFromDB,
   getAllActiveUsersFromDB,
@@ -454,4 +515,5 @@ export const Services = {
 
   //
   getAllKycUsersFromDB,
+  chackKycRequired,
 };
