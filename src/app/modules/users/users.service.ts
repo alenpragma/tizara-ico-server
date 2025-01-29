@@ -376,9 +376,14 @@ const updateDataById = async (
   id: string,
   payload: Partial<User>,
 ): Promise<User> => {
+  if (payload?.isSpecialRcm == true) {
+    payload.specialRcmAt = new Date();
+  }
+
   const existingUser = await prisma.user.findFirst({
     where: { email: payload?.email },
   });
+  console.log(existingUser, 'existingUser');
 
   if (existingUser && existingUser.email == payload.email) {
     throw new ApiError(
@@ -442,6 +447,7 @@ const updateDataById = async (
     },
     data: payload,
   });
+
   return result;
 };
 

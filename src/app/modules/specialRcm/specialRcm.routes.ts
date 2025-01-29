@@ -10,17 +10,17 @@ const router = express();
 //   Controller.getLastTowMonthTotalTeamDeposit,
 // );
 
-// router.post(
-//   '/withdraw-rcm-coin',
-//   auth(ENUM_USER_ROLE.USER),
-//   Controller.withdrawRcmWalletCoin,
-// );
+router.post(
+  '/withdraw-rcm-coin',
+  auth(ENUM_USER_ROLE.USER),
+  Controller.withdrawRcmWalletCoin,
+);
 
-// router.get(
-//   '/get-team deposit',
-//   auth(ENUM_USER_ROLE.USER),
-//   Controller.getAllFromDB,
-// );
+router.get(
+  '/get-team deposit',
+  auth(ENUM_USER_ROLE.USER),
+  Controller.getAllFromDB,
+);
 
 router.patch(
   '/:id',
