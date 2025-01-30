@@ -44,13 +44,16 @@ const lastRefferers = async (
     },
     select: {
       id: true,
+      email: true,
       myReferralCode: true,
       referralCode: true,
       specialRcmAt: true,
+      isSpecialRcm: true,
     },
   });
+  console.log(findUser);
 
-  if (!findUser || findUser.specialRcmAt) {
+  if (!findUser || !findUser.specialRcmAt || !findUser.isSpecialRcm) {
     throw new ApiError(httpStatus.BAD_REQUEST, 'Access denied');
   }
   const andCondations = [];
@@ -58,12 +61,16 @@ const lastRefferers = async (
   // Get the date of two months ago
   const twoMonthsAgo = new Date();
   twoMonthsAgo.setMonth(twoMonthsAgo.getMonth() - 2);
+  console.log(twoMonthsAgo, 'twoMonthsAgo');
 
   // Add filter for last 2 months
   andCondations.push({
     createdAt: {
-      gte: twoMonthsAgo,
-      lt: findUser!.specialRcmAt,
+      gte:
+        findUser!.specialRcmAt > twoMonthsAgo
+          ? findUser!.specialRcmAt
+          : twoMonthsAgo,
+      lte: new Date(),
     },
     referralCode: findUser?.myReferralCode,
   });
