@@ -9,6 +9,7 @@ import prisma from '../../../shared/prisma';
 import { RcmUserSearchableFields } from './specialRcm.constants';
 import { IFilterRequest } from './specialRcm.interface';
 import {
+  getAllTeamDeposits,
   getLastTowMonthTotalTeamDeposits,
   getMyRefferUsersWithPayment,
 } from './utils';
@@ -49,6 +50,8 @@ const lastRefferers = async (
       referralCode: true,
       specialRcmAt: true,
       isSpecialRcm: true,
+      createdAt: true,
+      updatedAt: true,
     },
   });
   console.log(findUser);
@@ -112,10 +115,21 @@ const lastRefferers = async (
       myReferralCode: true,
       createdAt: true,
       payment: {
+        where: {
+          createdAt: {
+            gte:
+              findUser!.specialRcmAt > twoMonthsAgo
+                ? findUser!.specialRcmAt
+                : twoMonthsAgo,
+            lte: new Date(),
+          },
+        },
         select: {
           id: true,
           userId: true,
           payAmountNum: true,
+          createdAt: true,
+          updatedAt: true,
         },
       },
     },
@@ -351,13 +365,19 @@ const withdrawRcmWalletData = async (user: any, data: any): Promise<any> => {
   );
   //
 
-  const teamDepositSum = await getLastTowMonthTotalTeamDeposits(rootUser);
-
-  console.log('teamDepositSum', teamDepositSum);
-  console.log('userAndDeposit', userAndDeposit);
+  // const teamDepositSum = await getLastTowMonthTotalTeamDeposits(rootUser);
+  const teamDepositSum = await getAllTeamDeposits(rootUser);
+  // console.log(teamDepositSum);
+  const setting = await prisma.setting.findMany({
+    where: {
+      key: {
+        in: ['minDepositedUser', 'bonused'],
+      },
+    },
+  });
 
   if (
-    userAndDeposit.length > 10 &&
+    userAndDeposit.length > setting[0].value &&
     teamDepositSum.lastMonthPaymentSumTotal > 5000
   ) {
     await prisma.rcmWalletWithdraw.create({
@@ -373,12 +393,17 @@ const withdrawRcmWalletData = async (user: any, data: any): Promise<any> => {
         userId: rootUser.id,
       },
       data: {
-        newIcoWallet: {},
+        newIcoWallet: {
+          increment: 5000,
+        },
       },
     });
   }
 
-  throw new ApiError(httpStatus.BAD_REQUEST, 'Withdrawal not allowed.');
+  throw new ApiError(
+    httpStatus.BAD_REQUEST,
+    `Withdrawal not allowed. Last Month Total ${teamDepositSum.lastMonthPaymentSumTotal} Reffer up to ${userAndDeposit.length} `,
+  );
 };
 
 export const Services = {

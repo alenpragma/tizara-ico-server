@@ -281,8 +281,8 @@ const getAllTeamDeposits = async (user: any): Promise<any> => {
       // Recursively fetch referrals for each referral
       (referral as any).referrals = await fetchReferrals(referral);
     }
-    console.log(currentMonthPaymentSumTotal, 'currentMonthPaymentSumTotal');
-    console.log(lastMonthPaymentSumTotal, 'lastMonthPaymentSumTotal');
+    // console.log(currentMonthPaymentSumTotal, 'currentMonthPaymentSumTotal');
+    // console.log(lastMonthPaymentSumTotal, 'lastMonthPaymentSumTotal');
 
     return referrals;
   }

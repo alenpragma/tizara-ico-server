@@ -50,6 +50,8 @@ export const getLastTowMonthTotalTeamDeposits = async (
   lastMonthPaymentSumTotal: number;
 }> => {
   const now = new Date(user.specialRcmAt!);
+  const specialRcmAt = new Date(user.specialRcmAt!);
+  console.log(specialRcmAt, 'specialRcmAt');
 
   const currentMonthStart = startOfMonth(now);
   const currentMonthEnd = endOfMonth(now);
@@ -63,8 +65,9 @@ export const getLastTowMonthTotalTeamDeposits = async (
     const referrals = await prisma.user.findMany({
       where: {
         referralCode: user.myReferralCode,
+        isSpecialRcm: false,
         createdAt: {
-          gte: now,
+          gte: specialRcmAt, // Only users who joined AFTER specialRcmAt
         },
       },
       select: {
@@ -93,6 +96,9 @@ export const getLastTowMonthTotalTeamDeposits = async (
       },
     });
 
+    console.log(referrals, 'referrals');
+    return;
+
     for (const referral of referrals) {
       const lastMonthPayments = await prisma.payment.aggregate({
         _sum: {
@@ -120,6 +126,125 @@ export const getLastTowMonthTotalTeamDeposits = async (
   }
 
   await fetchReferrals(user);
+
+  return {
+    currentMonthPaymentSumTotal,
+    lastMonthPaymentSumTotal,
+  };
+};
+
+export const getAllTeamDeposits = async (user: any): Promise<any> => {
+  const now = new Date();
+
+  // Date ranges for the current month and last month
+  const currentMonthStart = startOfMonth(now);
+  const currentMonthEnd = endOfMonth(now);
+  const lastMonthStart = startOfMonth(subMonths(now, 1));
+  const lastMonthEnd = endOfMonth(subMonths(now, 1));
+
+  let currentMonthPaymentSumTotal = 0;
+  let lastMonthPaymentSumTotal = 0;
+
+  // Fetch the root user and their referrals
+  const rootUser: any = await prisma.user.findUnique({
+    where: { id: user.id },
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      referralCode: true,
+      myReferralCode: true,
+      referralCount: true,
+      isSpecialRcm: true,
+      specialRcmAt: true,
+    },
+  });
+
+  // Recursive function to fetch referrals
+  async function fetchReferrals(user: any) {
+    const referrals = await prisma.user.findMany({
+      where: {
+        referralCode: user.myReferralCode,
+        isSpecialRcm: false,
+        createdAt: {
+          gte: rootUser.specialRcmAt,
+        },
+      },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        referralCode: true,
+        myReferralCode: true,
+        referralCount: true,
+        payment: {
+          where: {
+            status: 'APPROVE',
+          },
+          select: {
+            id: true,
+            payAmountNum: true,
+            status: true,
+            createdAt: true,
+          },
+        },
+      },
+    });
+
+    // Calculate payment sums for current and last months for each referral
+    for (const referral of referrals) {
+      // Sum of payments for the current month
+      const currentMonthPayments = await prisma.payment.aggregate({
+        _sum: {
+          payAmountNum: true,
+        },
+        where: {
+          userId: referral.id,
+          status: 'APPROVE',
+
+          createdAt: {
+            gte: currentMonthStart,
+            lte: currentMonthEnd,
+          },
+        },
+      });
+
+      // Sum of payments for the last month
+      const lastMonthPayments = await prisma.payment.aggregate({
+        _sum: {
+          payAmountNum: true,
+        },
+        where: {
+          userId: referral.id,
+          status: 'APPROVE',
+          createdAt: {
+            gte: lastMonthStart,
+            lte: lastMonthEnd,
+          },
+        },
+      });
+      (referral as any).currentMonthPaymentSum =
+        currentMonthPayments._sum.payAmountNum || 0;
+
+      (referral as any).lastMonthPaymentSum =
+        lastMonthPayments._sum.payAmountNum || 0;
+
+      // current month total sum
+      currentMonthPaymentSumTotal +=
+        currentMonthPayments?._sum?.payAmountNum || 0;
+
+      lastMonthPaymentSumTotal += lastMonthPayments?._sum?.payAmountNum || 0;
+
+      // Recursively fetch referrals for each referral
+      (referral as any).referrals = await fetchReferrals(referral);
+    }
+
+    return referrals;
+  }
+
+  // Build the tree of referrals
+  // rootUser.referrals = await fetchReferrals(rootUser);
+  await fetchReferrals(rootUser);
 
   return {
     currentMonthPaymentSumTotal,
