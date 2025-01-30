@@ -49,6 +49,20 @@ const getAllFromDB = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const lastRefferer = catchAsync(async (req: Request, res: Response) => {
+  const options = pick(req.query, ['limit', 'page', 'sortBy', 'sortOrder']);
+  const filters = pick(req.query, RcmUserFilterAbleFields);
+  const user = req.user;
+
+  const result = await Services.lastRefferers(filters, options, user);
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: 'Last users get successfully',
+    data: result,
+  });
+});
+
 const updateToRcm = catchAsync(async (req: Request, res: Response) => {
   const { id } = req.params;
 
@@ -65,7 +79,7 @@ const updateToRcm = catchAsync(async (req: Request, res: Response) => {
 export const Controller = {
   getAllFromDB,
   updateToRcm,
-
+  lastRefferer,
   // getLastTowMonthTotalTeamDeposit,
   withdrawRcmWalletCoin,
 };

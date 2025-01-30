@@ -197,17 +197,11 @@ const getAllTeamDeposits = async (user: any): Promise<any> => {
       referralCount: true,
       isSpecialRcm: true,
       specialRcmAt: true,
-      // payment: {
-      //   select: {
-      //     payAmountNum: true,
-      //     createdAt: true,
-      //   },
-      // },
     },
   });
 
   if (rootUser && !rootUser.isSpecialRcm) {
-    throw new ApiError(httpStatus.BAD_REQUEST, 'Your are not special rcm');
+    throw new ApiError(httpStatus.UNAUTHORIZED, 'Your are not special rcm');
   }
 
   // Recursive function to fetch referrals
@@ -215,9 +209,9 @@ const getAllTeamDeposits = async (user: any): Promise<any> => {
     const referrals = await prisma.user.findMany({
       where: {
         referralCode: user.myReferralCode,
-        // createdAt: {
-        //   gte: rootUser.specialRcmAt,
-        // },
+        createdAt: {
+          gte: rootUser.specialRcmAt,
+        },
       },
       select: {
         id: true,
@@ -302,7 +296,6 @@ const getAllTeamDeposits = async (user: any): Promise<any> => {
       currentMonthPaymentSumTotal,
       lastMonthPaymentSumTotal,
     },
-    // user: rootUser,
   };
 };
 

@@ -28,4 +28,10 @@ router.patch(
   Controller.updateToRcm,
 );
 
+router.get(
+  '/last-refferer',
+  auth(ENUM_USER_ROLE.USER),
+  Controller.lastRefferer,
+);
+
 export const SpecialRcm = router;
