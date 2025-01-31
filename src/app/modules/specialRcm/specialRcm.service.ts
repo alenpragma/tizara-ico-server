@@ -54,7 +54,7 @@ const lastRefferers = async (
       updatedAt: true,
     },
   });
-  console.log(findUser);
+  // console.log(findUser);
 
   if (!findUser || !findUser.specialRcmAt || !findUser.isSpecialRcm) {
     throw new ApiError(httpStatus.BAD_REQUEST, 'Access denied');
@@ -64,7 +64,7 @@ const lastRefferers = async (
   // Get the date of two months ago
   const twoMonthsAgo = new Date();
   twoMonthsAgo.setMonth(twoMonthsAgo.getMonth() - 2);
-  console.log(twoMonthsAgo, 'twoMonthsAgo');
+  // console.log(twoMonthsAgo, 'twoMonthsAgo');
 
   // Add filter for last 2 months
   andCondations.push({
@@ -116,6 +116,7 @@ const lastRefferers = async (
       createdAt: true,
       payment: {
         where: {
+          status: 'APPROVE',
           createdAt: {
             gte:
               findUser!.specialRcmAt > twoMonthsAgo
@@ -180,7 +181,7 @@ const getAllFromDB = async (
       specialRcmAt: true,
     },
   });
-  console.log(findUser, 'findUser');
+  // console.log(findUser, 'findUser');
 
   const andCondations = [];
 
@@ -371,19 +372,42 @@ const withdrawRcmWalletData = async (user: any, data: any): Promise<any> => {
   const setting = await prisma.setting.findMany({
     where: {
       key: {
-        in: ['minDepositedUser', 'bonused'],
+        in: ['minDepositedUser', 'totalTeamDeposit', 'specialRcmReward'],
       },
     },
   });
+  // Convert values from string to number
+  const minDepositedUser = Number(
+    setting.find(s => s.key === 'minDepositedUser')?.value || 10,
+  );
+  const totalTeamDeposit = Number(
+    setting.find(s => s.key === 'totalTeamDeposit')?.value || 5000,
+  );
+  const specialRcmReward = Number(
+    setting.find(s => s.key === 'specialRcmReward')?.value || 0,
+  );
 
   if (
-    userAndDeposit.length > setting[0].value &&
-    teamDepositSum.lastMonthPaymentSumTotal > 5000
+    userAndDeposit.length >= minDepositedUser &&
+    teamDepositSum.lastMonthPaymentSumTotal >= totalTeamDeposit
   ) {
+    const findWallet = await prisma.wallet.findUniqueOrThrow({
+      where: {
+        userId: rootUser.id,
+      },
+    });
+
+    if (findWallet?.rcmWallet < specialRcmReward) {
+      throw new ApiError(
+        httpStatus.BAD_REQUEST,
+        'Rcm wallet is low contruct with admin',
+      );
+    }
+
     await prisma.rcmWalletWithdraw.create({
       data: {
-        amount: 500000,
-        recived: 500000,
+        amount: specialRcmReward,
+        recived: specialRcmReward,
         fee: 0,
         userId: rootUser.id,
       },
@@ -393,17 +417,21 @@ const withdrawRcmWalletData = async (user: any, data: any): Promise<any> => {
         userId: rootUser.id,
       },
       data: {
-        newIcoWallet: {
-          increment: 5000,
+        icoWallet: {
+          increment: specialRcmReward,
+        },
+        rcmWallet: {
+          decrement: specialRcmReward,
         },
       },
     });
+    return;
+  } else {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      `Withdrawal not allowed. Last Month Total: ${teamDepositSum?.lastMonthPaymentSumTotal ?? 0}, Referred Depositors: ${userAndDeposit.length} `,
+    );
   }
-
-  throw new ApiError(
-    httpStatus.BAD_REQUEST,
-    `Withdrawal not allowed. Last Month Total ${teamDepositSum.lastMonthPaymentSumTotal} Reffer up to ${userAndDeposit.length} `,
-  );
 };
 
 export const Services = {

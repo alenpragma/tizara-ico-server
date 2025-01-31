@@ -55,8 +55,8 @@ const storeClientAssets = async (data: {
 }) => {
   const res = await prisma.setting.upsert({
     where: { key: data.key },
-    update: { value: data.value, updatedAt: new Date() },
-    create: { key: data.key, value: data.value },
+    update: { value: Number(data.value), updatedAt: new Date() },
+    create: { key: data.key, value: Number(data.value) },
   });
   return res;
 };

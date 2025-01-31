@@ -51,7 +51,7 @@ export const getLastTowMonthTotalTeamDeposits = async (
 }> => {
   const now = new Date(user.specialRcmAt!);
   const specialRcmAt = new Date(user.specialRcmAt!);
-  console.log(specialRcmAt, 'specialRcmAt');
+  // console.log(specialRcmAt, 'specialRcmAt');
 
   const currentMonthStart = startOfMonth(now);
   const currentMonthEnd = endOfMonth(now);
@@ -95,9 +95,6 @@ export const getLastTowMonthTotalTeamDeposits = async (
         },
       },
     });
-
-    console.log(referrals, 'referrals');
-    return;
 
     for (const referral of referrals) {
       const lastMonthPayments = await prisma.payment.aggregate({

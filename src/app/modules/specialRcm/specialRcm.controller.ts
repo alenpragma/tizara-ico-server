@@ -29,7 +29,7 @@ const withdrawRcmWalletCoin = catchAsync(
     sendResponse(res, {
       statusCode: httpStatus.OK,
       success: true,
-      message: 'withdraw success',
+      message: 'Transfered Successful',
       data: result,
     });
   },

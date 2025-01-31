@@ -383,7 +383,6 @@ const updateDataById = async (
   const existingUser = await prisma.user.findFirst({
     where: { email: payload?.email },
   });
-  console.log(existingUser, 'existingUser');
 
   if (existingUser && existingUser.email == payload.email) {
     throw new ApiError(
@@ -441,6 +440,20 @@ const updateDataById = async (
       );
     }
   }
+  if (payload.isSpecialRcm == true) {
+    await prisma.wallet.update({
+      where: {
+        userId: id,
+      },
+      data: {
+        rcmWallet: {
+          increment: Number((payload as any).rcmWallet),
+        },
+      },
+    });
+    delete (payload as any).rcmWallet;
+  }
+
   const result = await prisma.user.update({
     where: {
       id,
