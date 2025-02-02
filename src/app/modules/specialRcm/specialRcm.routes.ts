@@ -4,11 +4,11 @@ import auth from '../../middlewares/auth';
 import { Controller } from './specialRcm.controller';
 const router = express();
 
-// router.post(
-//   '/get-total-team-depoit',
-//   auth(ENUM_USER_ROLE.USER),
-//   Controller.getLastTowMonthTotalTeamDeposit,
-// );
+router.get(
+  '/get-total-team-stake',
+  auth(ENUM_USER_ROLE.USER),
+  Controller.getLastTowMonthTotalTeamDeposit,
+);
 
 router.post(
   '/withdraw-rcm-coin',

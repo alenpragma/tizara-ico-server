@@ -8,11 +8,7 @@ import { IPaginationOptions } from '../../../interfaces/pagination';
 import prisma from '../../../shared/prisma';
 import { RcmUserSearchableFields } from './specialRcm.constants';
 import { IFilterRequest } from './specialRcm.interface';
-import {
-  getAllTeamDeposits,
-  getLastTowMonthTotalTeamDeposits,
-  getMyRefferUsersWithPayment,
-} from './utils';
+import { getAllTeamTotalStake, getMyRefferUsersWithPayment } from './utils';
 
 interface IPayment {
   id: string;
@@ -35,7 +31,6 @@ const lastRefferers = async (
   options: IPaginationOptions,
   user: any,
 ): Promise<IGenericResponse<IUser[]>> => {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars, no-unused-vars
   const { searchTerm, ...filterData } = filters;
   const { page, limit, skip } = paginationHelpers.calculatePagination(options);
 
@@ -54,7 +49,6 @@ const lastRefferers = async (
       updatedAt: true,
     },
   });
-  // console.log(findUser);
 
   if (!findUser || !findUser.specialRcmAt || !findUser.isSpecialRcm) {
     throw new ApiError(httpStatus.BAD_REQUEST, 'Access denied');
@@ -66,7 +60,6 @@ const lastRefferers = async (
   twoMonthsAgo.setMonth(twoMonthsAgo.getMonth() - 2);
   // console.log(twoMonthsAgo, 'twoMonthsAgo');
 
-  // Add filter for last 2 months
   andCondations.push({
     createdAt: {
       gte:
@@ -153,7 +146,7 @@ const lastRefferers = async (
       AND: [...(andCondations.length > 0 ? [{ AND: andCondations }] : [])],
     },
   });
-  // console.log(result);
+  console.log(result);
   return {
     meta: {
       total,
@@ -360,36 +353,54 @@ const withdrawRcmWalletData = async (user: any, data: any): Promise<any> => {
     );
   }
 
-  // Fetch referrals and deposits
-  const userAndDeposit = await getMyRefferUsersWithPayment(
-    rootUser.myReferralCode,
-  );
-  //
+  // Fetch referrals and stake
 
-  // const teamDepositSum = await getLastTowMonthTotalTeamDeposits(rootUser);
-  const teamDepositSum = await getAllTeamDeposits(rootUser);
-  // console.log(teamDepositSum);
+  const userAndDeposit = await getMyRefferUsersWithPayment(rootUser);
+  // console.log(userAndDeposit, 'userAndDeposit');
+
+  //  find team stake and
+  const teamStakeSum: {
+    currentMonthStakeSumTotal: number;
+    lastMonthStakeSumTotal: number;
+    lastMonthNFTSum: number;
+  } = await getAllTeamTotalStake(rootUser);
+
+  //  find settings
   const setting = await prisma.setting.findMany({
     where: {
       key: {
-        in: ['minDepositedUser', 'totalTeamDeposit', 'specialRcmReward'],
+        in: [
+          'minDepositedUser',
+          'totalTeamStake',
+          'specialRcmReward',
+          'minNftPurchase',
+        ],
       },
     },
   });
+
   // Convert values from string to number
   const minDepositedUser = Number(
-    setting.find(s => s.key === 'minDepositedUser')?.value || 10,
+    setting.find(s => s.key === 'minDepositedUser')?.value || 100,
   );
   const totalTeamDeposit = Number(
-    setting.find(s => s.key === 'totalTeamDeposit')?.value || 5000,
+    setting.find(s => s.key === 'totalTeamStake')?.value || 3000000,
   );
   const specialRcmReward = Number(
     setting.find(s => s.key === 'specialRcmReward')?.value || 0,
   );
 
+  const minNftPurchase = Number(
+    setting.find(s => s.key === 'minNftPurchase')?.value || 100000,
+  );
+  // console.log(userAndDeposit.length, 'userAndDeposit');
+  // console.log(teamStakeSum.lastMonthStakeSumTotal);
+  // console.log(teamStakeSum.lastMonthNFTSum);
+
   if (
     userAndDeposit.length >= minDepositedUser &&
-    teamDepositSum.lastMonthPaymentSumTotal >= totalTeamDeposit
+    teamStakeSum.lastMonthStakeSumTotal >= totalTeamDeposit &&
+    teamStakeSum.lastMonthNFTSum >= minNftPurchase
   ) {
     const findWallet = await prisma.wallet.findUniqueOrThrow({
       where: {
@@ -429,7 +440,7 @@ const withdrawRcmWalletData = async (user: any, data: any): Promise<any> => {
   } else {
     throw new ApiError(
       httpStatus.BAD_REQUEST,
-      `Withdrawal not allowed. Last Month Total: ${teamDepositSum?.lastMonthPaymentSumTotal ?? 0}, Referred Depositors: ${userAndDeposit.length} `,
+      `Withdrawal not allowed. Requirements: Minimum Team Stake: ${totalTeamDeposit} Referred Depositors: ${minDepositedUser} Minimum NFT Purchase: $${minNftPurchase}`,
     );
   }
 };
@@ -439,6 +450,5 @@ export const Services = {
   getAllFromDB,
   updateOneInDB,
 
-  getLastTowMonthTotalTeamDeposits,
   withdrawRcmWalletData,
 };
