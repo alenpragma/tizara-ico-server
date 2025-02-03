@@ -93,10 +93,10 @@ cron.schedule('10 0 * * *', handleRankOneTwo, {
   timezone: 'UTC',
 });
 
-// // cron.schedule('30 18 * * *', handlelRankLastFour, {
-// //   scheduled: true,
-// // timezone: 'UTC',
-// // });
+// cron.schedule('30 18 * * *', handlelRankLastFour, {
+//   scheduled: true,
+// timezone: 'UTC',
+// });
 
 //global error handler
 app.use(globalErrorHandler);

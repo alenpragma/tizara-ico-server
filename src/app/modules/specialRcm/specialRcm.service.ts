@@ -146,7 +146,7 @@ const lastRefferers = async (
       AND: [...(andCondations.length > 0 ? [{ AND: andCondations }] : [])],
     },
   });
-  console.log(result);
+  // console.log(result);
   return {
     meta: {
       total,

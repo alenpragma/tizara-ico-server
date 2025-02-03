@@ -11,6 +11,7 @@ export const getMyRefferUsersWithPayment = async (user: Partial<User>) => {
   const users = await prisma.user.findMany({
     where: {
       referralCode: user.myReferralCode,
+      isSpecialRcm: false,
       createdAt: {
         gte:
           user.specialRcmAt && user.specialRcmAt > lastMonthStart
