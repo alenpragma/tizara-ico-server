@@ -22,4 +22,12 @@ router.patch(
   Controller.updateOneInDB,
 );
 
+router.post(
+  '/store-settings',
+  // auth(ENUM_USER_ROLE.SUPER_ADMIN),
+  Controller.storeAssets,
+);
+
+router.get('/get-settings', Controller.getAssets);
+
 export const GeneralSettingRoute = router;

@@ -5,20 +5,21 @@ import pick from '../../../shared/pick';
 import sendResponse from '../../../shared/sendResponse';
 import { RcmUserFilterAbleFields } from './specialRcm.constants';
 import { Services } from './specialRcm.service';
+import { getAllTeamTotalStake } from './utils';
 
-// const getLastTowMonthTotalTeamDeposit = catchAsync(
-//   async (req: Request, res: Response) => {
-//     const user = req.user;
+const getLastTowMonthTotalTeamDeposit = catchAsync(
+  async (req: Request, res: Response) => {
+    const user = req.user;
 
-//     const result = await Services.getLastTowMonthTotalTeamDeposits(user);
-//     sendResponse(res, {
-//       statusCode: httpStatus.OK,
-//       success: true,
-//       message: 'Team Deposit get successfully',
-//       data: result,
-//     });
-//   },
-// );
+    const result = await getAllTeamTotalStake(user);
+    sendResponse(res, {
+      statusCode: httpStatus.OK,
+      success: true,
+      message: 'Team Deposit get successfully',
+      data: result,
+    });
+  },
+);
 
 const withdrawRcmWalletCoin = catchAsync(
   async (req: Request, res: Response) => {
@@ -29,7 +30,7 @@ const withdrawRcmWalletCoin = catchAsync(
     sendResponse(res, {
       statusCode: httpStatus.OK,
       success: true,
-      message: 'withdraw success',
+      message: 'Transfered Successful',
       data: result,
     });
   },
@@ -45,6 +46,20 @@ const getAllFromDB = catchAsync(async (req: Request, res: Response) => {
     statusCode: httpStatus.OK,
     success: true,
     message: 'special RCM users get successfully',
+    data: result,
+  });
+});
+
+const lastRefferer = catchAsync(async (req: Request, res: Response) => {
+  const options = pick(req.query, ['limit', 'page', 'sortBy', 'sortOrder']);
+  const filters = pick(req.query, RcmUserFilterAbleFields);
+  const user = req.user;
+
+  const result = await Services.lastRefferers(filters, options, user);
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: 'Last users get successfully',
     data: result,
   });
 });
@@ -65,7 +80,7 @@ const updateToRcm = catchAsync(async (req: Request, res: Response) => {
 export const Controller = {
   getAllFromDB,
   updateToRcm,
-
-  // getLastTowMonthTotalTeamDeposit,
+  lastRefferer,
+  getLastTowMonthTotalTeamDeposit,
   withdrawRcmWalletCoin,
 };

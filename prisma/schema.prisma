@@ -883,6 +883,16 @@ model RcmWalletWithdraw {
   @@map("rcmWalletWithdraw")
 }
 
+model Setting {
+  id        String   @id @default(uuid())
+  key       String   @unique
+  value     Float
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("settings")
+}
+
 enum RoleType {
   USER
   ADMIN
