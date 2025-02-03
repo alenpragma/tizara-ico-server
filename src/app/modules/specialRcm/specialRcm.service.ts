@@ -1,5 +1,5 @@
-import { Prisma, User } from '@prisma/client';
-import { endOfMonth, startOfMonth, subMonths } from 'date-fns';
+import { Prisma } from '@prisma/client';
+import { endOfMonth, startOfMonth } from 'date-fns';
 import httpStatus from 'http-status';
 import ApiError from '../../../errors/ApiError';
 import { paginationHelpers } from '../../../helpers/paginationHelper';
@@ -8,7 +8,154 @@ import { IPaginationOptions } from '../../../interfaces/pagination';
 import prisma from '../../../shared/prisma';
 import { RcmUserSearchableFields } from './specialRcm.constants';
 import { IFilterRequest } from './specialRcm.interface';
-import { getMyRefferUsersWithPayment } from './utils';
+import { getAllTeamTotalStake, getMyRefferUsersWithPayment } from './utils';
+
+interface IPayment {
+  id: string;
+  payAmountNum: number | null;
+  userId: string;
+}
+
+interface IUser {
+  id: string;
+  name: string;
+  email: string;
+  referralCode: string;
+  myReferralCode: string;
+  createdAt: Date;
+  payment: IPayment[];
+}
+
+const lastRefferers = async (
+  filters: IFilterRequest,
+  options: IPaginationOptions,
+  user: any,
+): Promise<IGenericResponse<IUser[]>> => {
+  const { searchTerm, ...filterData } = filters;
+  const { page, limit, skip } = paginationHelpers.calculatePagination(options);
+
+  const findUser = await prisma.user.findUnique({
+    where: {
+      id: user.id,
+    },
+    select: {
+      id: true,
+      email: true,
+      myReferralCode: true,
+      referralCode: true,
+      specialRcmAt: true,
+      isSpecialRcm: true,
+      createdAt: true,
+      updatedAt: true,
+    },
+  });
+
+  if (!findUser || !findUser.specialRcmAt || !findUser.isSpecialRcm) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'Access denied');
+  }
+  const andCondations = [];
+
+  // Get the date of two months ago
+  const twoMonthsAgo = new Date();
+  twoMonthsAgo.setMonth(twoMonthsAgo.getMonth() - 2);
+  // console.log(twoMonthsAgo, 'twoMonthsAgo');
+
+  andCondations.push({
+    createdAt: {
+      gte:
+        findUser!.specialRcmAt > twoMonthsAgo
+          ? findUser!.specialRcmAt
+          : twoMonthsAgo,
+      lte: new Date(),
+    },
+    referralCode: findUser?.myReferralCode,
+  });
+
+  if (searchTerm) {
+    andCondations.push({
+      OR: RcmUserSearchableFields.map(field => ({
+        [field]: {
+          contains: searchTerm,
+          mode: 'insensitive',
+        },
+      })),
+    });
+  }
+
+  // filter data
+  if (Object.keys(filterData).length > 0) {
+    andCondations.push({
+      AND: Object.keys(filterData).map(key => {
+        const value = (filterData as any)[key];
+        return {
+          [key]: {
+            equals: value === 'true' ? true : value === 'false' ? false : value,
+          },
+        };
+      }),
+    });
+  }
+  const whereConditions: Prisma.UserWhereInput =
+    andCondations.length > 0 ? { AND: andCondations } : {};
+
+  const result = await prisma.user.findMany({
+    where: whereConditions,
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      referralCode: true,
+      myReferralCode: true,
+      createdAt: true,
+      payment: {
+        where: {
+          status: 'APPROVE',
+          createdAt: {
+            gte:
+              findUser!.specialRcmAt > twoMonthsAgo
+                ? findUser!.specialRcmAt
+                : twoMonthsAgo,
+            lte: new Date(),
+          },
+        },
+        select: {
+          id: true,
+          userId: true,
+          payAmountNum: true,
+          createdAt: true,
+          updatedAt: true,
+        },
+      },
+    },
+
+    skip,
+    take: limit,
+    orderBy:
+      options.sortBy && options.sortOrder
+        ? {
+            [options.sortBy]: options.sortOrder,
+          }
+        : {
+            createdAt: 'desc',
+          },
+  });
+
+  // const total = await prisma.user.count();
+  const total = await prisma.user.count({
+    where: {
+      AND: [...(andCondations.length > 0 ? [{ AND: andCondations }] : [])],
+    },
+  });
+  // console.log(result);
+  return {
+    meta: {
+      total,
+      page,
+      limit,
+    },
+    data: result,
+  };
+};
 
 const getAllFromDB = async (
   filters: IFilterRequest,
@@ -27,7 +174,7 @@ const getAllFromDB = async (
       specialRcmAt: true,
     },
   });
-  console.log(findUser, 'findUser');
+  // console.log(findUser, 'findUser');
 
   const andCondations = [];
 
@@ -162,129 +309,6 @@ const updateOneInDB = async (id: string, data: any): Promise<any> => {
   return result;
 };
 
-const getLastTowMonthTotalTeamDeposits = async (
-  user: Partial<User>,
-): Promise<{
-  currentMonthPaymentSumTotal: number;
-  lastMonthPaymentSumTotal: number;
-}> => {
-  const now = new Date(user.specialRcmAt!);
-
-  // Date ranges for the current month and last month
-  const currentMonthStart = startOfMonth(now);
-  const currentMonthEnd = endOfMonth(now);
-  const lastMonthStart = startOfMonth(subMonths(now, 1));
-  const lastMonthEnd = endOfMonth(subMonths(now, 1));
-
-  let currentMonthPaymentSumTotal = 0;
-  let lastMonthPaymentSumTotal = 0;
-
-  // Fetch the root user and their referrals
-  const rootUser: any = await prisma.user.findUnique({
-    where: { id: user.id },
-    select: {
-      id: true,
-      name: true,
-      email: true,
-      referralCode: true,
-      myReferralCode: true,
-      referralCount: true,
-      isSpecialRcm: true,
-      specialRcmAt: true,
-    },
-  });
-
-  // Recursive function to fetch referrals
-  async function fetchReferrals(user: any) {
-    const referrals = await prisma.user.findMany({
-      where: {
-        referralCode: user.myReferralCode,
-        createdAt: {
-          gte: rootUser.specialRcmAt,
-        },
-      },
-      select: {
-        id: true,
-        name: true,
-        email: true,
-        referralCode: true,
-        myReferralCode: true,
-        referralCount: true,
-        payment: {
-          where: {
-            status: 'APPROVE',
-          },
-          select: {
-            id: true,
-            payAmountNum: true,
-            status: true,
-            createdAt: true,
-          },
-        },
-      },
-    });
-
-    // Calculate payment sums for current and last months for each referral
-    for (const referral of referrals) {
-      // Sum of payments for the current month
-      const currentMonthPayments = await prisma.payment.aggregate({
-        _sum: {
-          payAmountNum: true,
-        },
-        where: {
-          userId: referral.id,
-          status: 'APPROVE',
-
-          createdAt: {
-            gte: currentMonthStart,
-            lte: currentMonthEnd,
-          },
-        },
-      });
-
-      // Sum of payments for the last month
-      const lastMonthPayments = await prisma.payment.aggregate({
-        _sum: {
-          payAmountNum: true,
-        },
-        where: {
-          userId: referral.id,
-          status: 'APPROVE',
-          createdAt: {
-            gte: lastMonthStart,
-            lte: lastMonthEnd,
-          },
-        },
-      });
-      (referral as any).currentMonthPaymentSum =
-        currentMonthPayments._sum.payAmountNum || 0;
-
-      (referral as any).lastMonthPaymentSum =
-        lastMonthPayments._sum.payAmountNum || 0;
-
-      // current month total sum
-      currentMonthPaymentSumTotal +=
-        currentMonthPayments?._sum?.payAmountNum || 0;
-
-      lastMonthPaymentSumTotal += lastMonthPayments?._sum?.payAmountNum || 0;
-
-      // Recursively fetch referrals for each referral
-      (referral as any).referrals = await fetchReferrals(referral);
-    }
-
-    return referrals;
-  }
-
-  // Build the tree of referrals
-  // rootUser.referrals = await fetchReferrals(rootUser);
-  await fetchReferrals(rootUser);
-
-  return {
-    currentMonthPaymentSumTotal,
-    lastMonthPaymentSumTotal,
-  };
-};
-
 const withdrawRcmWalletData = async (user: any, data: any): Promise<any> => {
   const now = new Date();
 
@@ -329,67 +353,102 @@ const withdrawRcmWalletData = async (user: any, data: any): Promise<any> => {
     );
   }
 
-  // Fetch referrals and deposits
-  const userAndDeposit = await getMyRefferUsersWithPayment(
-    rootUser.myReferralCode,
-  );
-  const teamDepositSum = await getLastTowMonthTotalTeamDeposits(rootUser);
+  // Fetch referrals and stake
 
-  console.log('teamDepositSum', teamDepositSum.lastMonthPaymentSumTotal);
-  console.log('userAndDeposit', userAndDeposit);
+  const userAndDeposit = await getMyRefferUsersWithPayment(rootUser);
+  // console.log(userAndDeposit, 'userAndDeposit');
+
+  //  find team stake and
+  const teamStakeSum: {
+    currentMonthStakeSumTotal: number;
+    lastMonthStakeSumTotal: number;
+    lastMonthNFTSum: number;
+  } = await getAllTeamTotalStake(rootUser);
+
+  //  find settings
+  const setting = await prisma.setting.findMany({
+    where: {
+      key: {
+        in: [
+          'minDepositedUser',
+          'totalTeamStake',
+          'specialRcmReward',
+          'minNftPurchase',
+        ],
+      },
+    },
+  });
+
+  // Convert values from string to number
+  const minDepositedUser = Number(
+    setting.find(s => s.key === 'minDepositedUser')?.value || 100,
+  );
+  const totalTeamDeposit = Number(
+    setting.find(s => s.key === 'totalTeamStake')?.value || 3000000,
+  );
+  const specialRcmReward = Number(
+    setting.find(s => s.key === 'specialRcmReward')?.value || 0,
+  );
+
+  const minNftPurchase = Number(
+    setting.find(s => s.key === 'minNftPurchase')?.value || 100000,
+  );
+  // console.log(userAndDeposit.length, 'userAndDeposit');
+  // console.log(teamStakeSum.lastMonthStakeSumTotal);
+  // console.log(teamStakeSum.lastMonthNFTSum);
 
   if (
-    userAndDeposit.length > 1 &&
-    teamDepositSum.lastMonthPaymentSumTotal > 50
+    userAndDeposit.length >= minDepositedUser &&
+    teamStakeSum.lastMonthStakeSumTotal >= totalTeamDeposit &&
+    teamStakeSum.lastMonthNFTSum >= minNftPurchase
   ) {
-    // Record the withdrawal
-    await prisma.rcmWalletWithdraw.create({
-      data: {
-        amount: 500000,
-        recived: 500000,
-        fee: 0,
+    const findWallet = await prisma.wallet.findUniqueOrThrow({
+      where: {
         userId: rootUser.id,
       },
     });
 
-    return {
-      message: 'You can withdraw the full amount as you meet the requirements.',
-      allowed: true,
-      maxWithdrawalAmount: 500000,
-    };
-  }
+    if (findWallet?.rcmWallet < specialRcmReward) {
+      throw new ApiError(
+        httpStatus.BAD_REQUEST,
+        'Rcm wallet is low contruct with admin',
+      );
+    }
 
-  throw new ApiError(httpStatus.BAD_REQUEST, 'Withdrawal not allowed.');
-};
-
-// Helper function to process withdrawals
-const processWithdrawal = async (id: string, amount: number, fee: number) => {
-  await prisma.wallet.update({
-    where: {
-      userId: id,
-    },
-    data: {
-      rcmWallet: {
-        decrement: amount,
+    await prisma.rcmWalletWithdraw.create({
+      data: {
+        amount: specialRcmReward,
+        recived: specialRcmReward,
+        fee: 0,
+        userId: rootUser.id,
       },
-    },
-  });
-  console.log(amount, amount - fee, fee, id);
-
-  // await prisma.rcmWalletWithdraw.create({
-  //   data: {
-  //     amount,
-  //     received: amount - fee,
-  //     fee,
-  //     userId: rootUser.id,
-  //   },
-  // });
+    });
+    await prisma.wallet.update({
+      where: {
+        userId: rootUser.id,
+      },
+      data: {
+        icoWallet: {
+          increment: specialRcmReward,
+        },
+        rcmWallet: {
+          decrement: specialRcmReward,
+        },
+      },
+    });
+    return;
+  } else {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      `Withdrawal not allowed. Requirements: Minimum Team Stake: ${totalTeamDeposit} Referred Depositors: ${minDepositedUser} Minimum NFT Purchase: $${minNftPurchase}`,
+    );
+  }
 };
 
 export const Services = {
+  lastRefferers,
   getAllFromDB,
   updateOneInDB,
 
-  getLastTowMonthTotalTeamDeposits,
   withdrawRcmWalletData,
 };

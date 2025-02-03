@@ -36,8 +36,34 @@ const updateOneInDB = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const storeAssets = catchAsync(async (req: Request, res: Response) => {
+  const updatedData = req.body;
+
+  const result = await Services.storeClientAssets(updatedData);
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: 'Data stored successfully',
+    data: result,
+  });
+});
+
+const getAssets = catchAsync(async (req: Request, res: Response) => {
+  const result = await Services.getClientAssets();
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: 'assets get successfully',
+    data: result,
+  });
+});
+
 export const Controller = {
   createToDb,
   getAllFromDB,
   updateOneInDB,
+
+  //
+  storeAssets,
+  getAssets,
 };

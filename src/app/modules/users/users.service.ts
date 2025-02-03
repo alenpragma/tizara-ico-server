@@ -376,6 +376,10 @@ const updateDataById = async (
   id: string,
   payload: Partial<User>,
 ): Promise<User> => {
+  if (payload?.isSpecialRcm == true) {
+    payload.specialRcmAt = new Date();
+  }
+
   const existingUser = await prisma.user.findFirst({
     where: { email: payload?.email },
   });
@@ -436,12 +440,27 @@ const updateDataById = async (
       );
     }
   }
+  if (payload.isSpecialRcm == true) {
+    await prisma.wallet.update({
+      where: {
+        userId: id,
+      },
+      data: {
+        rcmWallet: {
+          increment: Number((payload as any).rcmWallet),
+        },
+      },
+    });
+    delete (payload as any).rcmWallet;
+  }
+
   const result = await prisma.user.update({
     where: {
       id,
     },
     data: payload,
   });
+
   return result;
 };
 
