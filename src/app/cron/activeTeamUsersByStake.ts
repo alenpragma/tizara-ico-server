@@ -5,9 +5,10 @@ import prisma from '../../shared/prisma';
 export const handleActiveTeamByStake = async (): Promise<void> => {
   logger.info('start team activate cron');
 
-  const unCheckedStakes = await prisma.userStakeLogs.findMany({
+  const unCheckedStakes = await prisma.payment.findMany({
     where: {
       isCheckedForActive: false,
+      status: 'APPROVE',
     },
     include: {
       user: {
@@ -20,18 +21,19 @@ export const handleActiveTeamByStake = async (): Promise<void> => {
       },
     },
   });
+  // console.log(unCheckedStakes);
 
   if (unCheckedStakes.length === 0) {
     logger.info('No stakes found for the last 6 houre.');
     return;
   }
 
-  for (const stake of unCheckedStakes) {
-    const response = await teamsUserStatusUpdate(stake.user);
+  for (const payment of unCheckedStakes) {
+    const response = await teamsUserStatusUpdate(payment.user);
 
-    // Mark the stake as checked
-    await prisma.userStakeLogs.update({
-      where: { id: stake.id },
+    // Mark the payment as checked
+    await prisma.payment.update({
+      where: { id: payment.id },
       data: { isCheckedForActive: true },
     });
   }
@@ -41,7 +43,7 @@ export const handleActiveTeamByStake = async (): Promise<void> => {
 
 // Main function to calculate team stake count for user X and their upline users
 const teamsUserStatusUpdate = async (user: any): Promise<void> => {
-  const findStakngUser = await prisma.user.findUnique({
+  const findPaidUser = await prisma.user.findUnique({
     where: {
       id: user.id,
     },
@@ -51,22 +53,22 @@ const teamsUserStatusUpdate = async (user: any): Promise<void> => {
     },
   });
 
-  if (!findStakngUser) {
+  if (!findPaidUser) {
     errorlogger.error('activeate teams: User not found');
     return;
   }
 
   await prisma.user.update({
-    where: { id: findStakngUser.id },
+    where: { id: findPaidUser.id },
     data: { isPartOfActiveTeam: true },
   });
 
-  const uplineUserIds = await getUplineUsers(findStakngUser.referralCode);
-  console.log(uplineUserIds);
+  const uplineUserIds = await getUplineUsers(findPaidUser.referralCode);
+  console.log(uplineUserIds, 'uplineUserIds');
 
   for (const uplineUserId of uplineUserIds) {
     // Update the status of each upline user
-    await prisma.user.update({
+    const data = await prisma.user.update({
       where: { id: uplineUserId },
       data: { isPartOfActiveTeam: true },
     });

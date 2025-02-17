@@ -620,12 +620,13 @@ model TizaraWithdrowHistory {
 model Payment {
   id String @id @default(uuid())
 
-  orderId      String
-  paymentId    String?
-  priceAmount  String?
-  payAmount    String?
-  payAmountNum Float?
-  desc         String?
+  orderId            String
+  paymentId          String?
+  priceAmount        String?
+  payAmount          String?
+  payAmountNum       Float?
+  desc               String?
+  isCheckedForActive Boolean @default(false)
 
   hash String?
 

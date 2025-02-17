@@ -1,6 +1,5 @@
 import httpStatus from 'http-status';
 import ApiError from '../../../errors/ApiError';
-import { logger } from '../../../shared/logger';
 import prisma from '../../../shared/prisma';
 
 export type StakePlan = {
@@ -21,61 +20,61 @@ const craesdrestak = async (paylode: StakePlan): Promise<any> => {
   const data = {
     userId: paylode.id,
     stakeAmount: paylode.stakeAmount,
-    wallet: 'Native',
+    wallet: 'Native wallet',
     planId: paylode.planId,
     planName: '',
     duration: '',
     dailyRoy: 0,
     apy: 0,
-    createdAt: new Date('2024-11-20T15:45:13.962Z'),
   };
 
   if (!data.planId) {
     throw new ApiError(httpStatus.BAD_REQUEST, 'Plan ID is required');
   }
 
-  const [userPlan, stakingUser] = await Promise.all([
-    prisma.stakeCoinPlan.findUnique({
-      where: { id: data.planId },
-    }),
+  const [stakingUser, userPlan] = await Promise.all([
     prisma.user.findUnique({
       where: { id: paylode.id },
     }),
+    prisma.stakeCoinPlan.findUniqueOrThrow({
+      where: { id: data.planId },
+    }),
   ]);
-
-  if (!userPlan) {
-    throw new ApiError(httpStatus.BAD_REQUEST, 'Staking plan not found');
-  }
+  console.log(stakingUser);
 
   if (!stakingUser) {
     throw new ApiError(httpStatus.BAD_GATEWAY, 'User not found');
   }
 
-  const yearlyRoy = (paylode.stakeAmount / 100) * userPlan.apy;
-  const dailyRoy = yearlyRoy / 365;
+  const toalRoi = (paylode.stakeAmount / 100) * userPlan.apy;
+  const dailyRoy = toalRoi / Number(userPlan.duration);
 
   data.planName = userPlan.planName;
   data.duration = userPlan.duration;
   data.dailyRoy = Number(dailyRoy.toFixed(2));
   data.apy = userPlan.apy;
+  // data.createdAt = new Date();
+  // data.createdAt.setDate(data.createdAt.getDate() - 75);
 
-  logger.info(` ${stakingUser.email}: ${data.stakeAmount}`);
+  delete data.planId;
 
-  const res = await prisma.userStake.create({
+  // const res = await prisma.userStakeLogs.create({
+  //   data: {
+  //     ...data,
+  //   },
+  // });
+
+  const w = await prisma.wallet.update({
+    where: {
+      userId: paylode.id,
+    },
     data: {
-      userId: data.userId,
-      planName: data.planName,
-      duration: data.duration,
-      wallet: 'Native',
-      apy: data.apy,
-      stakeAmount: data.stakeAmount,
-      dailyRoy: data.dailyRoy,
-      createdAt: data.createdAt,
-      updatedAt: data.createdAt,
+      newIcoWallet: 0,
+      stakeWallet: 84661,
     },
   });
 
-  return res;
+  return w;
 };
 
 export const ManualStake = {
