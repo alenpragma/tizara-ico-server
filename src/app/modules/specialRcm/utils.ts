@@ -269,9 +269,9 @@ export const getAllTeamTotalStake = async (user: any): Promise<any> => {
 
   let currentMonthStakeSumTotal = 0;
   let lastMonthStakeSumTotal = 0;
-
   let currentMonthNFTSum = 0;
   let lastMonthNFTSum = 0;
+
   // Fetch the root user
   const rootUser = await prisma.user.findUniqueOrThrow({
     where: { id: user.id },
@@ -292,9 +292,9 @@ export const getAllTeamTotalStake = async (user: any): Promise<any> => {
         referralCode: user.myReferralCode,
         isSpecialRcm: false,
         isPartOfActiveTeam: true,
-        createdAt: { gte: rootUser.specialRcmAt! },
+        // createdAt: { gte: rootUser.specialRcmAt! },
       },
-      select: { id: true, myReferralCode: true },
+      select: { id: true, myReferralCode: true, email: true },
     });
 
     for (const referral of referrals) {
