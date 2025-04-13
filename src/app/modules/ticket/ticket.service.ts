@@ -1,5 +1,7 @@
 import { Ticket, TicketUpdate } from '@prisma/client';
+import httpStatus from 'http-status';
 import { JwtPayload } from 'jsonwebtoken';
+import ApiError from '../../../errors/ApiError';
 import { paginationHelpers } from '../../../helpers/paginationHelper';
 import { IGenericResponse } from '../../../interfaces/common';
 import { IPaginationOptions } from '../../../interfaces/pagination';
@@ -23,7 +25,10 @@ const adminReplyToTicket = async (
   paylode: TicketUpdate,
 ): Promise<TicketUpdate> => {
   if (!user) {
-    throw new Error('User must be authenticated to reply to tickets.');
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      'User must be authenticated to reply to tickets.',
+    );
   }
 
   const findTicket = await prisma.ticket.findUniqueOrThrow({
@@ -31,7 +36,13 @@ const adminReplyToTicket = async (
       id: paylode.ticketId,
     },
   });
+
   paylode.role = user.role;
+
+  if (user.role == 'SUPER_ADMIN') {
+    paylode.role = 'ADMIN';
+  }
+
   paylode.userId = findTicket.userId;
 
   const result = await prisma.ticketUpdate.create({
@@ -47,9 +58,10 @@ const getAllFromDB = async (
 ): Promise<IGenericResponse<Ticket[]>> => {
   const userId = await prisma.user.findUnique({
     where: {
-      email: user.id,
+      id: user.id,
     },
   });
+
   const { page, limit, skip } = paginationHelpers.calculatePagination(options);
 
   const result = await prisma.ticket.findMany({
@@ -62,7 +74,7 @@ const getAllFromDB = async (
     skip,
     take: limit,
     orderBy: {
-      createdAt: 'asc',
+      createdAt: 'desc',
     },
   });
   const total = await prisma.ticket.count({

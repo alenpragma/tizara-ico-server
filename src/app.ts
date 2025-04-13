@@ -7,6 +7,7 @@ import globalErrorHandler from './app/middlewares/globalErrorHandler';
 import routes from './app/routes';
 
 import rateLimit from 'express-rate-limit';
+
 import cron from 'node-cron';
 
 import distributeDailyRoyalty from './app/cron';
@@ -16,7 +17,10 @@ import distributeMonthlyNFTRoi from './app/cron/nftRoiCorn';
 import profitBounty from './app/cron/profitBounty';
 import distributeDailyStakeLogBonus from './app/cron/stakeLogBonus';
 import stakeLogProfitBounty from './app/cron/stakeLogProfitBounty';
+import handlelRankLastFour from './app/cron/stakingRankLastFour';
 import { handleRankOneTwo } from './app/cron/stakingRankOneTwo';
+
+
 
 const app: Application = express();
 
@@ -42,7 +46,7 @@ app.use('/api/v1', routes);
 
 app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 
-// team activate by stake  start
+// // team activate by stake  start
 cron.schedule('0 */6 * * *', handleActiveTeamByStake, {
   scheduled: true,
   timezone: 'UTC',
@@ -93,10 +97,10 @@ cron.schedule('10 0 * * *', handleRankOneTwo, {
   timezone: 'UTC',
 });
 
-// cron.schedule('30 18 * * *', handlelRankLastFour, {
-//   scheduled: true,
-// timezone: 'UTC',
-// });
+cron.schedule('30 18 * * *', handlelRankLastFour, {
+  scheduled: true,
+timezone: 'UTC',
+});
 
 //global error handler
 app.use(globalErrorHandler);

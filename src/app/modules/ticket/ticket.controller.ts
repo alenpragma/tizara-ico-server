@@ -13,6 +13,7 @@ const createToDb = catchAsync(async (req: Request, res: Response) => {
   if (req.file) {
     data.image = `${baseUrl}/uploads/ticket/${req?.file?.filename}`;
   }
+  console.log(data);
 
   const result = await Services.create(user, data);
 
@@ -26,13 +27,19 @@ const createToDb = catchAsync(async (req: Request, res: Response) => {
 
 const createReplayToDb = catchAsync(async (req: Request, res: Response) => {
   const user = req.user;
+  const data = req.body;
+  console.log(req?.file, 'data');
+  if (req.file) {
+    data.image = `${baseUrl}/uploads/ticket/${req?.file?.filename}`;
+  }
+  console.log(data);
 
-  const result = await Services.adminReplyToTicket(user, req.body);
+  const result = await Services.adminReplyToTicket(user, data);
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
-    message: 'Ticket created successfully',
+    message: 'Ticket replayed successfully',
     data: result,
   });
 });
@@ -69,7 +76,7 @@ const updateOneInDB = catchAsync(async (req: Request, res: Response) => {
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
-    message: 'Bridge settings update successfully',
+    message: 'Ticket update successfully',
     data: result,
   });
 });
