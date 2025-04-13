@@ -21,24 +21,23 @@ const craesdrestak = async (paylode: StakePlan): Promise<any> => {
     userId: paylode.id,
     stakeAmount: paylode.stakeAmount,
     wallet: 'Native wallet',
-    planId: paylode.planId,
     planName: '',
     duration: '',
     dailyRoy: 0,
     apy: 0,
   };
 
-  if (!data.planId) {
-    throw new ApiError(httpStatus.BAD_REQUEST, 'Plan ID is required');
-  }
+  // if (!data.planId) {
+  //   throw new ApiError(httpStatus.BAD_REQUEST, 'Plan ID is required');
+  // }
 
-  const [stakingUser, userPlan] = await Promise.all([
+  const [stakingUser] = await Promise.all([
     prisma.user.findUnique({
       where: { id: paylode.id },
     }),
-    prisma.stakeCoinPlan.findUniqueOrThrow({
-      where: { id: data.planId },
-    }),
+    // prisma.stakeCoinPlan.findUniqueOrThrow({
+    //   where: { id: data.planId },
+    // }),
   ]);
   console.log(stakingUser);
 
@@ -46,35 +45,25 @@ const craesdrestak = async (paylode: StakePlan): Promise<any> => {
     throw new ApiError(httpStatus.BAD_GATEWAY, 'User not found');
   }
 
-  const toalRoi = (paylode.stakeAmount / 100) * userPlan.apy;
-  const dailyRoy = toalRoi / Number(userPlan.duration);
+  // const toalRoi = (paylode.stakeAmount / 100) * 20;
+  // const dailyRoy = toalRoi / Number(365);
 
-  data.planName = userPlan.planName;
-  data.duration = userPlan.duration;
-  data.dailyRoy = Number(dailyRoy.toFixed(2));
-  data.apy = userPlan.apy;
+  // data.planName = 'Jupiter';
+  // data.duration = '365';
+  // data.dailyRoy = Number(dailyRoy.toFixed(2));
+  // data.apy = 20;
   // data.createdAt = new Date();
-  // data.createdAt.setDate(data.createdAt.getDate() - 75);
+  // data.createdAt.setDate(data.createdAt.getDate() - 15);
 
-  delete data.planId;
+  // console.log(data);
 
-  // const res = await prisma.userStakeLogs.create({
+  // const res = await prisma.userStake.create({
   //   data: {
   //     ...data,
   //   },
   // });
 
-  const w = await prisma.wallet.update({
-    where: {
-      userId: paylode.id,
-    },
-    data: {
-      newIcoWallet: 0,
-      stakeWallet: 84661,
-    },
-  });
-
-  return w;
+  return 'res';
 };
 
 export const ManualStake = {
