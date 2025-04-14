@@ -10,7 +10,9 @@ router.post('/register', Controller.registerRequest); // register
 
 router.post('/verify-token', auth(ENUM_USER_ROLE.USER), Controller.tokenVerify); // tokenVerify
 
-router.post('/resend-otp', auth(ENUM_USER_ROLE.USER), Controller.sendOtp);
+router.post('/resend-otp',
+  //  auth(ENUM_USER_ROLE.USER),
+    Controller.sendOtp);
 
 router.post('/login', Controller.login); // login
 
