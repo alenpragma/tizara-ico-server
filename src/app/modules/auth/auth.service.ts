@@ -151,24 +151,24 @@ const resendOtp = async (user: JwtPayload | any): Promise<any> => {
   //   );
   // }
 
-  if (!user) {
-    throw new ApiError(httpStatus.BAD_REQUEST, 'Requred data not found');
-  }
+  // if (!user) {
+  //   throw new ApiError(httpStatus.BAD_REQUEST, 'Requred data not found');
+  // }
 
-  const existingUser = await prisma.user.findUnique({
-    where: { email: user?.email },
-  });
-  if (!existingUser) {
-    throw new ApiError(httpStatus.BAD_REQUEST, 'Somthing wrong');
-  }
+  // const existingUser = await prisma.user.findUnique({
+  //   where: { email: user?.email },
+  // });
+  // if (!existingUser) {
+  //   throw new ApiError(httpStatus.BAD_REQUEST, 'Somthing wrong');
+  // }
 
   const verifyCode = await generateUniqueNumber();
 
   await sendTokenEmail(
-    existingUser.email,
+    'asaduzzaman1156@gmail.com',
     verifyCode,
     `<div>
-      <p>Hi, ${existingUser.name}</p>
+      <p>Hi, asaduzzaman1156@gmail.com </p>
       <p>Welcome to Tizara Ecosystem!</p>
       <p>Your verification code: ${verifyCode}</p>
     </div>`,
