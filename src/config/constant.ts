@@ -1,5 +1,5 @@
-// export const baseUrl = 'https://api.tizara.co';
-export const baseUrl = 'http://localhost:5000';
+export const baseUrl = 'https://api.tizara.co';
+// export const baseUrl = 'http://localhost:5000';
 
 // payment
 export const adminWallet = '0x14956740d2faf1eb46564a5084cd2ba5bc74ee76'; //wallet 2
