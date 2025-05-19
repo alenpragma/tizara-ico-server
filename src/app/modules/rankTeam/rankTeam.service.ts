@@ -1,4 +1,5 @@
 import { Prisma, RankEarnedUser } from '@prisma/client';
+import { JwtPayload } from 'jsonwebtoken';
 import { paginationHelpers } from '../../../helpers/paginationHelper';
 import { IGenericResponse } from '../../../interfaces/common';
 import { IPaginationOptions } from '../../../interfaces/pagination';
@@ -202,7 +203,70 @@ const getAllRankedHistorys = async (
     data: result,
   };
 };
+
+
+const getMyRankedBonus = async (
+  user: JwtPayload | null,
+  filters: IFilterRequest,
+  options: IPaginationOptions,
+): Promise<IGenericResponse<RankEarnedUser[]>> => {
+  const { limit, page, skip } = paginationHelpers.calculatePagination(options);
+  const { searchTerm, ...filterData } = filters;
+
+  const andCondations: Prisma.RankEarnedUserWhereInput[] = [];
+  filterData.userId = user!.id;
+
+  // filter data
+  if (Object.keys(filterData).length > 0) {
+    andCondations.push({
+      AND: Object.keys(filterData).map(key => ({
+        [key]: {
+          equals: (filterData as any)[key],
+        },
+      })),
+    });
+  }
+  const whereConditions =
+    andCondations.length > 0 ? { AND: andCondations } : {};
+
+  const result = await prisma.rankEarnedUser.findMany({
+    where: whereConditions,
+    include: {
+      user: {
+        select: {
+          id: true,
+          email: true,
+        },
+      },
+    },
+    skip,
+    take: limit,
+    orderBy:
+      options.sortBy && options.sortOrder
+        ? { [options.sortBy]: options.sortOrder }
+        : {
+          createdAt: 'desc',
+        },
+  });
+  const total = await prisma.rankEarnedUser.count({
+    where: {
+      AND: [...(andCondations.length > 0 ? [{ AND: andCondations }] : [])],
+    },
+  });
+
+  return {
+    meta: {
+      total,
+      page,
+      limit,
+    },
+    data: result,
+  };
+};
+
+ 
 export const Services = {
   getTeamAndStake,
   getAllRankedHistorys,
+  getMyRankedBonus
 };
