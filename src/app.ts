@@ -12,6 +12,7 @@ import cron from 'node-cron';
 
 import distributeDailyRoyalty from './app/cron';
 import { handleActiveTeamByStake } from './app/cron/activeTeamUsersByStake';
+import { handleActiveTeamByAdminDeposit } from './app/cron/handleActiveTeamByAdminDeposit';
 import nftBonsuProfitBounty from './app/cron/nftBonsuProfitBounty';
 import distributeMonthlyNFTRoi from './app/cron/nftRoiCorn';
 import profitBounty from './app/cron/profitBounty';
@@ -57,7 +58,12 @@ cron.schedule('5 0 * * *', handleActiveTeamByStake, {
   timezone: 'UTC',
 });
 
+cron.schedule('20 0 * * *', handleActiveTeamByAdminDeposit, {
+  scheduled: true,
+  timezone: 'UTC',
+});
 
+//111
 
 // team activate by stake  end
 
