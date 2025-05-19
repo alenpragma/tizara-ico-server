@@ -46,7 +46,7 @@ app.use('/api/v1', routes);
 
 app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 
-// // team activate by stake  start
+// team activate by stake  start
 cron.schedule('0 */6 * * *', handleActiveTeamByStake, {
   scheduled: true,
   timezone: 'UTC',
@@ -56,6 +56,9 @@ cron.schedule('5 0 * * *', handleActiveTeamByStake, {
   scheduled: true,
   timezone: 'UTC',
 });
+
+
+
 // team activate by stake  end
 
 cron.schedule('30 2 * * *', distributeDailyRoyalty, {
