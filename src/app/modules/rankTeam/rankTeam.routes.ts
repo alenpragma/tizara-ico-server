@@ -20,4 +20,11 @@ router.get(
   Controller.getRankedUsers,
 );
 
+
+router.get(
+  '/my-ranked-bonus',
+  auth(ENUM_USER_ROLE.USER),
+  Controller.getMyRankedBonus,
+);
+
 export const RankRoutes = router;

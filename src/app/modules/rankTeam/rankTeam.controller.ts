@@ -31,7 +31,22 @@ const getRankedUsers = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const getMyRankedBonus = catchAsync(async (req: Request, res: Response) => {
+  const filters = pick(req.query, rankUsersFilterAbleFields);
+  const options = pick(req.query, ['limit', 'page', 'sortOrder', 'sortBy']);
+  const user = req.user;
+
+  const result = await Services.getMyRankedBonus(user, filters, options);
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: 'Ranked bonus history get successfully',
+    data: result,
+  });
+});
+
 export const Controller = {
   getAllFromDB,
   getRankedUsers,
+  getMyRankedBonus
 };

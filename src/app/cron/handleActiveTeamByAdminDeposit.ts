@@ -5,11 +5,11 @@ import prisma from '../../shared/prisma';
 export const handleActiveTeamByAdminDeposit = async (): Promise<void> => {
   logger.info('start team activate cron');
 
- 
+
   const unCheckedStakes = await prisma.depositRequest.findMany({
     where: {
       isCheckedForActive: false,
-      status: 'APPROVE',
+      isAdminUpdate: true
     },
     include: {
       user: {
@@ -22,7 +22,7 @@ export const handleActiveTeamByAdminDeposit = async (): Promise<void> => {
       },
     },
   });
-  // console.log(unCheckedStakes);
+  console.log(unCheckedStakes);
 
   if (unCheckedStakes.length === 0) {
     logger.info('No stakes found for the last 6 houre.');
@@ -38,6 +38,7 @@ export const handleActiveTeamByAdminDeposit = async (): Promise<void> => {
       data: { isCheckedForActive: true },
     });
   }
+  logger.info('END team activate cron by admin deposit');
 
   return;
 };
@@ -65,7 +66,7 @@ const teamsUserStatusUpdate = async (user: any): Promise<void> => {
   });
 
   const uplineUserIds = await getUplineUsers(findPaidUser.referralCode);
- 
+
   for (const uplineUserId of uplineUserIds) {
     // Update the status of each upline user
     const data = await prisma.user.update({
@@ -105,3 +106,4 @@ const getUplineUsers = async (
 
   return uplineIds;
 };
+

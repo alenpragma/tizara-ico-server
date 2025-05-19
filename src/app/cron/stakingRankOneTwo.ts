@@ -151,7 +151,7 @@ const calculateEveryTeamStake = async (leaderId: string) => {
 
     await prisma.wallet.update({
       where: { userId: leaderId },
-      data: { icoWallet: 5000 },
+      data: { icoWallet: { increment: 5000 } },
     });
 
     await prisma.rankEarnedUser.create({

@@ -1,8 +1,11 @@
 node_modules
 .env
+.env.save.1
 .vercel
 dist
 uploads
 
 errors
 successes
+
+*.sql
