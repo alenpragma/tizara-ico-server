@@ -5,6 +5,7 @@ import prisma from '../../shared/prisma';
 export const handleActiveTeamByStake = async (): Promise<void> => {
   logger.info('start team activate cron');
 
+ 
   const unCheckedStakes = await prisma.payment.findMany({
     where: {
       isCheckedForActive: false,
