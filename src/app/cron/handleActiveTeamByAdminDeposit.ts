@@ -3,7 +3,7 @@ import prisma from '../../shared/prisma';
 
 // Main function to handle stake event for user X
 export const handleActiveTeamByAdminDeposit = async (): Promise<void> => {
-  logger.info('start team activate cron');
+  logger.info('start depositRequest team activate cron');
 
 
   const unCheckedStakes = await prisma.depositRequest.findMany({
@@ -22,8 +22,7 @@ export const handleActiveTeamByAdminDeposit = async (): Promise<void> => {
       },
     },
   });
-  console.log(unCheckedStakes);
-
+ 
   if (unCheckedStakes.length === 0) {
     logger.info('No stakes found for the last 6 houre.');
     return;

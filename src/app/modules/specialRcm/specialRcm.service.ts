@@ -163,6 +163,7 @@ const lastRefferers = async (
   };
 };
 
+
 const getAllFromDB = async (
   filters: IFilterRequest,
   options: IPaginationOptions,
@@ -251,11 +252,11 @@ const getAllFromDB = async (
     orderBy:
       options.sortBy && options.sortOrder
         ? {
-            [options.sortBy]: options.sortOrder,
-          }
+          [options.sortBy]: options.sortOrder,
+        }
         : {
-            createdAt: 'desc',
-          },
+          createdAt: 'desc',
+        },
   });
   const total = await prisma.user.count({
     where: {
