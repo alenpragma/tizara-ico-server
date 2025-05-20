@@ -35,9 +35,7 @@ const lastRefferers = async (
   const { page, limit, skip } = paginationHelpers.calculatePagination(options);
 
   const findUser = await prisma.user.findUnique({
-    where: {
-      id: user.id,
-    },
+    where: { id: user.id },
     select: {
       id: true,
       email: true,
@@ -51,28 +49,29 @@ const lastRefferers = async (
   });
 
   if (!findUser || !findUser.specialRcmAt || !findUser.isSpecialRcm) {
-    throw new ApiError(httpStatus.BAD_REQUEST, 'Access denied');
+    throw new ApiError(httpStatus.BAD_REQUEST, 'Access denied: User not eligible for special referral data.');
   }
-  const andCondations = [];
 
-  // Get the date of two months ago
+  // Calculate effective start date
   const twoMonthsAgo = new Date();
   twoMonthsAgo.setMonth(twoMonthsAgo.getMonth() - 2);
-  // console.log(twoMonthsAgo, 'twoMonthsAgo');
+  const effectiveStartDate = findUser.specialRcmAt > twoMonthsAgo
+    ? findUser.specialRcmAt
+    : twoMonthsAgo;
 
-  andCondations.push({
-    createdAt: {
-      gte:
-        findUser!.specialRcmAt > twoMonthsAgo
-          ? findUser!.specialRcmAt
-          : twoMonthsAgo,
-      lte: new Date(),
+  const andConditions: Prisma.UserWhereInput[] = [
+    {
+      createdAt: {
+        gte: effectiveStartDate,
+        lte: new Date(),
+      },
+      referralCode: findUser.myReferralCode,
     },
-    referralCode: findUser?.myReferralCode,
-  });
+  ];
 
+  // Search filter
   if (searchTerm) {
-    andCondations.push({
+    andConditions.push({
       OR: RcmUserSearchableFields.map(field => ({
         [field]: {
           contains: searchTerm,
@@ -82,9 +81,9 @@ const lastRefferers = async (
     });
   }
 
-  // filter data
+  // Filter data
   if (Object.keys(filterData).length > 0) {
-    andCondations.push({
+    andConditions.push({
       AND: Object.keys(filterData).map(key => {
         const value = (filterData as any)[key];
         return {
@@ -95,11 +94,18 @@ const lastRefferers = async (
       }),
     });
   }
+
   const whereConditions: Prisma.UserWhereInput =
-    andCondations.length > 0 ? { AND: andCondations } : {};
+    andConditions.length > 0 ? { AND: andConditions } : {};
 
   const result = await prisma.user.findMany({
     where: whereConditions,
+    skip,
+    take: limit,
+    orderBy:
+      options.sortBy && options.sortOrder
+        ? { [options.sortBy]: options.sortOrder }
+        : { createdAt: 'desc' },
     select: {
       id: true,
       name: true,
@@ -111,10 +117,7 @@ const lastRefferers = async (
         where: {
           status: 'APPROVE',
           createdAt: {
-            gte:
-              findUser!.specialRcmAt > twoMonthsAgo
-                ? findUser!.specialRcmAt
-                : twoMonthsAgo,
+            gte: effectiveStartDate,
             lte: new Date(),
           },
         },
@@ -126,27 +129,29 @@ const lastRefferers = async (
           updatedAt: true,
         },
       },
-    },
-
-    skip,
-    take: limit,
-    orderBy:
-      options.sortBy && options.sortOrder
-        ? {
-            [options.sortBy]: options.sortOrder,
-          }
-        : {
-            createdAt: 'desc',
+      deposit: {
+        where: {
+          status: 'APPROVE',
+          createdAt: {
+            gte: effectiveStartDate,
+            lte: new Date(),
           },
-  });
-
-  // const total = await prisma.user.count();
-  const total = await prisma.user.count({
-    where: {
-      AND: [...(andCondations.length > 0 ? [{ AND: andCondations }] : [])],
+        },
+        select: {
+          id: true,
+          userId: true,
+          amount: true,
+          createdAt: true,
+          updatedAt: true,
+        },
+      },
     },
   });
-  // console.log(result);
+
+  const total = await prisma.user.count({
+    where: whereConditions,
+  });
+
   return {
     meta: {
       total,
@@ -156,6 +161,7 @@ const lastRefferers = async (
     data: result,
   };
 };
+
 
 const getAllFromDB = async (
   filters: IFilterRequest,
@@ -245,11 +251,11 @@ const getAllFromDB = async (
     orderBy:
       options.sortBy && options.sortOrder
         ? {
-            [options.sortBy]: options.sortOrder,
-          }
+          [options.sortBy]: options.sortOrder,
+        }
         : {
-            createdAt: 'desc',
-          },
+          createdAt: 'desc',
+        },
   });
   const total = await prisma.user.count({
     where: {
