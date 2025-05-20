@@ -857,9 +857,12 @@ model StakeLogsBountyHistory {
 model RankEarnedUser {
   id String @id @default(uuid())
 
-  bonus Float
-  desc  String
-  rank  String?
+  bonus          Float
+  desc           String
+  rank           String?
+  
+  previesBalance Float?
+  newBalance     Float?
 
   userId String
   user   User   @relation(fields: [userId], references: [id])

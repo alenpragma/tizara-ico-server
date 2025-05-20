@@ -144,26 +144,53 @@ const calculateEveryTeamStake = async (leaderId: string) => {
     totalOtherStakes >= 60000 &&
     leader.rank == null
   ) {
-    await prisma.user.update({
-      where: { id: leaderId },
-      data: { rank: 'coordinator' },
-    });
 
-    await prisma.wallet.update({
+    // await prisma.user.update({
+    //   where: { id: leaderId },
+    //   data: { rank: 'coordinator' },
+    // });
+
+    // await prisma.wallet.update({
+    //   where: { userId: leaderId },
+    //   data: { icoWallet: { increment: 5000 } },
+    // });
+    // await prisma.rankEarnedUser.create({
+    //   data: {
+    //     userId: leaderId,
+    //     bonus: 5000,
+    //     rank: 'coordinator',
+    //     desc: `Leader ${leader.email} earned Coordinator with a max team staked ${maxStakedTeamAmount}, others team total stake: ${totalOtherStakes}`,
+    //   },
+    // });
+    const wallet = await prisma.wallet.findUnique({
       where: { userId: leaderId },
-      data: { icoWallet: { increment: 5000 } },
     });
+    const prevBalance = wallet!.icoWallet;
+    const newBalance = prevBalance + 5000;
 
-    await prisma.rankEarnedUser.create({
-      data: {
-        userId: leaderId,
-        bonus: 5000,
-        rank: 'coordinator',
-        desc: `Leader ${leader.email} earned Coordinator with a max team staked ${maxStakedTeamAmount}, others team total stake: ${totalOtherStakes}`,
-      },
-    });
+    await prisma.$transaction([
+      prisma.user.update({
+        where: { id: leaderId },
+        data: { rank: 'coordinator' },
+      }),
+      prisma.wallet.update({
+        where: { userId: leaderId },
+        data: { icoWallet: { increment: 5000 } },
+      }),
+      prisma.rankEarnedUser.create({
+        data: {
+          userId: leaderId,
+          bonus: 5000,
+          rank: 'coordinator',
+          desc: `Leader ${leader.email} earned Coordinator with a max team staked ${maxStakedTeamAmount}, others team total stake: ${totalOtherStakes}`,
+          previesBalance: prevBalance,
+          newBalance: newBalance,
+        },
+      }),
+    ]);
+
     logger.info(
-      `Leader ${leader.email} earned Rank 1 with a max stake team: ${maxStakedTeamAmount}. others total stake: ${totalOtherStakes}`,
+      `Leader ${leader.email} earned Rank 1 with a max stake team: ${maxStakedTeamAmount}. others total stake: ${totalOtherStakes} prevBalance: ${prevBalance}`,
     );
   }
 
@@ -172,26 +199,36 @@ const calculateEveryTeamStake = async (leaderId: string) => {
     totalOtherStakes >= 300000 &&
     leader.rank == 'coordinator'
   ) {
-    await prisma.user.update({
-      where: { id: leaderId },
-      data: { rank: 'executive' },
-    });
-    // Update wallet balance for Rank 2 (10000 bonus)
-    await prisma.wallet.update({
+    const wallet = await prisma.wallet.findUnique({
       where: { userId: leaderId },
-      data: { icoWallet: { increment: 10000 } },
     });
+    const prevBalance = wallet!.icoWallet;
+    const newBalance = prevBalance + 10000;
 
-    await prisma.rankEarnedUser.create({
-      data: {
-        userId: leaderId,
-        bonus: 10000,
-        rank: 'executive',
-        desc: `Leader ${leader.email} earned Executive with a max team staked ${maxStakedTeamAmount}, others team total stake: ${totalOtherStakes}`,
-      },
-    });
+    await prisma.$transaction([
+      prisma.user.update({
+        where: { id: leaderId },
+        data: { rank: 'executive' },
+      }),
+      // Update wallet balance for Rank 2 (10000 bonus)
+      prisma.wallet.update({
+        where: { userId: leaderId },
+        data: { icoWallet: { increment: 10000 } },
+      }),
+
+      prisma.rankEarnedUser.create({
+        data: {
+          userId: leaderId,
+          bonus: 10000,
+          rank: 'executive',
+          previesBalance: prevBalance,
+          newBalance: newBalance,
+          desc: `Leader ${leader.email} earned Executive with a max team staked ${maxStakedTeamAmount}, others team total stake: ${totalOtherStakes}`,
+        },
+      })
+    ]);
     logger.info(
-      `Leader ${leader.email} earned Rank 2 with a max stake team: ${maxStakedTeamAmount}. others total stake: ${totalOtherStakes}`,
+      `Leader ${leader.email} earned Rank 2 with a max stake team: ${maxStakedTeamAmount}. others total stake: ${totalOtherStakes} prevBalance: ${prevBalance}`,
     );
   }
 };

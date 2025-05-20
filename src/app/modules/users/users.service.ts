@@ -514,12 +514,7 @@ const chackKycRequired = async (id: string): Promise<any> => {
     },
   });
   const totalTokensBought = totalBuyToken._sum.coinAmount ?? 0;
-  // if (totalTokensBought < 3000) {
-  //   throw new ApiError(
-  //     httpStatus.BAD_REQUEST,
-  //     `Total tokens bought: ${totalTokensBought}. Minimum 3000 required`,
-  //   );
-  // }
+
   const userPayments = await prisma.payment.findMany({
     where: {
       userId: id,
@@ -529,9 +524,28 @@ const chackKycRequired = async (id: string): Promise<any> => {
       payAmount: true,
     },
   });
+
+  const userPayments2 = await prisma.depositRequest.findMany({
+    where: {
+      userId: id,
+      isAdminUpdate: true,
+    },
+    select: {
+      amount: true,
+    },
+  });
+
+  const totalApprovedPaymentFromADMIN = userPayments2
+    .map(payment => parseFloat(payment.amount ?? '0'))
+    .reduce((sum, amount) => sum + amount, 0);
+
+
   const totalApprovedPayment = userPayments
     .map(payment => parseFloat(payment.payAmount ?? '0'))
     .reduce((sum, amount) => sum + amount, 0);
+
+
+
 
   // if (totalApprovedPayment < 50) {
   //   throw new ApiError(
@@ -541,7 +555,7 @@ const chackKycRequired = async (id: string): Promise<any> => {
   // }
 
   return {
-    totalApprovedPayment: totalApprovedPayment,
+    totalApprovedPayment: totalApprovedPayment + totalApprovedPaymentFromADMIN,
     totalTokensBought: totalTokensBought,
     userLogs: userLogs,
   };
