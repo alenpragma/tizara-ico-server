@@ -2,6 +2,7 @@ import { User } from '@prisma/client';
 import { endOfMonth, startOfMonth, subMonths } from 'date-fns';
 import prisma from '../../../shared/prisma';
 
+// deposited user on last
 export const getMyRefferUsersWithPayment = async (user: Partial<User>) => {
   const now = new Date();
   const lastMonthStart = startOfMonth(subMonths(now, 1));
@@ -36,18 +37,42 @@ export const getMyRefferUsersWithPayment = async (user: Partial<User>) => {
           payAmountNum: true,
         },
       },
+      deposit: {
+        where: {
+          createdAt: {
+            gte: lastMonthStart,
+            lte: lastMonthEnd,
+          },
+          isAdminUpdate: true,  
+        },
+        select: {
+          amount: true,
+        },
+      },
     },
   });
-  // console.log(users, 'users');
 
-  // Filter users who have at least a total payment of 10 or more
+  // // Filter users who have at least a total payment of 10 or more
+  // const filteredUsers = users.filter(user => {
+  //   const totalPayAmountNum = user.payment.reduce(
+  //     (sum, payment) => sum + (payment.payAmountNum || 0),
+  //     0,
+  //   );
+  //   return totalPayAmountNum;
+  // });
+
+  // Filter users who made at least one payment or deposit
   const filteredUsers = users.filter(user => {
-    const totalPayAmountNum = user.payment.reduce(
-      (sum, payment) => sum + (payment.payAmountNum || 0),
-      0,
-    );
-    return totalPayAmountNum >= 200;
+    const madePayment =
+      user.payment.length > 0 &&
+      user.payment.some(p => (p.payAmountNum || 0) > 0);
+    const madeDeposit =
+      user.deposit.length > 0 &&
+      user.deposit.some(d => parseFloat(d.amount || '0') > 0);
+
+    return madePayment || madeDeposit;
   });
+   
 
   return filteredUsers;
 };
