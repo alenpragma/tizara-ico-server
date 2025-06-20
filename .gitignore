@@ -4,6 +4,8 @@ node_modules
 .vercel
 dist
 uploads
-
 errors
 successes
+
+1.sql
+dump.sql

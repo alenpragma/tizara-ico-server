@@ -19,12 +19,12 @@ export const createInvoice = async (user: any, payload: any) => {
   const data = {
     merchantId: 'OFFICIAL_TIZARA',
     amount: payload.amount,
-    currency: 'MUSD',
+    currency: 'MIND',
     blockchain: 'mind',
-    expirationMinutes: 10,
-    success_url: 'https://example.com/success',
-    failed_url: 'https://example.com/33331',
-    ipn_url: 'http://official.tizaracoin.com/api/v1/autoPayRoutes/ipa',
+    expirationMinutes: 15,
+    success_url: 'https://official.tizaracoin.com/pay/success',
+    failed_url: 'https://official.tizaracoin.com/pay/cancel',
+    ipn_url: 'https://api.tizara.co/api/v1/autoPayRoutes/ipn',
   };
 
 
@@ -34,10 +34,11 @@ export const createInvoice = async (user: any, payload: any) => {
     await prisma.payment.create({
       data: {
         userId: user.id,
-        priceAmount: data.amount.toString(),
+        payAmountNum: data.amount,
         orderId: response.data.invoiceId,
       },
     });
+    logger.info(`INVOICE CREATED  => ${JSON.stringify(response.data)}`);
 
     return response.data;
   } catch (error: any) {
@@ -50,54 +51,58 @@ export const createInvoice = async (user: any, payload: any) => {
 const ipnService = async (payload: any): Promise<Wallet | null> => {
   logger.info(`IPN: Recived Data=> ${JSON.stringify(payload)}`);
 
-  if (payload.status === 'confirmed') {
-    const payment = await prisma.payment.findFirst({
-      where: {
-        orderId: payload.bill_id,
-      },
-    })
-    if (payment?.status !== 'PENDING') {
-      return null
-    }
-    if (!payment || payment.status !== 'PENDING') {
-      // If already processed, just return null or log it
-      logger.info(`already processed => ${JSON.stringify(payment)}`);
-      return null;
-    }
+  if (payload.status === 'paid') {
+    await prisma.$transaction(async (tx) => {
 
-    const findStakingUser = await prisma.user.findFirstOrThrow({
-      where: {
-        id: payment.userId,
-      },
-      select: {
-        id: true,
-      },
-    });
+      const payment = await tx.payment.findFirst({
+        where: {
+          orderId: payload.invoiceId,
+          status: "PENDING"
+        },
+      })
+      logger.info(`FIND payment by order id => ${JSON.stringify(payment)}`);
 
-    // nativeWallet
-    const wallet = await prisma.wallet.update({
-      where: {
-        userId: findStakingUser.id
-      },
-      data: {
-        nativeWallet: {
-          increment: payload.paid_amount
+      if (!payment || payment.status !== 'PENDING') {
+        // If already processed, just return null or log it
+        logger.info(`already processed => ${JSON.stringify(payment)}`);
+        return null;
+      }
+
+      const findStakingUser = await tx.user.findFirstOrThrow({
+        where: {
+          id: payment.userId,
+        },
+        select: {
+          id: true,
+        },
+      });
+
+      // nativeWallet
+      const wallet = await tx.wallet.update({
+        where: {
+          userId: findStakingUser.id
+        },
+        data: {
+          nativeWallet: {
+            increment: parseFloat(payload.amount)
+          }
         }
-      }
-    })
+      })
 
-    await prisma.payment.updateMany({
-      where: {
-        orderId: payload.bill_id,
-      },
-      data: {
-        status: 'APPROVE',
-        payAmount: String(payload.paid_amount),
-      }
-    })
+      await tx.payment.updateMany({
+        where: {
+          orderId: payload.invoiceId,
+        },
+        data: {
+          hash: payload.txHash,
+          status: 'APPROVE',
+          payAmount: String(payload.amount),
+        }
+      })
 
-    logger.info(`successfully increment wallet => ${JSON.stringify(wallet)}`);
-    return wallet;
+      logger.info(`successfully increment wallet => ${JSON.stringify(wallet)}`);
+      return wallet;
+    })
   }
   return null;
 };
