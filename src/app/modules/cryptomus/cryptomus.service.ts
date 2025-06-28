@@ -29,7 +29,7 @@ const createPaymentForUser = async (
         userId: user.id,
         orderId: paymentData.order_id,
         desc: paymentData.order_description,
-        priceAmount: paymentData.price_amount,
+        payAmountNum: Number(paymentData.price_amount),
       },
     });
 
