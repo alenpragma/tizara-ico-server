@@ -428,7 +428,7 @@ const updateDataById = async (
         status: 'APPROVE',
       },
       select: {
-        payAmount: true,
+        priceAmount: true,
       },
     });
 
@@ -448,7 +448,7 @@ const updateDataById = async (
       .reduce((sum, amount) => sum + amount, 0);
 
     const totalApprovedPayment = userPayments
-      .map(payment => parseFloat(payment.payAmount ?? '0'))
+      .map(payment => parseFloat(payment.priceAmount ?? '0'))
       .reduce((sum, amount) => sum + amount, 0);
 
     const totalApprovedPayments = totalApprovedPayment + totalApprovedPaymentFromDepositRequests;
@@ -521,7 +521,7 @@ const chackKycRequired = async (id: string): Promise<any> => {
       status: 'APPROVE',
     },
     select: {
-      payAmount: true,
+      priceAmount: true,
     },
   });
 
@@ -541,7 +541,7 @@ const chackKycRequired = async (id: string): Promise<any> => {
 
 
   const totalApprovedPayment = userPayments
-    .map(payment => parseFloat(payment.payAmount ?? '0'))
+    .map(payment => parseFloat(payment.priceAmount ?? '0'))
     .reduce((sum, amount) => sum + amount, 0);
 
 
