@@ -335,6 +335,20 @@ const getMyRefferUsers = async (refferCode: string) => {
   return filteredUsers;
 };
 
+
+
+const updatePaymentStatus = async (id: string) => {
+  const res = await prisma.payment.update({
+    where: {
+      id: id
+    },
+    data: {
+      status: "APPROVE"
+    }
+  })
+  return res;
+};
+
 export const Services = {
   createPaymentForUser,
   iPn,
@@ -342,6 +356,7 @@ export const Services = {
   getAllFromDB,
 
   getAllTeamDeposits,
+  updatePaymentStatus
 };
 
 //. find monthly team deposit 5000 usd

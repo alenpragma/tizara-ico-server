@@ -18,6 +18,14 @@ router.get(
   Controller.getAllFromDB,
 );
 
+
+//  udapte status by admin
+router.patch(
+  '/udpate-payment-status/:id',
+  auth(ENUM_USER_ROLE.ADMIN, ENUM_USER_ROLE.SUPER_ADMIN),
+  Controller.updatePaymentStatus,
+);
+
 // router.get('/get-user-deposit/:id', Controller.getAllTeamDepositForAdmin);
 
 router.get(

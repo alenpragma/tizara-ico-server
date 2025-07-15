@@ -74,6 +74,21 @@ const getAllTeamDepositForAdmin = catchAsync(
   },
 );
 
+
+const updatePaymentStatus = catchAsync(async (req: Request, res: Response) => {
+  const user = req.user;
+  const id = req.params.id;
+
+  const result = await Services.updatePaymentStatus(id);
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: 'team deposit get successfully',
+    data: result,
+  });
+});
+
+
 export const Controller = {
   createPayment2,
   ipn,
@@ -81,4 +96,6 @@ export const Controller = {
   getAllFromDB,
   getAllTeamDeposit,
   getAllTeamDepositForAdmin,
+
+  updatePaymentStatus
 };
