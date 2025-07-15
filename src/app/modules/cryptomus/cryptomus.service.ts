@@ -29,7 +29,7 @@ const createPaymentForUser = async (
         userId: user.id,
         orderId: paymentData.order_id,
         desc: paymentData.order_description,
-        payAmountNum: Number(paymentData.price_amount),
+        priceAmount: paymentData.price_amount,
       },
     });
 
@@ -49,55 +49,64 @@ const iPn = async (data: any) => {
   );
 
   if (payment_status === 'finished' || payment_status === 'partially_paid') {
-    const response = await axios.get(
-      `https://api.nowpayments.io/v1/payment/${payment_id}`,
-      {
-        headers: {
-          'x-api-key': config.now_payment_key,
-          'Content-Type': 'application/json',
-        },
-      },
-    );
-
-    if (response.data) {
-      const paymentIdString = String(response.data.order_id);
-
-      const findUserOrder = await prisma.payment.findFirst({
-        where: {
-          orderId: paymentIdString,
-        },
-      });
-
-      if (!findUserOrder) {
-        throw new ApiError(httpStatus.NOT_FOUND, 'Order not found');
-      }
-
-      if (findUserOrder.status != 'PENDING') {
-        throw new ApiError(httpStatus.NOT_FOUND, 'Invalid order');
-      }
-
-      await prisma.payment.update({
-        where: {
-          id: findUserOrder.id,
-        },
-        data: {
-          status: 'APPROVE',
-          hash: response.data.pay_address,
-          payAmount: String(response.data.actually_paid),
-        },
-      });
-
-      await prisma.wallet.update({
-        where: {
-          userId: findUserOrder.userId,
-        },
-        data: {
-          depositWallet: {
-            increment: response.data.actually_paid ?? 0,
+    await prisma.$transaction(async (tx) => {
+      const response = await axios.get(
+        `https://api.nowpayments.io/v1/payment/${payment_id}`,
+        {
+          headers: {
+            'x-api-key': config.now_payment_key,
+            'Content-Type': 'application/json',
           },
         },
-      });
-    }
+      );
+      logger.info(`NowPayments IPN Response: ${JSON.stringify(response.data)}`);
+
+      if (response.data) {
+        const paymentIdString = String(response.data.order_id);
+
+        const findUserOrder = await prisma.payment.findFirst({
+          where: {
+            orderId: paymentIdString,
+          },
+          include: {
+            user: true
+          }
+        });
+
+        if (!findUserOrder) {
+          throw new ApiError(httpStatus.NOT_FOUND, 'Order not found');
+        }
+
+        if (findUserOrder.status != 'PENDING') {
+          throw new ApiError(httpStatus.NOT_FOUND, 'Invalid order');
+        }
+
+        await tx.payment.update({
+          where: {
+            id: findUserOrder.id,
+          },
+          data: {
+            status: 'APPROVE',
+            hash: response.data.pay_address,
+            payAmountNum: response.data.actually_paid,
+          },
+        });
+
+        const wallet = await tx.wallet.update({
+          where: {
+            userId: findUserOrder.userId,
+          },
+          data: {
+            depositWallet: {
+              increment: response.data.actually_paid ?? 0,
+            },
+          },
+        });
+
+        logger.info(`user ${findUserOrder.userId, findUserOrder?.user?.email}: recived ${JSON.stringify(response.data.actually_paid)}`);
+
+      }
+    });
   } else {
     errorlogger.error('Payment not completed, no update to deposit wallet');
   }
@@ -154,8 +163,8 @@ const getAllFromDB = async (
       options.sortBy && options.sortOrder
         ? { [options.sortBy]: options.sortOrder }
         : {
-            createdAt: 'desc',
-          },
+          createdAt: 'desc',
+        },
   });
   const total = await prisma.payment.count({
     where: {

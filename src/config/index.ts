@@ -16,14 +16,17 @@ export default {
   wallet_secret_key: process.env.WALLET_SECRET_KEY,
   admin_wallet: process.env.ADMIN_WALLET,
 
+  domain: process.env.DOMAIN,
+  base_url: process.env.DOMAIN,
+
   resetlink: process.env.RESET_PASS_UI_LINK,
   email: process.env.EMAIL,
   appPass: process.env.APP_PASS,
 
   secret_key: process.env.PAYMENT_SECRET_KEY,
   jwt_token: process.env.PAYMENT_JWT_TOKEN,
- 
- 
+
+
   now_payment_key: process.env.NOWPAYMENTS_API_KEY,
 
 

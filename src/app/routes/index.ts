@@ -18,6 +18,7 @@ import { NftLevelBonusRoutes } from '../modules/nftLevelBonus/nftLevelBonus.rout
 import { NftProfitBountySettingsRoutes } from '../modules/nftProfitBountyBonusSettings/profitBountySettings.routes';
 import { NftPurchaseRoutes } from '../modules/nftPurchase/nftPurchase.routes';
 import { NFTWalletRoutes } from '../modules/nftWallet/nftWallet.routes';
+import { AutoPayRoutes } from '../modules/payment/payment.routes';
 import { PopupModalRoutes } from '../modules/popupModal/popupModal.routes';
 import { profileRoutes } from '../modules/profile/profile.routes';
 import { ProfitBountySettingsRoutes } from '../modules/profitBountyBonus/profitBountySettings.routes';
@@ -212,6 +213,12 @@ const moduleRoutes = [
   {
     path: '/rank',
     route: RankRoutes,
+  },
+
+
+  {
+    path: '/autoPayRoutes',
+    route: AutoPayRoutes,
   },
 
   //
