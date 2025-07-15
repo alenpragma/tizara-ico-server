@@ -2,6 +2,7 @@ import httpStatus from 'http-status';
 import nodemailer from 'nodemailer';
 import config from '../../../config';
 import ApiError from '../../../errors/ApiError';
+import { errorlogger, logger } from '../../../shared/logger';
 import prisma from '../../../shared/prisma';
 
 export async function sendTokenEmail(to: string, token: string, html: string) {
@@ -44,7 +45,7 @@ export async function sendTokenEmail(to: string, token: string, html: string) {
       });
     }
   } catch (error) {
-    console.log(error);
+    errorlogger.error('Failed to send reset password email', { error });
 
     throw new ApiError(httpStatus.BAD_REQUEST, 'Failed to  send Email');
   }
@@ -72,8 +73,9 @@ export async function sendResetPassMail(
       subject: sub, // Subject line
       html, // html body
     });
+    logger.info('mail send success')
   } catch (error) {
-    console.log(error);
+    errorlogger.error('Failed to send reset password email', { error });
 
     throw new ApiError(httpStatus.BAD_REQUEST, 'Failed to  send Email');
   }

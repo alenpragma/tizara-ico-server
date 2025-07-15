@@ -29,7 +29,7 @@ const createPaymentForUser = async (
         userId: user.id,
         orderId: paymentData.order_id,
         desc: paymentData.order_description,
-        payAmountNum: Number(paymentData.price_amount),
+        priceAmount: paymentData.price_amount,
       },
     });
 
@@ -88,7 +88,7 @@ const iPn = async (data: any) => {
           data: {
             status: 'APPROVE',
             hash: response.data.pay_address,
-            payAmountNum:  response.data.actually_paid,
+            payAmountNum: response.data.actually_paid,
           },
         });
 
