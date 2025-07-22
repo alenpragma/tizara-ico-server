@@ -19,8 +19,8 @@ export const createInvoice = async (user: any, payload: any) => {
   const data = {
     merchantId: 'OFFICIAL_TIZARA',
     amount: payload.amount,
-    currency: 'MIND',
-    blockchain: 'mind',
+    currency: 'TIZARA',
+    blockchain: 'bsc',
     expirationMinutes: 15,
     success_url: 'https://official.tizaracoin.com/pay/success',
     failed_url: 'https://official.tizaracoin.com/pay/cancel',

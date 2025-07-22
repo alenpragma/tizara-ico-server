@@ -83,7 +83,7 @@ const updatePaymentStatus = catchAsync(async (req: Request, res: Response) => {
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
-    message: 'team deposit get successfully',
+    message: 'payment status update  successfully',
     data: result,
   });
 });
