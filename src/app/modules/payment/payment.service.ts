@@ -2,7 +2,7 @@ import { Wallet } from '@prisma/client';
 import axios from 'axios';
 import httpStatus from 'http-status';
 import ApiError from '../../../errors/ApiError';
-import { logger } from '../../../shared/logger';
+import { errorlogger, logger } from '../../../shared/logger';
 import prisma from '../../../shared/prisma';
 
 
@@ -19,6 +19,8 @@ export const createInvoice = async (user: any, payload: any) => {
   const data = {
     merchantId: 'OFFICIAL_TIZARA',
     amount: payload.amount,
+    // currency: 'MIND',
+    // blockchain: 'mind',
     currency: 'TIZARA',
     blockchain: 'bsc',
     expirationMinutes: 15,
@@ -42,8 +44,9 @@ export const createInvoice = async (user: any, payload: any) => {
 
     return response.data;
   } catch (error: any) {
-    console.log('Invoice creation failed:', error);
-    // errorlogger.error('Invoice creation failed:', error || error.message);
+    console.log(error);
+
+    errorlogger.error('Invoice creation failed:', error.data || error.message);
     throw new ApiError(httpStatus.BAD_REQUEST, 'Failed to create invoice');
   }
 };
