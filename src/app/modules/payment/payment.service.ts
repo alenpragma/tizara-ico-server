@@ -36,7 +36,7 @@ export const createInvoice = async (user: any, payload: any) => {
     await prisma.payment.create({
       data: {
         userId: user.id,
-        payAmountNum: data.amount,
+        priceAmount: data.amount,
         orderId: response.data.invoiceId,
       },
     });
