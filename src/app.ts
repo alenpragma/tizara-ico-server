@@ -20,7 +20,6 @@ import distributeDailyStakeLogBonus from './app/cron/stakeLogBonus';
 import stakeLogProfitBounty from './app/cron/stakeLogProfitBounty';
 import handlelRankLastFour from './app/cron/stakingRankLastFour';
 import { handleRankOneTwo } from './app/cron/stakingRankOneTwo';
-import updateTizaraPrice from './app/cron/tizaraPrice';
 
 
 
@@ -112,10 +111,7 @@ cron.schedule('30 18 * * *', handlelRankLastFour, {
   timezone: 'UTC',
 });
 
-cron.schedule('*/10 * * * *', updateTizaraPrice, {
-  scheduled: true,
-  timezone: 'UTC',
-});
+
 
 //global error handler
 app.use(globalErrorHandler);

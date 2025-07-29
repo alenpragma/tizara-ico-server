@@ -36,7 +36,7 @@ export const createInvoice = async (user: any, payload: any) => {
     await prisma.payment.create({
       data: {
         userId: user.id,
-        priceAmount: data.amount,
+        priceAmount: String(data.amount),
         orderId: response.data.invoiceId,
       },
     });
@@ -100,6 +100,7 @@ const ipnService = async (payload: any): Promise<Wallet | null> => {
           hash: payload.txHash,
           status: 'APPROVE',
           payAmount: String(payload.amount),
+          payAmountNum: Number(payload.amount)
         }
       })
 
