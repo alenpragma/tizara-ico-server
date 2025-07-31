@@ -5,40 +5,38 @@ import ApiError from '../../../errors/ApiError';
 import { logger } from '../../../shared/logger';
 import prisma from '../../../shared/prisma';
 
-
 export const createInvoice = async (user: any, payload: any) => {
-  console.log(payload);
 
-  const url = 'https://payment.web3twenty.com/v2/api/invoices';
-
-  const headers = {
-    "x-license": "nlgbefc6387d82db1601ddd39584496c29757477cb7554389a73b80696cf551b7a3",
-    "x-user-key": "GxNL0x",
-  };
-
-  const data = {
-    merchantId: 'OFFICIAL_TIZARA',
+  const invoiceData = {
+    chain_id: "56",
+    type: "token",
+    contract_address: "0x0a30F4BC6D57bA1Be0f1ac117de97E6D4889420d",
+    token_name: "TIZARA",
+    user_id: "8",
     amount: payload.amount,
-    currency: 'TIZARA',
-    blockchain: 'bsc',
-    expirationMinutes: 15,
-    success_url: 'https://official.tizaracoin.com/pay/success',
-    failed_url: 'https://official.tizaracoin.com/pay/cancel',
-    ipn_url: 'https://api.tizara.co/api/v1/autoPayRoutes/ipn',
-  };
-
+    // webhook_url: "https://api.ara.co/api/v1/autoPayRoutes/ipn",
+    webhook_url: "https://webhook.site/bbf2771e-96c6-4261-ba72-1366298d487e",
+  }
 
   try {
-    const response = await axios.post(url, data, { headers });
+    const url = 'https://evm.blockmaster.info/api/create_invoice';
+
+    const response = await axios.post(url, invoiceData, {
+      headers: {
+        Accept: "application/json",
+      },
+    });
 
     await prisma.payment.create({
       data: {
         userId: user.id,
-        payAmountNum: data.amount,
-        orderId: response.data.invoiceId,
+        payAmountNum: payload.amount,
+        orderId: response.data.data.invoice_id,
       },
     });
+
     logger.info(`INVOICE CREATED  => ${JSON.stringify(response.data)}`);
+
 
     return response.data;
   } catch (error: any) {
@@ -51,7 +49,17 @@ export const createInvoice = async (user: any, payload: any) => {
 const ipnService = async (payload: any): Promise<Wallet | null> => {
   logger.info(`IPN: Recived Data=> ${JSON.stringify(payload)}`);
 
-  if (payload.status === 'paid') {
+  // {
+  //   "status": true,
+  //   "message": "Transaction successful",
+  //   "txHash": "0x6845c47b41d0cbe2e9a55a99396db6739f313edca4726c255b89cfdf2e12672a",
+  //   "nonce": 0,
+  //   "contract_address": "0xaC264f337b2780b9fd277cd9C9B2149B43F87904",
+  //   "amount": "0.050000000000000000"
+  //    ''
+  // }
+
+  if (payload.status === 'completed') {
     await prisma.$transaction(async (tx) => {
 
       const payment = await tx.payment.findFirst({
@@ -91,12 +99,13 @@ const ipnService = async (payload: any): Promise<Wallet | null> => {
 
       await tx.payment.updateMany({
         where: {
-          orderId: payload.invoiceId,
+          orderId: payload.invoice_id,
         },
         data: {
           hash: payload.txHash,
           status: 'APPROVE',
           payAmount: String(payload.amount),
+          payAmountNum: Number(payload.amount),
         }
       })
 
@@ -113,42 +122,3 @@ export const Service = {
 };
 
 
-
-
-/*
-{
-  bill_id: "nlgcfa44f86a1a570650edc86a3172844dd881a718",
-  chain: {
-    id: "9996",
-    name: "MSC",
-    nativeCoin: "MIND",
-  },
-  status: "confirmed",
-  desired_amount: "0.001",
-  payment_qr: "http://localhost:3001/qr/nlgcfa44f86a1a570650edc86a3172844dd881a718",
-  pay_info: "RTX 5070",
-  message: "Payment confirmed.",
-  redirect_url: "https://example.com/success",
-  paid_amount: "0.001",
-}
-*/
-
-// {
-//   "bill_id": "nlg454380a24d59f1483810f14dabc359b1c61172d",
-//   "chain": {
-//       "id": "9996",
-//       "name": "MSC",
-//       "nativeCoin": "MIND",
-//       "token": {
-//           "name": "ROOM",
-//           "contractAddress": "0xF29945310FB89F2AA76Fb00EE758dEa72a1D8B0d"
-//       }
-//   },
-//   "status": "confirmed",
-//   "desired_amount": "5",
-//   "payment_qr": "https://payment.web3twenty.com/api/qr/nlg454380a24d59f1483810f14dabc359b1c61172d",
-//   "pay_info": "PanCakeSwap",
-//   "message": "Payment confirmed.",
-//   "redirect_url": "https://success.com",
-//   "paid_amount": "5"
-// }
