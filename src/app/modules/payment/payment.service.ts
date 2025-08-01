@@ -10,7 +10,7 @@ export const createInvoice = async (user: any, payload: any) => {
   const invoiceData = {
     chain_id: "56",
     type: "token",
-    contract_address: "0x0a30F4BC6D57bA1Be0f1ac117de97E6D4889420d",
+    contract_address: "0xA5329958575BE2eeb6F5bcA5F1af69d9A407E53d",
     token_name: "TIZARA",
     user_id: "8",
     amount: payload.amount,
@@ -63,7 +63,7 @@ const ipnService = async (payload: any): Promise<Wallet | null> => {
 
       const payment = await tx.payment.findFirst({
         where: {
-          orderId: payload.invoiceId,
+          orderId: payload.invoice_id,
           status: "PENDING"
         },
       })
