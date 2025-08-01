@@ -28,7 +28,7 @@ const createPaymentForUser = async (
       data: {
         userId: user.id,
         orderId: paymentData.order_id,
-        desc: paymentData.order_description,
+        desc: "USDT",
         priceAmount: paymentData.price_amount,
       },
     });

@@ -31,6 +31,7 @@ export const createInvoice = async (user: any, payload: any) => {
         userId: user.id,
         payAmountNum: payload.amount,
         orderId: response.data.data.invoice_id,
+        desc: "TIZARA"
       },
     });
 
