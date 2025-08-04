@@ -179,6 +179,7 @@ const create = async (
       monthlyRoi,
       totalRoi,
       nftId: payload.nftId,
+      paidBy: payload.payby,
       lastDistributionDate: new Date(),
     };
 
