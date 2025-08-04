@@ -74,8 +74,9 @@ const create = async (
     }
 
 
-    const nftPriceInTizara = nft.price * coinSetting?.coinPrice
+    const nftPriceInTizara = nft.price / coinSetting?.coinPrice
 
+    console.log(nftPriceInTizara, 'nftPriceInTizara');
 
 
     // Validate the NFT price is not higher than the user's deposit wallet balance
