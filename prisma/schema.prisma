@@ -389,7 +389,10 @@ model NftPurchesHistory {
   totalRoi   Float
   monthlyRoi Float
   duration   Int
-  status     Status @default(ACTIVE)
+
+  paidBy String?
+
+  status Status @default(ACTIVE)
 
   nftId                String
   startDate            DateTime  @default(now())

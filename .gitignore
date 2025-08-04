@@ -10,3 +10,4 @@ successes
 1.sql
 dump.sql
 backup7.sql
+*prisma\migrations\20250520102400_rank_earned_users
