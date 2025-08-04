@@ -10,19 +10,22 @@ import { distributedNFTLevelBonus } from './nftPurchase.utils';
 type WalletData = {
   nftId: string;
   walletName: 'dome' | 'wagon' | 'hotelAndResort' | 'land';
-  // name: string;
-  // title: string;
-  // quantity: number;
-  // price: number;
-  // dailyRoi: number;
-  // duration: number;
-  // userId: string;
-  // totalRoi: number;
-  // monthlyRoi: number;
+  payby: 'nativewallet' | 'mywallet'
 };
 
 type NftPurchesHistory = {
   // Define the structure of your NftPurchesHistory here
+};
+
+const getWalletField = (payby: WalletData['payby']) => {
+  switch (payby) {
+    case 'nativewallet':
+      return 'nativeWallet';
+    case 'mywallet':
+      return 'icoWallet';
+    default:
+      throw new ApiError(httpStatus.BAD_REQUEST, 'Invalid wallet type');
+  }
 };
 
 const create = async (
@@ -35,13 +38,14 @@ const create = async (
 
   return prisma.$transaction(async transactionClient => {
     // Fetch necessary data in parallel
-    const [findUser, nft, nftBonusLevelSettings, findNftWallet, wallet] =
+    const [findUser, nft, nftBonusLevelSettings, findNftWallet, wallet, coinSetting] =
       await Promise.all([
         transactionClient.user.findUnique({ where: { id: user.id } }),
         transactionClient.nfts.findUnique({ where: { id: payload.nftId } }),
         transactionClient.nftBonusLevel.findFirst(),
         transactionClient.nftWallet.findUnique({ where: { userId: user.id } }),
         transactionClient.wallet.findUnique({ where: { userId: user.id } }),
+        transactionClient.coinSetting.findFirstOrThrow(),
       ]);
 
     // Validate that the user exists
@@ -69,20 +73,30 @@ const create = async (
       throw new ApiError(httpStatus.BAD_REQUEST, 'NFT is not available');
     }
 
+
+    const nftPriceInTizara = nft.price * coinSetting?.coinPrice
+
+
+
     // Validate the NFT price is not higher than the user's deposit wallet balance
-    if (nft.price > wallet.depositWallet) {
-      throw new ApiError(
-        httpStatus.BAD_REQUEST,
-        'Insufficient deposit balance',
-      );
+
+    if (payload.payby === "nativewallet") {
+
+      if (nftPriceInTizara > wallet.nativeWallet) {
+        throw new ApiError(
+          httpStatus.BAD_REQUEST,
+          'Insufficient native wallet balance',
+        );
+      }
     }
 
-    // Validate the deposit wallet has sufficient balance for the transaction
-    if (wallet.depositWallet < nft.price) {
-      throw new ApiError(
-        httpStatus.BAD_REQUEST,
-        'Insufficient deposit balance',
-      );
+    if (payload.payby === "mywallet") {
+      if (nftPriceInTizara > wallet.icoWallet) {
+        throw new ApiError(
+          httpStatus.BAD_REQUEST,
+          'Insufficient mywallet balance',
+        );
+      }
     }
 
     // Ensure NFT wallet exists or create it
@@ -90,13 +104,7 @@ const create = async (
       await transactionClient.nftWallet.create({ data: { userId: user.id } });
     }
 
-    // Prepare data for updating the NFT wallet based on the walletName
-    // const walletFields: Record<string, { quantity: number; price: number }> = {
-    //   dome: { quantity: data.quantity, price: nft.price },
-    //   wagon: { quantity: data.quantity, price: nft.price },
-    //   hotelAndResort: { quantity: data.quantity, price: nft.price },
-    //   land: { quantity: data.quantity, price: nft.price },
-    // };
+
     const walletFields: Record<string, { quantity: number; price: number }> = {
       dome: { quantity: 1, price: nft.price },
       wagon: { quantity: 1, price: nft.price },
@@ -123,12 +131,17 @@ const create = async (
       data: updateNFtWalletData,
     });
 
+
+
+    const field = getWalletField(payload.payby);
+
+
     // Reduce the users deposit wallet balance
     await transactionClient.wallet.update({
       where: { userId: user.id },
       data: {
-        depositWallet: {
-          decrement: nft.price,
+        [field]: {
+          decrement: nftPriceInTizara,
         },
       },
     });
@@ -168,8 +181,6 @@ const create = async (
       lastDistributionDate: new Date(),
     };
 
-    // Create purchase history entry, excluding walletName
-    // eslint-disable-next-line no-unused-vars, @typescript-eslint/no-unused-vars
     const { walletName, ...purchaseData } = data;
 
     const nftPurches = await transactionClient.nftPurchesHistory.create({
