@@ -11,9 +11,10 @@ const create = z.object({
         required_error: 'nft ID is required',
       })
       .uuid('Invalid nft ID format'),
-    // payBy: z.string({
-    //   required_error: "Pay buy is required"
-    // })
+
+    payby: z.enum(['nativewallet', 'mywallet'], {
+      required_error: "payby wallet is required"
+    })
 
   }),
 
@@ -22,3 +23,4 @@ const create = z.object({
 export const NFTPurcheseValidation = {
   create,
 };
+
