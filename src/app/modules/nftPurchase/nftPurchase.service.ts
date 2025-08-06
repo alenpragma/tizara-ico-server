@@ -172,7 +172,7 @@ const create = async (
       name: nft.name,
       title: nft.title,
       quantity: 1,
-      price: nft.price,
+      price: nftPriceInTizara,
       dailyRoi: nft.dailyRoi,
       duration: nft.duration,
       userId: user.id,
