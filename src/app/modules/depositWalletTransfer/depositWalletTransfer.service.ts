@@ -66,7 +66,7 @@ const convartToDepositWalletService = async (
     );
   }
 
-  const fee = data.amount * 0.05;
+  const fee = data.amount * 0.07;
   const receivedAmount = data.amount - fee;
 
   // Proceed to update the wallet
@@ -160,8 +160,8 @@ const getAllNftToDepostis = async (
       options.sortBy && options.sortOrder
         ? { [options.sortBy]: options.sortOrder }
         : {
-            createdAt: 'desc',
-          },
+          createdAt: 'desc',
+        },
   });
   const total = await prisma.depositWalletWithdraw.count({
     where: {
