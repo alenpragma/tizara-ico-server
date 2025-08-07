@@ -5,8 +5,6 @@ import {
 } from '@prisma/client';
 import httpStatus from 'http-status';
 import { JwtPayload } from 'jsonwebtoken';
-import config from '../../../config';
-import { contact_address, paymentDomainName } from '../../../config/constant';
 import ApiError from '../../../errors/ApiError';
 import { paginationHelpers } from '../../../helpers/paginationHelper';
 import { IGenericResponse } from '../../../interfaces/common';
@@ -111,9 +109,9 @@ const withdrowRequests = async (
   if (
     lastWithdraw &&
     lastWithdraw.createdAt >
-      new Date(
-        Date.now() - settings?.withdrawCooldownPeriodDays * 24 * 60 * 60 * 1000,
-      )
+    new Date(
+      Date.now() - settings?.withdrawCooldownPeriodDays * 24 * 60 * 60 * 1000,
+    )
   ) {
     throw new ApiError(
       httpStatus.BAD_REQUEST,
@@ -121,19 +119,22 @@ const withdrowRequests = async (
     );
   }
 
-  const withdrowData = {
-    to: data.to,
-    from: config.admin_wallet,
-    value: data.amount,
-    sender_private_key: config.wallet_secret_key,
-    contact_address: contact_address,
+  // const withdrowData = {
+  //   to: data.to,
+  //   from: config.admin_wallet,
+  //   value: data.amount,
+  //   sender_private_key: config.wallet_secret_key,
+  //   contact_address: contact_address,
 
-    secret_key: config.secret_key,
-    jwt_token: config.jwt_token,
-    domain_name: paymentDomainName,
-  };
+  //   secret_key: config.secret_key,
+  //   jwt_token: config.jwt_token,
+  //   domain_name: paymentDomainName,
+  // };
 
-  withdrowData.value -= settings.fee;
+  // withdrowData.value -= settings.fee;
+  // Calculate fee as percentage
+  const feeAmount = (data.amount * settings.fee) / 100;
+  // const actualWithdrawAmount = data.amount - feeAmount;
 
   await prisma.wallet.update({
     where: { id: wallet.id },
@@ -149,10 +150,14 @@ const withdrowRequests = async (
       from: 'admin',
       userId: user.id,
       hash: ' ',
-      desc: settings.fee.toString(),
+      desc: feeAmount.toString() + '%',
     },
   });
+
+
+
 };
+
 
 const updateWithdrowRequests = async (
   id: any,
@@ -235,11 +240,11 @@ const getUserWithdrawHistory = async (
     orderBy:
       options.sortBy && options.sortOrder
         ? {
-            [options.sortBy]: options.sortOrder,
-          }
+          [options.sortBy]: options.sortOrder,
+        }
         : {
-            createdAt: 'desc',
-          },
+          createdAt: 'desc',
+        },
   });
 
   const total = await prisma.tizaraWithdrowHistory.count({
@@ -315,11 +320,11 @@ const getAllAdminWithdrawHistory = async (
     orderBy:
       options.sortBy && options.sortOrder
         ? {
-            [options.sortBy]: options.sortOrder,
-          }
+          [options.sortBy]: options.sortOrder,
+        }
         : {
-            createdAt: 'desc',
-          },
+          createdAt: 'desc',
+        },
   });
 
   const total = await prisma.tizaraWithdrowHistory.count({
