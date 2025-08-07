@@ -134,7 +134,7 @@ const withdrowRequests = async (
   // withdrowData.value -= settings.fee;
   // Calculate fee as percentage
   const feeAmount = (data.amount * settings.fee) / 100;
-  const actualWithdrawAmount = data.amount - feeAmount;
+  // const actualWithdrawAmount = data.amount - feeAmount;
 
   await prisma.wallet.update({
     where: { id: wallet.id },
@@ -146,7 +146,7 @@ const withdrowRequests = async (
   await prisma.tizaraWithdrowHistory.create({
     data: {
       to: data.to,
-      amount: actualWithdrawAmount,
+      amount: data.amount,
       from: 'admin',
       userId: user.id,
       hash: ' ',
