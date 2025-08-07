@@ -150,7 +150,7 @@ const withdrowRequests = async (
       from: 'admin',
       userId: user.id,
       hash: ' ',
-      desc: feeAmount.toString() + '%',
+      desc: settings.fee.toString() + '%',
     },
   });
 
