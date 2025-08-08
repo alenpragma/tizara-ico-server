@@ -20,6 +20,7 @@ import distributeDailyStakeLogBonus from './app/cron/stakeLogBonus';
 import stakeLogProfitBounty from './app/cron/stakeLogProfitBounty';
 import handlelRankLastFour from './app/cron/stakingRankLastFour';
 import { handleRankOneTwo } from './app/cron/stakingRankOneTwo';
+import updateTizaraPrice from './app/cron/tizaraPrice';
 
 
 
@@ -107,6 +108,12 @@ cron.schedule('10 0 * * *', handleRankOneTwo, {
 });
 
 cron.schedule('30 18 * * *', handlelRankLastFour, {
+  scheduled: true,
+  timezone: 'UTC',
+});
+
+
+cron.schedule('* * * * *', updateTizaraPrice, {
   scheduled: true,
   timezone: 'UTC',
 });
