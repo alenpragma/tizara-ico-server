@@ -26,7 +26,10 @@ const app: Application = express();
 
 app.use(
   cors({
-    origin: ['http://localhost:3000', 'https://official.tizaracoin.com'],
+    origin: ['http://localhost:3000',
+      "https://admin.tizaracoin.com",
+      'https://official.tizaracoin.com'
+    ],
     credentials: true,
   }),
 );

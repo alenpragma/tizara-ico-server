@@ -1,4 +1,4 @@
-import { Request, Response } from 'express';
+import { CookieOptions, Request, Response } from 'express';
 import httpStatus from 'http-status';
 import { JwtPayload } from 'jsonwebtoken';
 import config from '../../../config';
@@ -50,14 +50,16 @@ const login = catchAsync(async (req: Request, res: Response) => {
   const { refreshToken } = result;
 
   // set refresh token into cookie
-  const cookieOptions = {
+  const cookieOptions: CookieOptions = {
     secure: config.env === 'production',
     httpOnly: true,
+    sameSite: config.env === 'production' ? 'none' : 'lax',
+    maxAge: 15 * 24 * 60 * 60 * 1000, //  15d
   };
+
 
   res.cookie('refreshToken', refreshToken, cookieOptions);
 
-console.log(refreshToken);
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
@@ -77,10 +79,13 @@ const refreshToken = catchAsync(async (req: Request, res: Response) => {
   const result = await Services.refreshToken(refreshToken);
 
   // set refresh token into cookie
-  const cookieOptions = {
+  const cookieOptions: CookieOptions = {
     secure: config.env === 'production',
     httpOnly: true,
+    sameSite: config.env === 'production' ? 'none' : 'lax',
+    maxAge: 15 * 24 * 60 * 60 * 1000, //  15d
   };
+
 
   res.cookie('refreshToken', refreshToken, cookieOptions);
 
@@ -96,6 +101,13 @@ const refreshToken = catchAsync(async (req: Request, res: Response) => {
 
 const adminLogin = catchAsync(async (req: Request, res: Response) => {
   const result = await Services.AdminUserLogin(req.body);
+  const cookieOptions: CookieOptions = {
+    secure: config.env === 'production',
+    httpOnly: true,
+    sameSite: config.env === 'production' ? 'none' : 'lax',
+    maxAge: 15 * 24 * 60 * 60 * 1000, //  15d
+  };
+  res.cookie('refreshToken', refreshToken, cookieOptions);
 
   sendResponse(res, {
     statusCode: httpStatus.OK,

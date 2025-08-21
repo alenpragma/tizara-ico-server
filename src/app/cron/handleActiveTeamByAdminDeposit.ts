@@ -9,7 +9,8 @@ export const handleActiveTeamByAdminDeposit = async (): Promise<void> => {
   const unCheckedStakes = await prisma.depositRequest.findMany({
     where: {
       isCheckedForActive: false,
-      isAdminUpdate: true
+      isAdminUpdate: true,
+      status:'APPROVE'
     },
     include: {
       user: {
