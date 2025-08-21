@@ -13,6 +13,7 @@ router.post('/verify-token', auth(ENUM_USER_ROLE.USER), Controller.tokenVerify);
 router.post('/resend-otp', auth(ENUM_USER_ROLE.USER), Controller.sendOtp);
 
 router.post('/login', Controller.login); // login
+router.post('/log-out', Controller.loginOut); // login
 
 router.post(
   '/refresh-token',

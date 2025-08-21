@@ -196,6 +196,20 @@ const accessUsers = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const loginOut = catchAsync(async (req: Request, res: Response) => {
+
+  res.clearCookie("refreshToken", {
+    httpOnly: true,
+    secure: config.env === "production",
+    sameSite: config.env === "production" ? "none" : "lax",
+  });
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: 'Successfully login out user',
+  });
+});
+
 export const Controller = {
   registerRequest,
   tokenVerify,
@@ -212,4 +226,5 @@ export const Controller = {
   updateOneInDB,
   deleteByIdFromDB,
   accessUsers,
+  loginOut
 };

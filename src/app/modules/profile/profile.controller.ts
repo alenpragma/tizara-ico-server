@@ -11,6 +11,7 @@ import { Services } from './profile.service';
 const getProfile = catchAsync(async (req: Request, res: Response) => {
   const user = req.user;
   const result = await Services.getProfile(user?.email);
+  console.log(result);
 
   sendResponse(res, {
     statusCode: httpStatus.OK,

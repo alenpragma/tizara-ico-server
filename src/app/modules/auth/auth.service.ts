@@ -396,7 +396,7 @@ const userLogin = async (data: ILoginUser): Promise<IloginUserResponse> => {
   if (findUser.status === false) {
     throw new ApiError(httpStatus.BAD_REQUEST, 'You are Banned!');
   }
-  
+
   if (findUser.role !== 'USER') {
     throw new ApiError(
       httpStatus.BAD_REQUEST,
@@ -404,48 +404,52 @@ const userLogin = async (data: ILoginUser): Promise<IloginUserResponse> => {
     );
   }
 
-    if (!bcrypt.compareSync(data.password, findUser.password)) {
-      throw new ApiError(httpStatus.BAD_REQUEST, 'Invalid Credentials');
-    }
+  if (!bcrypt.compareSync(data.password, findUser.password)) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'Invalid Credentials');
+  }
 
-    // * Issue token to user
-    const payloadData = {
-      id: findUser.id,
-      email: findUser.email,
-      role: findUser.role,
-      isVerified: findUser.isVerified,
-    };
+  // * Issue token to user
+  const payloadData = {
+    id: findUser.id,
+    email: findUser.email,
+    role: findUser.role,
+    isVerified: findUser.isVerified,
+  };
+  console.log(payloadData,
+    config.secret as string,
+    config.secret_expires_in as string,);
 
-    const token = createToken(
-      payloadData,
-      config.secret as string,
-      config.secret_expires_in as string,
-    );
-    const refreshToken = jwtHelpers.createToken(
-      payloadData,
-      config.refresh_secret as Secret,
-      config.refresh_secret_expires_in as string,
-    );
+  const token = createToken(
+    payloadData,
+    config.secret as string,
+    config.secret_expires_in as string,
+  );
 
-    if (findUser.isVerified == false) {
-      const verifyCode = await generateUniqueNumber();
+  const refreshToken = jwtHelpers.createToken(
+    payloadData,
+    config.refresh_secret as Secret,
+    config.refresh_secret_expires_in as string,
+  );
 
-      await sendTokenEmail(
-        findUser.email,
-        verifyCode,
-        `<div>
+  if (findUser.isVerified == false) {
+    const verifyCode = await generateUniqueNumber();
+
+    await sendTokenEmail(
+      findUser.email,
+      verifyCode,
+      `<div>
       <p>Hi, ${findUser.name}</p>
       <p>Welcome to Tizara Ecosystem!</p>
       <p>Your verification code: ${verifyCode}</p>
     </div>`,
-      );
-    }
-    return {
-      token,
-      refreshToken,
-      user: findUser,
-    };
-  
+    );
+  }
+  return {
+    token,
+    refreshToken,
+    user: findUser,
+  };
+
 };
 
 const refreshToken = async (token: string): Promise<IRefreshTokenResponse> => {
@@ -457,16 +461,16 @@ const refreshToken = async (token: string): Promise<IRefreshTokenResponse> => {
       config.refresh_secret as Secret,
     );
   } catch (error) {
-    throw new ApiError(httpStatus.FORBIDDEN, 'invalid refresh token');
+    throw new ApiError(httpStatus.UNAUTHORIZED, 'invalid refresh token');
   }
 
-  const { userId } = verifiedToken;
+  const { id } = verifiedToken;
 
   // // user deleted fromd database then have refresh token
   // // checking deleted user
   const isUserExist = await prisma.user.findUnique({
     where: {
-      id: userId,
+      id,
     },
   });
   if (!isUserExist) {
