@@ -16,7 +16,15 @@ type ITransfer = {
 const convartToDepositWalletService = async (
   user: JwtPayload | null,
   data: ITransfer,
-): Promise<Wallet> => {
+): Promise<Wallet | null> => {
+  let dd = true
+
+  if (dd) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'Swap feature is currently disabled.');
+    return null;
+  }
+
+
   const findUser = await prisma.user.findUnique({
     where: {
       id: user!.id,
@@ -128,8 +136,8 @@ const getAllNftToDepostis = async (
       options.sortBy && options.sortOrder
         ? { [options.sortBy]: options.sortOrder }
         : {
-            createdAt: 'desc',
-          },
+          createdAt: 'desc',
+        },
   });
   const total = await prisma.payment.count({
     where: {
