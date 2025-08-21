@@ -1,5 +1,6 @@
 import { User } from '@prisma/client';
 import httpStatus from 'http-status';
+import { JwtPayload } from 'jsonwebtoken';
 import ApiError from '../../../errors/ApiError';
 import { paginationHelpers } from '../../../helpers/paginationHelper';
 import { IGenericResponse } from '../../../interfaces/common';
@@ -24,9 +25,9 @@ type IUser = {
   count?: string | number | undefined;
 };
 
-const getProfile = async (email: string): Promise<IUser | null> => {
+const getProfile = async (user: JwtPayload | null): Promise<IUser | null> => {
   const result = await prisma.user.findUnique({
-    where: { email },
+    where: { id: user!.id },
     select: {
       id: true,
       name: true,
