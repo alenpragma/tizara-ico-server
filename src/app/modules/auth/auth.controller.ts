@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import httpStatus from 'http-status';
 import { JwtPayload } from 'jsonwebtoken';
+import config from '../../../config';
 import catchAsync from '../../../shared/catchAsync';
 import sendResponse from '../../../shared/sendResponse';
 import { Services } from './auth.service';
@@ -53,6 +54,33 @@ const login = catchAsync(async (req: Request, res: Response) => {
     message: 'User Login Successfull',
     data: result,
   });
+});
+
+export type IRefreshTokenResponse = {
+  accessToken: string;
+};
+
+const refreshToken = catchAsync(async (req: Request, res: Response) => {
+  const { refreshToken } = req.cookies;
+
+  const result = await Services.refreshToken(refreshToken);
+
+  // set refresh token into cookie
+  const cookieOptions = {
+    secure: config.env === 'production',
+    httpOnly: true,
+  };
+
+  res.cookie('refreshToken', refreshToken, cookieOptions);
+
+  sendResponse<IRefreshTokenResponse>(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: 'New Refresh token generated!',
+    data: result,
+  });
+
+  // console.log(req.body);
 });
 
 const adminLogin = catchAsync(async (req: Request, res: Response) => {
@@ -149,7 +177,7 @@ export const Controller = {
   registerRequest,
   tokenVerify,
   sendOtp,
-
+  refreshToken,
   login,
   adminLogin,
   changePassword,

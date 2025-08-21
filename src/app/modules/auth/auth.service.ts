@@ -10,6 +10,7 @@ import config from '../../../config';
 import ApiError from '../../../errors/ApiError';
 import { jwtHelpers } from '../../../helpers/jwtHelpers';
 import prisma from '../../../shared/prisma';
+import { IRefreshTokenResponse } from './auth.controller';
 import { ILoginUser } from './auth.interface';
 import {
   createToken,
@@ -421,6 +422,12 @@ const userLogin = async (data: ILoginUser) => {
       config.secret as string,
       config.secret_expires_in as string,
     );
+    const refreshToken = jwtHelpers.createToken(
+      payloadData,
+      config.refresh_secret as Secret,
+      config.refresh_secret_expires_in as string,
+    );
+
     if (findUser.isVerified == false) {
       const verifyCode = await generateUniqueNumber();
 
@@ -436,9 +443,49 @@ const userLogin = async (data: ILoginUser) => {
     }
     return {
       token,
+      refreshToken,
       user: findUser,
     };
   }
+};
+
+const refreshToken = async (token: string): Promise<IRefreshTokenResponse> => {
+  // verify token
+  let verifiedToken = null;
+  try {
+    verifiedToken = jwtHelpers.verifyToken(
+      token,
+      config.refresh_secret as Secret,
+    );
+  } catch (error) {
+    throw new ApiError(httpStatus.FORBIDDEN, 'invalid refresh token');
+  }
+
+  const { userId } = verifiedToken;
+
+  // // user deleted fromd database then have refresh token
+  // // checking deleted user
+  const isUserExist = await prisma.user.findUnique({
+    where: {
+      id: userId,
+    },
+  });
+  if (!isUserExist) {
+    throw new ApiError(httpStatus.NOT_FOUND, 'User Does not exist');
+  }
+
+  // genatate new token
+
+  const newAccessToken = jwtHelpers.createToken(
+    { id: isUserExist.id, role: isUserExist.role },
+    config.secret as Secret,
+    config.secret_expires_in as string,
+  );
+  console.log(newAccessToken, 'new AccessToken');
+
+  return {
+    accessToken: newAccessToken,
+  };
 };
 
 const AdminUserLogin = async (data: ILoginUser) => {
@@ -728,6 +775,8 @@ export const Services = {
   resendOtp,
 
   userLogin,
+  refreshToken,
+
   AdminUserLogin,
   changePassword,
   forgetPassword,

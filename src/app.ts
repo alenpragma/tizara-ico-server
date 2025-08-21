@@ -22,11 +22,14 @@ import handlelRankLastFour from './app/cron/stakingRankLastFour';
 import { handleRankOneTwo } from './app/cron/stakingRankOneTwo';
 import updateTizaraPrice from './app/cron/tizaraPrice';
 
-
-
 const app: Application = express();
 
-app.use(cors());
+app.use(
+  cors({
+    origin: ['http://localhost:3000', 'https://official.tizaracoin.com'],
+    credentials: true,
+  }),
+);
 
 app.use(cookieParser());
 //parser
@@ -112,12 +115,10 @@ cron.schedule('30 18 * * *', handlelRankLastFour, {
   timezone: 'UTC',
 });
 
-
 cron.schedule('* * * * *', updateTizaraPrice, {
   scheduled: true,
   timezone: 'UTC',
 });
-
 
 //global error handler
 app.use(globalErrorHandler);
