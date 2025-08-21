@@ -47,6 +47,17 @@ const tokenVerify = catchAsync(async (req: Request, res: Response) => {
 
 const login = catchAsync(async (req: Request, res: Response) => {
   const result = await Services.userLogin(req.body);
+  const { refreshToken } = result;
+
+  // set refresh token into cookie
+  const cookieOptions = {
+    secure: config.env === 'production',
+    httpOnly: true,
+  };
+
+  res.cookie('refreshToken', refreshToken, cookieOptions);
+
+console.log(refreshToken);
 
   sendResponse(res, {
     statusCode: httpStatus.OK,

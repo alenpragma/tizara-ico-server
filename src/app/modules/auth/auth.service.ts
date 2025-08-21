@@ -11,7 +11,7 @@ import ApiError from '../../../errors/ApiError';
 import { jwtHelpers } from '../../../helpers/jwtHelpers';
 import prisma from '../../../shared/prisma';
 import { IRefreshTokenResponse } from './auth.controller';
-import { ILoginUser } from './auth.interface';
+import { ILoginUser, IloginUserResponse } from './auth.interface';
 import {
   createToken,
   generateUniqueCode,
@@ -381,7 +381,7 @@ const generateUniqueReferralCode = async (): Promise<string> => {
 // register end
 
 // login
-const userLogin = async (data: ILoginUser) => {
+const userLogin = async (data: ILoginUser): Promise<IloginUserResponse> => {
   //   * Find user with email
   const findUser = await prisma.user.findUnique({
     where: {
@@ -396,7 +396,7 @@ const userLogin = async (data: ILoginUser) => {
   if (findUser.status === false) {
     throw new ApiError(httpStatus.BAD_REQUEST, 'You are Banned!');
   }
-
+  
   if (findUser.role !== 'USER') {
     throw new ApiError(
       httpStatus.BAD_REQUEST,
@@ -404,7 +404,6 @@ const userLogin = async (data: ILoginUser) => {
     );
   }
 
-  if (findUser) {
     if (!bcrypt.compareSync(data.password, findUser.password)) {
       throw new ApiError(httpStatus.BAD_REQUEST, 'Invalid Credentials');
     }
@@ -446,7 +445,7 @@ const userLogin = async (data: ILoginUser) => {
       refreshToken,
       user: findUser,
     };
-  }
+  
 };
 
 const refreshToken = async (token: string): Promise<IRefreshTokenResponse> => {
