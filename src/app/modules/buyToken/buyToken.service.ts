@@ -98,11 +98,11 @@ const getAllFromDB = async (
     orderBy:
       options.sortBy && options.sortOrder
         ? {
-            [options.sortBy]: options.sortOrder,
-          }
+          [options.sortBy]: options.sortOrder,
+        }
         : {
-            createdAt: 'desc',
-          },
+          createdAt: 'desc',
+        },
   });
   const total = await prisma.buyCoinHistory.count({
     where: {
@@ -176,33 +176,35 @@ const getAllFromDBForAdmin = async (
 
   const whereCondations: Prisma.BuyCoinHistoryWhereInput =
     andCondations.length > 0 ? { AND: andCondations } : {};
+  const [result, total] = await Promise.all([
 
-  const result = await prisma.buyCoinHistory.findMany({
-    where: whereCondations,
-    include: {
-      user: {
-        select: {
-          id: true,
-          name: true,
-          email: true,
-          phone: true,
+    prisma.buyCoinHistory.findMany({
+      where: whereCondations,
+      include: {
+        user: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            phone: true,
+          },
         },
       },
-    },
-    skip,
-    take: limit,
-    orderBy:
-      options.sortBy && options.sortOrder
-        ? {
+      skip,
+      take: limit,
+      orderBy:
+        options.sortBy && options.sortOrder
+          ? {
             [options.sortBy]: options.sortOrder,
           }
-        : {
+          : {
             createdAt: 'desc',
           },
-  });
+    }),
+    prisma.buyCoinHistory.count({ where: whereCondations }),
+  ]);
 
-  const total = await prisma.buyCoinHistory.count();
-  // console.log(result);
+
 
   return {
     meta: {

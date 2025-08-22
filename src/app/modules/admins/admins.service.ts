@@ -63,7 +63,7 @@ const AdminLogin = async (data: ILoginUser) => {
     const token = createToken(
       payloadData,
       config.secret as string,
-      config.secret_expires_in as string,
+      '1d',
     );
 
     return {
