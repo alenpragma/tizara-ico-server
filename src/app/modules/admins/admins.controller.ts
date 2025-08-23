@@ -1,5 +1,6 @@
-import { Request, Response } from 'express';
+import { CookieOptions, Request, Response } from 'express';
 import httpStatus from 'http-status';
+import config from '../../../config';
 import catchAsync from '../../../shared/catchAsync';
 import sendResponse from '../../../shared/sendResponse';
 import { Services } from './admins.service';
@@ -15,7 +16,21 @@ const create = catchAsync(async (req: Request, res: Response) => {
 });
 
 const adminLogin = catchAsync(async (req: Request, res: Response) => {
+
   const result = await Services.AdminLogin(req.body);
+
+  const { refreshToken } = result;
+
+  // set refresh token into cookie
+  const cookieOptions: CookieOptions = {
+    secure: config.env === 'production',
+    httpOnly: true,
+    sameSite: config.env === 'production' ? 'none' : 'lax',
+    maxAge: 15 * 24 * 60 * 60 * 1000, //  15d
+  };
+
+  res.cookie('refreshToken', refreshToken, cookieOptions);
+
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
@@ -72,6 +87,34 @@ const getProfile = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+
+export type IRefreshTokenResponse = {
+  accessToken: string;
+};
+
+const refreshToken = catchAsync(async (req: Request, res: Response) => {
+  const { refreshToken } = req.cookies;
+
+  const result = await Services.refreshToken(refreshToken);
+  // set refresh token into cookie
+
+  const cookieOptions: CookieOptions = {
+    secure: config.env === 'production',
+    httpOnly: true,
+    sameSite: config.env === 'production' ? 'none' : 'lax',
+    maxAge: 15 * 24 * 60 * 60 * 1000, //  15d
+  };
+
+  res.cookie('refreshToken', refreshToken, cookieOptions);
+
+  sendResponse<IRefreshTokenResponse>(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: 'New Refresh token generated!',
+    data: result,
+  });
+});
+
 export const Controller = {
   create,
   adminLogin,
@@ -79,4 +122,5 @@ export const Controller = {
   resetPassword,
   findAllAdmins,
   getProfile,
+  refreshToken,
 };

@@ -484,7 +484,6 @@ const refreshToken = async (token: string): Promise<IRefreshTokenResponse> => {
     config.secret as Secret,
     config.secret_expires_in as string,
   );
-  console.log(newAccessToken, 'new AccessToken');
 
   return {
     accessToken: newAccessToken,

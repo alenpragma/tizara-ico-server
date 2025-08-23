@@ -14,5 +14,5 @@ export type ILoginUser = {
 export type IloginUserResponse = {
   token: string;
   refreshToken: string;
-  user:User
- };
+  user: User
+};
