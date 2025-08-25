@@ -20,7 +20,7 @@ const getwalletCount = catchAsync(async (req: Request, res: Response) => {
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
-    message: 'Wallet Count Get successfully',
+    message: 'Wallet Sum Get successfully',
     data: result,
   });
 });

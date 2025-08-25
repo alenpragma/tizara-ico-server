@@ -115,7 +115,30 @@ const getWalleCount = async (): Promise<any> => {
     },
   });
 
-  return result._sum;
+  const totalBuyCoinHistory = await prisma.buyCoinHistory.aggregate({
+    _sum: {
+      coinAmount: true,
+      totalPrice: true
+    }
+  })
+
+  const paymentSum = await prisma.payment.aggregate({
+    where: {
+      status: "APPROVE",
+      desc: { in: ["USDT", "TIZARA"] },
+    },
+    _sum: {
+      payAmountNum: true,
+    },
+  });
+
+
+  return {
+    wallet: result._sum,
+    totalBuyCoinHistory: totalBuyCoinHistory._sum,
+    paymentSum
+  };
+
 };
 
 const updateDataById = async (id: string, payload: Wallet): Promise<any> => {

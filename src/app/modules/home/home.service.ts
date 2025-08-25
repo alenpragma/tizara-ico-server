@@ -10,7 +10,7 @@ const getWalletById = async (id: string): Promise<Wallet | null> => {
   return result;
 };
 
-const updateWalletById = async () => {};
+const updateWalletById = async () => { };
 
 const getWalleCount = async (): Promise<any> => {
   const result = await prisma.wallet.aggregate({
@@ -19,13 +19,41 @@ const getWalleCount = async (): Promise<any> => {
       icoWallet: true,
       nativeWallet: true,
       stakeWallet: true,
+
       newIcoWallet: true,
       nftWallet: true,
+      rcmWallet: true,
     },
   });
 
-  return result._sum;
+  const totalBuyCoinHistory = await prisma.buyCoinHistory.aggregate({
+    _sum: {
+      coinAmount: true,
+      totalPrice: true
+    }
+  })
+
+  const paymentSum = await prisma.payment.groupBy({
+    by: ["desc"],
+    where: {
+      status: "APPROVE",
+      desc: { in: ["USDT", "TIZARA"] },
+    },
+    _sum: {
+      payAmountNum: true,
+    },
+  });
+
+
+
+  return {
+    wallet: result._sum,
+    totalBuyCoinHistory: totalBuyCoinHistory._sum,
+    paymentSum
+  };
+
 };
+
 
 const getAdminPanelCounts = async (): Promise<any> => {
   const [
