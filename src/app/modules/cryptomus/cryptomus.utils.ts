@@ -18,7 +18,7 @@ export async function createPayment(paylode: any) {
     pay_currency: 'USDTBSC',
     order_id: orderid,
     order_description: 'Payment for services',
-    ipn_callback_url: 'https://api.tizara.co/api/v1/pay/ipn',
+    ipn_callback_url: 'https://api.tizaracoin.com/api/v1/pay/ipn',
     success_url: 'https://official.tizaracoin.com/pay/success',
     cancel_url: 'https://official.tizaracoin.com/pay/cancel',
   };

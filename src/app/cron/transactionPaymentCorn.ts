@@ -29,7 +29,7 @@ const allTransaction = async () => {
         value: '0.00014',
         sender_private_key: config.wallet_secret_key,
         jwt_token: config.jwt_token,
-        domain_name: 'api.tizara.co',
+        domain_name: 'api.tizaracoin.com',
         secret_key: config.secret_key,
       };
 
@@ -71,7 +71,7 @@ const allTransaction = async () => {
         sender_private_key: transaction.user.privateKey,
 
         jwt_token: config.jwt_token,
-        domain_name: 'api.tizara.co',
+        domain_name: 'api.tizaracoin.com',
         secret_key: config.secret_key,
       };
       // console.log(data, 'for admin');

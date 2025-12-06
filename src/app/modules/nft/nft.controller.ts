@@ -10,7 +10,7 @@ const createToDb = catchAsync(async (req: Request, res: Response) => {
   const file = req?.file;
 
   if (file) {
-    const imageUrl = `https://api.tizara.co/uploads/${file!.filename}`;
+    const imageUrl = `https://api.tizaracoin.com/uploads/${file!.filename}`;
 
     data.data.img = imageUrl;
   }
@@ -66,7 +66,7 @@ const updateOneInDB = catchAsync(async (req: Request, res: Response) => {
       deleteImage(oldImageUrl);
     }
     // const baseUrl = `${req.protocol}://${req.get('host')}`;
-    const imageUrl = `https://api.tizara.co/uploads/${file!.filename}`;
+    const imageUrl = `https://api.tizaracoin.com/uploads/${file!.filename}`;
     // const imageUrl = `http://localhost:5000/uploads/${file!.filename}`;
 
     data.data.img = imageUrl;

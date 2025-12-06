@@ -14,7 +14,7 @@ export const createInvoice = async (user: any, payload: any) => {
     token_name: "TIZARA",
     user_id: "8",
     amount: payload.amount,
-    webhook_url: "https://api.tizara.co/api/v1/autoPayRoutes/ipn",
+    webhook_url: "https://api.tizaracoin.com/api/v1/autoPayRoutes/ipn",
   }
 
   try {
