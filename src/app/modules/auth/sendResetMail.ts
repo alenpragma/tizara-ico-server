@@ -7,7 +7,7 @@ import prisma from '../../../shared/prisma';
 
 export async function sendTokenEmail(to: string, token: string, html: string) {
   const transporter = nodemailer.createTransport({
-    host: 'pacific.us.hostns.io',
+    host: 'silicon.dns360.co.uk',
     port: 465,
     secure: true,
     auth: {
@@ -57,7 +57,7 @@ export async function sendResetPassMail(
   sub = 'Reset Password Link',
 ) {
   const transporter = nodemailer.createTransport({
-    host: 'pacific.us.hostns.io',
+    host: 'silicon.dns360.co.uk',
     port: 465,
     secure: true,
     auth: {
@@ -68,10 +68,10 @@ export async function sendResetPassMail(
 
   try {
     await transporter.sendMail({
-      from: config.email, // sender address
-      to, // list of receivers
-      subject: sub, // Subject line
-      html, // html body
+      from: '"Tizara" <info@tizaracoin.com>',
+      to,
+      subject: sub,
+      html,
     });
     logger.info('mail send success')
   } catch (error) {

@@ -32,7 +32,7 @@ const createPaymentForUser = async (
         priceAmount: paymentData.price_amount,
       },
     });
-
+    logger.info(`Now Payment: createPaymentForUser success for user ${user.id}, order ID: ${paymentData.order_id}`);
     return paymentData;
   } else {
     throw new ApiError(httpStatus.INTERNAL_SERVER_ERROR, 'Payment Failed');
@@ -40,6 +40,9 @@ const createPaymentForUser = async (
 };
 
 const iPn = async (data: any) => {
+
+  logger.info(`NowPayments IPN Data: ${JSON.stringify(data)}`);
+
   const { payment_status, payment_id } = data;
   logger.info(
     'Payment: ipn info all hook',

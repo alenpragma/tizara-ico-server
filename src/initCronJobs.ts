@@ -85,7 +85,7 @@ export function initCronJobs() {
         timezone: 'UTC',
     });
 
-    cron.schedule('* * * * *', updateTizaraPrice, {
+    cron.schedule('*/2 * * * *', updateTizaraPrice, {
         scheduled: true,
         timezone: 'UTC',
     });

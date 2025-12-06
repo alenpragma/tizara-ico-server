@@ -32,6 +32,7 @@ app.use(
       'http://localhost:4000',
       'https://admin.tizaracoin.com',
       'https://official.tizaracoin.com',
+      "https://tizara-admin-theta.vercel.app"
     ],
     credentials: true,
   }),
