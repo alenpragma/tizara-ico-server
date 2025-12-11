@@ -24,7 +24,7 @@ const getMyTeamFromDb = catchAsync(async (req: Request, res: Response) => {
   const user = req.user;
   const options = pick(req.query, ['limit', 'page', 'sortBy', 'sortOrder']);
 
-  const result = await Services.getMyTeam(user?.email, options);
+  const result = await Services.getMyTeam(user, options);
 
   sendResponse(res, {
     statusCode: httpStatus.OK,

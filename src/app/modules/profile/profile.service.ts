@@ -67,22 +67,21 @@ const getProfile = async (user: JwtPayload | null): Promise<IUser | null> => {
 };
 
 const getMyTeam = async (
-  email: string,
+  user: JwtPayload | null,
   options: IPaginationOptions,
 ): Promise<IGenericResponse<IUser[]>> => {
-  // console.log(options);
 
   const { page, limit, skip } = paginationHelpers.calculatePagination(options);
 
-  const user = await prisma.user.findUnique({
+  const findUser = await prisma.user.findUnique({
     where: {
-      email: email,
+      id: user!.id,
     },
   });
 
   const result = await prisma.user.findMany({
     where: {
-      referralCode: user?.myReferralCode,
+      referralCode: findUser?.myReferralCode,
     },
     select: {
       id: true,
@@ -110,7 +109,7 @@ const getMyTeam = async (
 
   const total = await prisma.user.count({
     where: {
-      referralCode: user?.myReferralCode,
+      referralCode: findUser?.myReferralCode,
     },
   });
 
