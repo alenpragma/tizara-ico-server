@@ -7,18 +7,18 @@ import prisma from '../../../shared/prisma';
 
 export async function sendTokenEmail(to: string, token: string, html: string) {
   const transporter = nodemailer.createTransport({
-    host: 'silicon.dns360.co.uk',
+    host: 'grhost.pragmachain.com',
     port: 465,
     secure: true,
     auth: {
-      user: config.email,
+      user: "tizara@tizaracoin.com",
       pass: config.appPass,
     },
   });
 
   try {
     const sendEmail = await transporter.sendMail({
-      // from: config.email,
+      // from: "tizara@tizaracoin.com",
       from: '"Tizara" <info@tizaracoin.com>',
       to, // list of receivers
       subject: 'Welcome to Tizara Coin', // Subject line
@@ -44,6 +44,7 @@ export async function sendTokenEmail(to: string, token: string, html: string) {
         },
       });
     }
+
   } catch (error) {
     errorlogger.error('Failed to send reset password email', { error });
 
@@ -57,11 +58,11 @@ export async function sendResetPassMail(
   sub = 'Reset Password Link',
 ) {
   const transporter = nodemailer.createTransport({
-    host: 'silicon.dns360.co.uk',
+    host: 'grhost.pragmachain.com',
     port: 465,
     secure: true,
     auth: {
-      user: config.email,
+      user: "tizara@tizaracoin.com",
       pass: config.appPass,
     },
   });
@@ -75,14 +76,10 @@ export async function sendResetPassMail(
     });
     logger.info('mail send success')
   } catch (error) {
+    console.log(error);
+
     errorlogger.error('Failed to send reset password email', { error });
 
     throw new ApiError(httpStatus.BAD_REQUEST, 'Failed to  send Email');
   }
 }
-
-// MAIL_MAILER=smtp
-// MAIL_HOST=mail.tizara.co
-// MAIL_PORT=465
-// MAIL_USERNAME=info@tizara.co
-// MAIL_ENCRYPTION=ssl

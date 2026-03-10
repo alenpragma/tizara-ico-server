@@ -6,6 +6,9 @@ dist
 uploads
 errors
 successes
+all_databases_backup.sql
+alldbs.sql
+tizara.sql
 
 1.sql
 dump.sql
